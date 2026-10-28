@@ -1,0 +1,24 @@
+layout: framework
+eyebrow: Starting points
+title: You can start from a PowerPoint file, a video, or nothing at all
+boxes:
+  - { id: pptx, heading: A PowerPoint file, body: Each slide is rebuilt exactly. }
+  - { id: video, heading: A video, body: The video plays one part per click. }
+  - { id: scratch, heading: Nothing yet, body: It agrees the story with you first. }
+elements:
+  - { id: pptx-card, shape: rect, area: [1, 5, 4, 3], fill: card, stroke: line, radius: 12 }
+  - { id: pptx-in-k, text: You bring, role: label, x: 152, y: 611, w: 480, h: 32, override: text inset inside the example card }
+  - { id: pptx-in, text: "Last quarter's board slides", role: body, x: 152, y: 645, w: 480, h: 45, override: text inset inside the example card }
+  - { id: pptx-out-k, text: You get, role: label, color: accent, x: 152, y: 728, w: 480, h: 32, override: text inset inside the example card }
+  - { id: pptx-out, text: The same slides on one grid, role: body, x: 152, y: 762, w: 480, h: 45, override: text inset inside the example card }
+  - { id: video-card, shape: rect, area: [5, 5, 4, 3], fill: card, stroke: line, radius: 12 }
+  - { id: video-in-k, text: You bring, role: label, x: 720, y: 611, w: 480, h: 32, override: text inset inside the example card }
+  - { id: video-in, text: A recorded product demo, role: body, x: 720, y: 645, w: 480, h: 45, override: text inset inside the example card }
+  - { id: video-out-k, text: You get, role: label, color: accent, x: 720, y: 728, w: 480, h: 32, override: text inset inside the example card }
+  - { id: video-out, text: The demo paused at each step, role: body, x: 720, y: 762, w: 480, h: 45, override: text inset inside the example card }
+  - { id: scratch-card, shape: rect, area: [9, 5, 4, 3], fill: card, stroke: line, radius: 12 }
+  - { id: scratch-in-k, text: You bring, role: label, x: 1288, y: 611, w: 480, h: 32, override: text inset inside the example card }
+  - { id: scratch-in, text: A topic and a decision, role: body, x: 1288, y: 645, w: 480, h: 45, override: text inset inside the example card }
+  - { id: scratch-out-k, text: You get, role: label, color: accent, x: 1288, y: 728, w: 480, h: 32, override: text inset inside the example card }
+  - { id: scratch-out, text: Pages built on that story, role: body, x: 1288, y: 762, w: 480, h: 45, override: text inset inside the example card }
+transition: { carry: [rule, bar] }

@@ -1,0 +1,39 @@
+# One continuous story on a 1920 x 1080 frame, one click per scene:
+# request, questions, settings, build, presentation.
+# The motion lives in scenes/story.js, shared by all five scenes. It tells the scenes apart by
+# duration, so the durations below must stay distinct and match DUR in that file.
+# Items here are the parts that hold still: the page header, the page number, and the captions.
+seed: 7
+fps: 60
+background: bg
+scenes:
+  - id: request
+    duration: 3.8
+    module: scenes/story.js
+    items:
+      # header and page number: on screen from frame 0, gone as the camera enters the file (scene 5 starts at 18.8 s)
+      - { id: bar, type: rect, area: [120, 99, 6, 22], fill: accent, in: -1, out: 18.8 }
+      - { id: eyebrow, type: text, role: eyebrow, text: How it works, at: [150, 96], in: -1, out: 18.8 }
+      - { id: title, type: text, role: title, text: Your request becomes a finished presentation in five steps, at: [120, 149], width: 1396, in: -1, out: 18.8 }
+      - { id: pagenum, type: text, role: footnote, text: '3', at: [1800, 961], align: right, in: -1, out: 18.8 }
+      - { id: cap1, type: text, role: body, text: You describe what you need, at: [960, 902], align: center, in: 0.2 }
+  - id: questions
+    duration: 5.4
+    module: scenes/story.js
+    items:
+      - { id: cap2, type: text, role: body, text: It asks a few questions to pin down the story, at: [960, 902], align: center, in: 0.5 }
+  - id: settings
+    duration: 4.4
+    module: scenes/story.js
+    items:
+      - { id: cap3, type: text, role: body, text: It writes plain settings for every page, at: [960, 902], align: center, in: 0.5 }
+  - id: build
+    duration: 5.2
+    module: scenes/story.js
+    items:
+      - { id: cap4, type: text, role: body, text: One build turns them into one file, at: [960, 902], align: center, in: 0.5 }
+  - id: present
+    duration: 6.6
+    module: scenes/story.js
+    items:
+      - { id: cap5, type: text, role: body, text: 'It opens by double-click, works offline, and moves one click at a time', at: [960, 902], align: center, in: 0.5 }

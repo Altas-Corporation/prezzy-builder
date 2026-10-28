@@ -38,6 +38,7 @@ html,body{margin:0;height:100%;background:${bg};overflow:hidden}
 #hud .track button{position:relative;display:flex;align-items:center;flex:none;height:12px;min-width:12px;padding:0;border-radius:2px;background:rgba(255,255,255,.22)}
 #hud .track button:has(i){background:none}
 #hud .track button.done:not(:has(i)){background:rgba(255,255,255,.7)}
+#hud .track button[aria-current]:not(:has(i)),#hud .track i.now{background:#fff}
 #hud .track button[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:1px;background:#fff}
 #hud .track i{flex:none;width:0;height:12px;margin-left:0;border-radius:2px;background:rgba(255,255,255,.22);transition:width .3s ease,margin-left .3s ease}
 #hud .track i:first-child,#hud .track button[aria-current] i{width:12px}

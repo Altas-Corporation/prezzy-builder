@@ -1,0 +1,28 @@
+layout: framework
+eyebrow: Making changes
+title: Changing one setting changes only that page
+boxes:
+  - { id: ask, heading: Ask for a change, body: 'Say "shorten the title on page 2."' }
+  - { id: rebuild, heading: Build again, body: The build reads every setting again. }
+  - { id: same, heading: Only that page changes, body: Other pages come out the same. }
+elements:
+  - { id: p1, shape: rect, x: 120, y: 552, w: 316, h: 318, fill: card, stroke: line, radius: 12, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p1-n, text: Page 1, role: label, x: 148, y: 580, w: 260, h: 32, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p1-t, text: Sales review, role: heading, x: 148, y: 624, w: 260, h: 88, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p1-s, text: Same as before, role: label, x: 148, y: 810, w: 260, h: 32, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p2, shape: rect, x: 461, y: 552, w: 316, h: 318, fill: card, stroke: { color: accent, width: 4 }, radius: 12, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p2-n, text: Page 2, role: label, x: 489, y: 580, w: 260, h: 32, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p2-t, text: Sales are up, role: heading, x: 489, y: 624, w: 260, h: 88, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p2-s, text: Title shortened, role: label, color: accent, x: 489, y: 810, w: 260, h: 32, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p3, shape: rect, x: 802, y: 552, w: 316, h: 318, fill: card, stroke: line, radius: 12, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p3-n, text: Page 3, role: label, x: 830, y: 580, w: 260, h: 32, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p3-t, text: Growth by customer, role: heading, x: 830, y: 624, w: 260, h: 88, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p3-s, text: Same as before, role: label, x: 830, y: 810, w: 260, h: 32, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p4, shape: rect, x: 1143, y: 552, w: 316, h: 318, fill: card, stroke: line, radius: 12, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p4-n, text: Page 4, role: label, x: 1171, y: 580, w: 260, h: 32, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p4-t, text: Targets for next year, role: heading, x: 1171, y: 624, w: 260, h: 88, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p4-s, text: Same as before, role: label, x: 1171, y: 810, w: 260, h: 32, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p5, shape: rect, x: 1484, y: 552, w: 316, h: 318, fill: card, stroke: line, radius: 12, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p5-n, text: Page 5, role: label, x: 1512, y: 580, w: 260, h: 32, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p5-t, text: Next steps, role: heading, x: 1512, y: 624, w: 260, h: 88, override: 'five equal page cards, which the 12-column grid cannot split' }
+  - { id: p5-s, text: Same as before, role: label, x: 1512, y: 810, w: 260, h: 32, override: 'five equal page cards, which the 12-column grid cannot split' }

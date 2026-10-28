@@ -1,0 +1,8 @@
+layout: cover
+eyebrow: Leadership meeting
+title: Describe a presentation in plain words and get a finished file
+subtitle: How prezzy-builder works, from your request to the file you present
+elements:
+  - { id: ask-label, text: A request can be one sentence, role: label, area: [1, 6, 8, 1], valign: bottom }
+  - { id: ask, shape: rect, area: [1, 7, 7, 1], fill: card, stroke: line, radius: 20 }
+  - { id: ask-text, text: "Five pages on this year's sales for the leadership team", role: body, x: 148, y: 780, w: 914, h: 90, valign: middle, override: text inset inside the request bubble }

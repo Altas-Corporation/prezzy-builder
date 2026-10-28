@@ -181,7 +181,7 @@
     boxes.forEach((b, i) => {
       b.toggleAttribute('aria-current', i === want);
       b.classList.toggle('done', i < want);
-      b.querySelectorAll('i').forEach((s, j) => s.classList.toggle('on', i < want || (i === want && j < at)));
+      b.querySelectorAll('i').forEach((s, j) => { s.classList.toggle('on', i < want); s.classList.toggle('now', i === want && j < Math.max(at, 1)); });
     });
     count.textContent = `${want + 1} / ${pages.length}` + (n > 1 ? ` \u00b7 ${at ? `scene ${at} of ${n}` : `${n} scenes`}` : '');
   }
