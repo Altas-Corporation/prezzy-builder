@@ -200,6 +200,9 @@ const PRESETS = {
   star5: (w, h, a) => { const rx = (w / 2) * 1.05146, ry = (h / 2) * 1.10557, cy = (h / 2) * 1.10557, r = a(19098) * 2;
     return P(Array.from({ length: 10 }, (_, i) => { const t = ((-90 + 36 * i) * Math.PI) / 180, k = i % 2 ? r : 1;
       return [w / 2 + rx * k * Math.cos(t), cy + ry * k * Math.sin(t)]; })); },
+  pie: (w, h, a) => { const st = (a(0, 'adj1') * 5 * Math.PI) / 540, en = (a(16200000, 'adj2') * 5 * Math.PI) / 540; // 60000ths of a degree
+    const sw = en - st > 0 ? en - st : en - st + 2 * Math.PI; // shortcut: parametric angles, exact for circles (status glyphs)
+    return [['M', w / 2, h / 2], ['L', w / 2 + (w / 2) * Math.cos(st), h / 2 + (h / 2) * Math.sin(st)], ...arcBeziers(w / 2, h / 2, w / 2, h / 2, st, sw), ['Z']]; },
   bentConnector2: (w, h) => [['M', 0, 0], ['L', w, 0], ['L', w, h]],
   bentConnector3: (w, h, a) => [['M', 0, 0], ['L', w * a(50000, 'adj1'), 0], ['L', w * a(50000, 'adj1'), h], ['L', w, h]],
 };
@@ -266,7 +269,7 @@ class Importer {
     this.k = this.W / this.sw;                 // px per EMU
     this.pt = this.W / (this.sw / 12700);      // px per pt (2 at 13.333 in wide)
     this.defText = kid(this.pres, 'defaultTextStyle');
-    this.skipped = []; this.dropped = 0; this.effects = 0; this.fonts = new Map(); this.media = new Map(); this.convert = [];
+    this.skipped = []; this.tables = []; this.crops = []; this.dropped = 0; this.effects = 0; this.fonts = new Map(); this.media = new Map(); this.convert = [];
   }
   px(v) { return r1(v * this.k); }
 
@@ -442,7 +445,7 @@ class Importer {
     }
     const box = { x: this.px(r.x), y: this.px(r.y), w: this.px(r.w), h: this.px(r.h) };
     const turn = { ...(r.rot ? { rotate: r1(r.rot) } : {}), ...(r.fh || r.fv ? { flip: r.fh && r.fv ? 'hv' : r.fh ? 'h' : 'v' } : {}) };
-    if (el.n === 'graphicFrame') return this.frame(el, id, where, rels, { ...box, ...turn });
+    if (el.n === 'graphicFrame') return this.frame(el, id, where, rels, { ...box, ...turn }, origin);
     const spPr = kid(el, 'spPr'), style = kid(el, 'style');
     const er = +(kid(style, 'effectRef')?.a.idx ?? 0);
     if (desc(spPr, 'effectLst')?.k.length || (!kid(spPr, 'effectLst') && er && desc(this.th.eff[er - 1], 'effectLst')?.k.length)) this.effects++;
@@ -525,12 +528,74 @@ class Importer {
     this.els.push({ id, shape: 'image', src: this.copy(rel.target, 'assets'), fit: 'cover', ...box,
       ...(crop.some(Boolean) ? { crop: crop.map((v) => Math.round(v * 10000) / 10000) } : {}), override: 'imported' });
   }
-  frame(el, id, where, rels, box) {
+  frame(el, id, where, rels, box, origin) {
     const gd = at(el, 'graphic/graphicData'), uri = gd?.a.uri ?? '';
     const pic = desc(gd, 'pic'); // OLE objects and some charts carry a fallback picture
     if (pic && kid(pic, 'blipFill')) return this.image(id, kid(pic, 'blipFill'), rels, box);
-    const kind = kid(gd, 'tbl') ? 'table' : /chart/.test(uri) ? 'chart' : /diagram/.test(uri) ? 'SmartArt' : uri.replace(/.*\//, '');
-    this.skipped.push(`${where}: ${kind} skipped (no fallback image in the file)`);
+    if (kid(gd, 'tbl')) return this.table(kid(gd, 'tbl'), id, box, origin);
+    const kind = /chart/.test(uri) ? 'chart' : /diagram/.test(uri) ? 'SmartArt' : uri.replace(/.*\//, '');
+    if (kind !== 'chart' && kind !== 'SmartArt') return this.skipped.push(`${where}: ${kind} skipped (no fallback image in the file)`);
+    // cropped from the LibreOffice render after all slides are read; dropped again if that render fails
+    const img = { id, shape: 'image', src: `assets/${id}.png`, fit: 'cover', ...box, override: 'imported' };
+    this.els.push(img);
+    this.crops.push({ img, els: this.els, num: this.num, where: `${where}: ${kind}` });
+  }
+  // a:tbl -> cell fills, then borders, then cell text, as plain rect/line/text elements; rows grow to fit in growTables
+  table(tbl, id, box, origin) {
+    const cols = kids(kid(tbl, 'tblGrid'), 'gridCol').map((c) => +c.a.w * this.k), trs = kids(tbl, 'tr');
+    const t = { x: box.x, y: box.y, h: box.h, cols, stored: trs.map((tr) => +tr.a.h * this.k), cells: [] };
+    trs.forEach((tr, ri) => kids(tr, 'tc').forEach((tc, ci) => {
+      if (['1', 'true'].includes(tc.a.hMerge) || ['1', 'true'].includes(tc.a.vMerge)) return;
+      t.cells.push({ tc, ri, ci, rs: +(tc.a.rowSpan ?? 1), cs: +(tc.a.gridSpan ?? 1), els: [], lines: [] });
+    }));
+    t.rows = [...t.stored];
+    const cid = (c) => `${id}-r${c.ri + 1}c${c.ci + 1}`, rels = this.parts[origin].rels;
+    for (const c of t.cells) {
+      const fl = this.fill(findFill(kid(c.tc, 'tcPr')), rels);
+      if (fl && fl.type !== 'none' && fl.type !== 'image') { const e = { id: cid(c), shape: 'rect', fill: this.css(fl), override: 'imported' }; this.els.push(e); c.els.push(e); }
+    }
+    for (const c of t.cells) for (const side of ['lnL', 'lnR', 'lnT', 'lnB']) {
+      const l = kid(kid(c.tc, 'tcPr'), side), ln = l && this.resolveLine({ k: [{ ...l, n: 'ln' }] }, null, []);
+      if (!ln) continue;
+      const e = { id: `${cid(c)}-${side.slice(2).toLowerCase()}`, shape: 'line', color: ln.color, stroke: ln.width, ...(ln.dash ? { dash: ln.dash } : {}), override: 'imported' };
+      this.els.push(e); c.lines.push([side, e]);
+    }
+    for (const c of t.cells) {
+      const tx = kid(c.tc, 'txBody'), pr = kid(c.tc, 'tcPr')?.a ?? {};
+      if (!tx) continue;
+      const bodyPr = { n: 'bodyPr', k: [], a: { lIns: pr.marL ?? 91440, rIns: pr.marR ?? 91440, tIns: pr.marT ?? 45720, bIns: pr.marB ?? 45720, anchor: pr.anchor ?? 't' } };
+      const n = this.els.length;
+      this.text({ ...tx, k: [bodyPr, ...tx.k.filter((x) => x.n !== 'bodyPr')] }, [], null, `${cid(c)}-text`, box, { rot: 0, fv: false }, origin, { k: [] });
+      if (this.els.length > n) c.els.push(this.els.at(-1));
+    }
+    this.placeTable(t);
+    this.tables.push(t);
+  }
+  placeTable(t) {
+    const xs = [t.x], ys = [t.y];
+    t.cols.forEach((w) => xs.push(xs.at(-1) + w)); t.rows.forEach((h) => ys.push(ys.at(-1) + h));
+    for (const c of t.cells) {
+      const x0 = xs[c.ci], x1 = xs[Math.min(c.ci + c.cs, t.cols.length)], y0 = ys[c.ri], y1 = ys[Math.min(c.ri + c.rs, t.rows.length)];
+      for (const e of c.els) Object.assign(e, { x: r1(x0), y: r1(y0), w: r1(x1 - x0), h: r1(y1 - y0) });
+      const pts = { lnL: [x0, y0, x0, y1], lnR: [x1, y0, x1, y1], lnT: [x0, y0, x1, y0], lnB: [x0, y1, x1, y1] };
+      for (const [side, e] of c.lines) { const [a, b, cc, d] = pts[side].map(r1); Object.assign(e, { from: [a, b], to: [cc, d] }); }
+    }
+  }
+  // PowerPoint grows a row to fit its text and stores only the minimum height; the frame keeps the grown total.
+  // Measure each cell's text the way the build will, then share the frame's real total among the rows that grow.
+  async growTables() {
+    const items = this.tables.flatMap((t) => t.cells.filter((c) => c.rs === 1).map((c) => [t, c, c.els.find((e) => e.paragraphs)]).filter(([, , e]) => e));
+    if (!items.length) return;
+    const { pinText } = await import('../build/text.mjs');
+    const els = items.map(([, , e]) => ({ id: e.id, where: e.id, w: e.w, h: 1e6, inset: e.inset, valign: 'top', pptx: true,
+      paras: e.paragraphs.map((p) => ({ ...p, runs: p.runs.map((r) => ({ ...r, ls: 0 })) })) }));
+    await pinText(els, '', []);
+    items.forEach(([t, c], i) => { const l = els[i].lines.at(-1); if (l) t.rows[c.ri] = Math.max(t.rows[c.ri], l.y + l.h + els[i].inset[3]); });
+    for (const t of this.tables) {
+      const sum = (a) => a.reduce((s, v) => s + v, 0), grow = sum(t.rows) - sum(t.stored), room = t.h - sum(t.stored);
+      if (grow > 0 && room > 0) t.rows = t.rows.map((h, i) => t.stored[i] + ((h - t.stored[i]) * room) / grow);
+      this.placeTable(t);
+    }
   }
   copy(target, sub) {
     if (!this.media.has(target)) {
@@ -538,7 +603,7 @@ class Importer {
       const out = path.join(this.dir, sub, name);
       fs.mkdirSync(path.dirname(out), { recursive: true });
       fs.writeFileSync(out, this.pkg.zip.get(target));
-      if (/\.(emf|wmf|tiff?)$/i.test(name)) { this.convert.push(out); name = name.replace(/\.\w+$/, '.png'); } // browsers can't show these
+      if (/\.(emf|wmf|tiff?)$/i.test(name)) { this.convert.push(out); name = name.replace(/\.\w+$/, '.svg'); } // browsers can't show these
       this.media.set(target, `${sub}/${name}`);
     }
     return this.media.get(target);
@@ -586,7 +651,9 @@ class Importer {
         const c = fill?.n === 'gradFill' ? this.fill(fill).stops[0]?.c : color(fill, this.ctx) ?? { hex: '000000', alpha: 1 };
         if (ra('cap') === 'all') text = text.toUpperCase();
         if (text.trim()) this.fonts.set(font, (this.fonts.get(font) ?? 0) + text.length);
-        return { text, size: r1(sz), font, weight: ['1', 'true'].includes(ra('b')) ? 700 : 400, italic: ['1', 'true'].includes(ra('i')), color: this.name(c) };
+        const u = ra('u'), base = +(ra('baseline') ?? 0);
+        return { text, size: r1(sz), font, weight: ['1', 'true'].includes(ra('b')) ? 700 : 400, italic: ['1', 'true'].includes(ra('i')), color: this.name(c),
+          ...(u && u !== 'none' ? { underline: true } : {}), ...(base ? { baseline: base > 0 ? 'super' : 'sub' } : {}) };
       };
       for (const c of p.k) {
         if (c.n === 'r' || c.n === 'fld') runs.push(run(kid(c, 'rPr'), c.n === 'fld' && c.a.type === 'slidenum' ? String(this.num) : (kid(c, 't')?.t ?? '').replace(/_x000B_/g, '\n')));
@@ -598,13 +665,17 @@ class Importer {
       const ls = pk('lnSpc');
       const lineHeight = ls && kid(ls, 'spcPts') ? ((+kid(ls, 'spcPts').a.val / 100) * this.pt) / size : ((ls ? +kid(ls, 'spcPct').a.val / 100000 : 1) - lnRed) * 1.2;
       const para = { align: { ctr: 'center', r: 'right', just: 'justify', dist: 'justify' }[pa('algn')] ?? 'left' };
-      const hasText = runs.some((x) => x.text.trim());
+      const hasText = runs.some((x) => x.text.length); // PowerPoint bullets any non-empty paragraph, even a lone space
       if (bu && bu.n !== 'buNone' && hasText) {
         if (bu.n === 'buChar') { const f = this.font(pk('buFont')?.a.typeface) ?? ''; para.bullet = /wingdings|symbol/i.test(f) ? WINGDINGS[bu.a.char] ?? '•' : bu.a.char; lastNum = null; }
         else if (bu.n === 'buAutoNum') {
           count = lastNum === `${bu.a.type}/${lvl}` ? count + 1 : +(bu.a.startAt ?? 1);
           lastNum = `${bu.a.type}/${lvl}`;
           para.bullet = autonum(bu.a.type, count);
+        } else if (bu.n === 'buBlip') {
+          const rel = this.parts[origin].rels[kid(bu, 'blip')?.a['r:embed']]; // shortcut: the blip's rels are taken from the shape's own part
+          // PowerPoint draws a picture bullet at about 2/3 of buSzPct x text size (measured against a PowerPoint PDF export)
+          if (rel && !rel.ext && this.pkg.has(rel.target)) para.bulletImage = { src: this.copy(rel.target, 'assets'), size: r1((size * 2 * +(pk('buSzPct')?.a.val ?? 100000)) / 300000) };
         }
       }
       const marL = +(pa('marL') ?? 0), ind = +(pa('indent') ?? 0);
@@ -616,7 +687,7 @@ class Importer {
       paragraphs.push(para);
     }
     const plain = paragraphs.map((p) => p.runs.map((x) => x.text).join('')).join(' ').replace(/\s+/g, ' ').trim();
-    if (!plain) return;
+    if (!plain && !paragraphs.some((p) => p.bulletImage)) return;
     if (origin === 'slide' && ph && ['title', 'ctrTitle'].includes(ph.type)) this.title ??= plain;
     if (origin === 'slide') this.firstText ??= plain;
     let rotate = r.rot;
@@ -627,7 +698,7 @@ class Importer {
       paragraphs, override: 'imported', _role: ph?.type });
   }
 
-  run(pin) {
+  run() {
     const ids = kids(kid(this.pres, 'sldIdLst'), 'sldId');
     const presRels = this.pkg.rels('ppt/presentation.xml');
     const first = presRels[ids[0]?.a['r:id']]?.target;
@@ -643,23 +714,55 @@ class Importer {
     this.th = th;
     const slides = ids.map((s, i) => ({ num: i + 1, ...this.slide(presRels[s.a['r:id']].target, i + 1) }));
     for (const f of this.convert) {
-      try { execFileSync('soffice', ['--headless', '--convert-to', 'png', '--outdir', path.dirname(f), f], { stdio: 'ignore' }); fs.rmSync(f); }
-      catch { this.skipped.push(`${path.basename(f)}: needs LibreOffice to convert to PNG; left as is`); }
+      try {
+        execFileSync('soffice', ['--headless', '--convert-to', 'svg', '--outdir', path.dirname(f), f], { stdio: 'ignore' }); fs.rmSync(f);
+        // LibreOffice centres the picture on an A4 page: crop the SVG to the picture's own bounding box
+        const svg = f.replace(/\.\w+$/, '.svg'), src = fs.readFileSync(svg, 'utf8'), bb = src.match(/class="BoundingBox"[^>]*x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"/);
+        if (bb) fs.writeFileSync(svg, src.replace(/<svg([^>]*?) width="[^"]*" height="[^"]*" viewBox="[^"]*"/, `<svg$1 width="${bb[3] / 100}mm" height="${bb[4] / 100}mm" viewBox="${bb.slice(1).join(' ')}"`));
+      } catch { this.skipped.push(`${path.basename(f)}: needs LibreOffice to convert to SVG; left as is`); }
     }
-    const pinNote = pin ? pinLines(this.pptx, slides, this.W) : 'off';
-    return { slides, th, pinNote };
+    return { slides, th };
   }
 }
 
-// ---------- line pinning from a LibreOffice PDF render ----------
+// ---------- one LibreOffice PDF render: line pinning, and pictures of charts and SmartArt ----------
 const has = (bin) => { try { execFileSync('which', [bin], { stdio: 'ignore' }); return true; } catch { return false; } };
 const sq = (s) => s.normalize('NFKC').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[\s\u00ad\u200b]/g, '').toLowerCase();
-function pinLines(pptx, slides, W) {
-  if (!has('soffice') || !has('pdftotext')) return 'skipped: needs LibreOffice (soffice) and poppler (pdftotext)';
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prezzy-pin-'));
+function loRender(imp, slides, pin) {
+  const crops = imp.crops;
+  imp.pictures = [];
+  const ok = (pin || crops.length) && has('soffice');
+  const tmp = ok && fs.mkdtempSync(path.join(os.tmpdir(), 'prezzy-pin-'));
+  let pdf = null;
   try {
-    execFileSync('soffice', ['--headless', '--convert-to', 'pdf', '--outdir', tmp, pptx], { stdio: 'ignore', timeout: 300000 });
-    const pdf = path.join(tmp, path.basename(pptx).replace(/\.\w+$/, '.pdf'));
+    if (ok) {
+      execFileSync('soffice', ['--headless', '--convert-to', 'pdf', '--outdir', tmp, imp.pptx], { stdio: 'ignore', timeout: 300000 });
+      pdf = path.join(tmp, path.basename(imp.pptx).replace(/\.\w+$/, '.pdf'));
+    }
+  } catch { pdf = null; }
+  const pages = slides.filter((s) => !s.hidden).map((s) => s.num); // LibreOffice leaves hidden slides out of the PDF
+  for (const c of crops) {
+    const page = pages.indexOf(c.num) + 1, { img } = c, out = path.join(imp.dir, img.src);
+    try {
+      if (!pdf || !page || !has('pdftoppm')) throw new Error();
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      const k = 2; // 2x the stage, so the picture stays sharp
+      execFileSync('pdftoppm', ['-png', '-singlefile', '-f', page, '-l', page, '-scale-to-x', imp.W * k, '-scale-to-y', imp.H * k,
+        '-x', Math.round(img.x * k), '-y', Math.round(img.y * k), '-W', Math.round(img.w * k), '-H', Math.round(img.h * k), pdf, out.slice(0, -4)].map(String));
+      imp.pictures.push(c.where);
+    } catch {
+      c.els.splice(c.els.indexOf(img), 1);
+      imp.skipped.push(`${c.where} skipped (no fallback image in the file; a picture of it needs LibreOffice and poppler)`);
+    }
+  }
+  try {
+    if (!pin) return 'off';
+    if (!pdf || !has('pdftotext')) return 'skipped: needs LibreOffice (soffice) and poppler (pdftotext)';
+    return pinLines(pdf, slides, imp.W);
+  } finally { if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+function pinLines(pdf, slides, W) {
+  try {
     const html = execFileSync('pdftotext', ['-bbox-layout', pdf, '-'], { maxBuffer: 1 << 28 }).toString();
     const pages = html.split('<page ').slice(1).map((pg) => {
       const s = W / +pg.match(/width="([\d.]+)"/)[1];
@@ -679,7 +782,6 @@ function pinLines(pptx, slides, W) {
     });
     return `${pinned} of ${total} text boxes pinned`;
   } catch (e) { return `skipped: ${e.message.split('\n')[0]}`; }
-  finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 function matchLines(el, words) {
   const paras = el.paragraphs.map((p) => p.runs.map((r) => r.text).join(''));
@@ -690,7 +792,7 @@ function matchLines(el, words) {
     inBox.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
     const rows = []; // words on one baseline make one line
     for (const w of inBox) {
-      const row = rows.find((r) => Math.abs((r.y0 + r.y1) / 2 - (w.y0 + w.y1) / 2) < (w.y1 - w.y0) / 2);
+      const row = rows.find((r) => Math.abs((r.y0 + r.y1) / 2 - (w.y0 + w.y1) / 2) < Math.max(w.y1 - w.y0, r.y1 - r.y0) / 2); // a raised superscript stays on its line
       row ? row.ws.push(w) : rows.push({ y0: w.y0, y1: w.y1, ws: [w] });
     }
     let rem = target;
@@ -709,14 +811,20 @@ function matchLines(el, words) {
     let q = 0, need = picked[0][1];
     return paras.map((t) => {
       const out = [];
-      let buf = '';
+      let buf = '', atBreak = true; // a hard break ends a line; one at a line start is an empty line, which has no words in the PDF
       for (const ch of t) {
+        if (ch === '\n') {
+          if (buf.trim()) { out.push(buf.trim()); need = picked[++q]?.[1] ?? Infinity; } else if (atBreak) out.push('');
+          buf = ''; atBreak = true; continue;
+        }
         buf += ch;
         if (/[\s\u00ad\u200b]/.test(ch)) continue;
+        atBreak = false;
         need -= sq(ch).length;
         if (need <= 0) { out.push(buf.trim()); buf = ''; need = picked[++q]?.[1] ?? Infinity; }
       }
       if (buf.trim()) out.push(buf.trim());
+      else if (atBreak && t.endsWith('\n')) out.push('');
       return out;
     });
   }
@@ -742,7 +850,9 @@ export async function importPptx(pptxPath, deckDir, { pin = true } = {}) {
   const imp = new Importer(pptxPath, deckDir);
   imp.pptx = path.resolve(pptxPath);
   fs.mkdirSync(path.join(deckDir, 'pages'), { recursive: true });
-  const { slides, th, pinNote } = imp.run(pin);
+  const { slides, th } = imp.run();
+  await imp.growTables();
+  const pinNote = loRender(imp, slides, pin);
   // text roles from the most common sizes, weighted by characters
   const runsOf = (pred) => slides.flatMap((s) => s.elements.filter((e) => e.paragraphs && pred(e._role)))
     .flatMap((e) => e.paragraphs.flatMap((p) => p.runs)).filter((r) => r.text.trim()).map((r) => [r.size, r.text.length]);
@@ -784,7 +894,7 @@ export async function importPptx(pptxPath, deckDir, { pin = true } = {}) {
   return {
     slides: slides.length, hidden: slides.filter((s) => s.hidden).map((s) => s.num), fonts: families,
     missingFonts: installed ? families.filter((f) => !installed.has(f.toLowerCase())) : null,
-    pin: pinNote, skipped: imp.skipped, dropped: imp.dropped, effects: imp.effects,
+    pin: pinNote, pictures: imp.pictures, skipped: imp.skipped, dropped: imp.dropped, effects: imp.effects,
   };
 }
 
@@ -800,6 +910,7 @@ export async function cli(args) {
   out.push(`Line pinning: ${r.pin}`);
   if (r.dropped) out.push(`Dropped ${r.dropped} hidden or off-canvas shapes`);
   if (r.effects) out.push(`Shadows, glows and other effects not imported on ${r.effects} shapes`);
+  for (const s of r.pictures) out.push(`Came in as a picture (cropped from the LibreOffice render): ${s}`);
   for (const s of r.skipped) out.push(`Skipped: ${s}`);
   console.log(out.join('\n'));
 }

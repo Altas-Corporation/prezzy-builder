@@ -85,7 +85,7 @@ export function loadFilm(filmDir, { width, height, theme, deckDir }) {
   };
 }
 
-const ITEM_KEYS = new Set('id type in out dur keep text role at align color width from to format area fill radius opacity stroke src fit n total start r values labels highlight highlightColor max min geo projection only'.split(' '));
+const ITEM_KEYS = new Set('id type in out dur keep text role at align color width from to format area fill radius opacity stroke src fit n total start r values labels highlight highlightColor max min geo projection only d strokeWidth'.split(' '));
 
 function layoutItem(it, { col, roleOf, fail, filmDir, width, height }) {
   const need = (k) => { if (it[k] == null) fail(`${it.type} item ${it.id} needs \`${k}\``); return it[k]; };
@@ -94,6 +94,9 @@ function layoutItem(it, { col, roleOf, fail, filmDir, width, height }) {
       return { text: String(need("text")), role: roleOf(it.role || "body"), at: need("at"), align: it.align || "left", color: it.color && col(it.color), width: it.width };
     case "counter":
       return { from: it.from ?? 0, to: need("to"), format: it.format || ",", role: roleOf(it.role || "number"), at: need("at"), align: it.align || "left", color: it.color && col(it.color) };
+    case "path":
+      if (!it.fill && !it.stroke) fail(`path item ${it.id} needs \`fill\` or \`stroke\``);
+      return { d: need("d"), fill: it.fill && col(it.fill), stroke: it.stroke && col(it.stroke), strokeWidth: it.strokeWidth ?? 2, opacity: it.opacity ?? 1 };
     case "rect": {
       const [x, y, w, h] = need("area");
       return { x, y, w, h, fill: col(it.fill, "line"), radius: it.radius || 0, opacity: it.opacity ?? 1 };
@@ -242,6 +245,12 @@ const DRAW = {
   rect(it) {
     ctx.globalAlpha *= it.opacity; ctx.fillStyle = it.fill;
     ctx.beginPath(); ctx.roundRect(it.x, it.y, it.w, it.h, it.radius); ctx.fill();
+  },
+  path(it) {
+    const p = new Path2D(it.d);
+    ctx.globalAlpha *= it.opacity;
+    if (it.fill) { ctx.fillStyle = it.fill; ctx.fill(p); }
+    if (it.stroke) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.strokeWidth; ctx.lineJoin = "round"; ctx.stroke(p); }
   },
   line(it, t) {
     const p = seg(t, it.t0, it.t0 + it.dur);

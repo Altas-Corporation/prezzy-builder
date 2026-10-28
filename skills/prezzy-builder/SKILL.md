@@ -26,7 +26,7 @@ Ask which applies if the request doesn't say. Then read that path's reference.
 | A video for the deck | Step it by click, or rebuild it as a film | `references/from-video.md` |
 | A topic, notes, or data | Goal, narrative, storyline, then pages | `references/net-new.md` |
 
-Start a new deck folder with `prezzy new <folder>`. The paths combine: an imported deck can gain new pages and films.
+Start a new deck folder with `prezzy new <folder>`, then fill `deck.yaml`; `check` fails until the storyline lists at least one page. The paths combine: an imported deck can gain new pages and films.
 
 ## Rules that apply to every deck
 

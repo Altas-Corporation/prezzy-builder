@@ -19,7 +19,7 @@ export const LAYOUTS = {
   framework: [...HEADER, 'boxes', ...FOOT],
   image: [...HEADER, 'image', ...FOOT],
   'title-film': [...HEADER, 'film'],
-  film: ['page'],
+  film: ['film'],
   free: [],
 };
 const NO_HEADER = new Set(['cover', 'section', 'film', 'free']);
@@ -195,7 +195,7 @@ function resolvePage(cfg, ctx) {
     case 'chart-takeaway': slot('chart', G(1, 3, 8, 5), 'body'); slot('takeaway', G(9, 3, 4, 5), 'body'); break;
     case 'image': slot('image', G(1, 3, 12, 5), 'body'); break;
     case 'title-film': slot('film', G(1, 3, 12, 6), 'body'); break;
-    case 'film': slot('page', { x: 0, y: 0, w: ctx.theme.stage.width, h: ctx.theme.stage.height }, 'body'); break;
+    case 'film': slot('film', { x: 0, y: 0, w: ctx.theme.stage.width, h: ctx.theme.stage.height }, 'body'); break;
     case 'big-number': {
       const list = cfg.numbers;
       if (!Array.isArray(list) || list.length < 2 || list.length > 4) { errors.push(W('numbers: needs 2 to 4 items of { number, label }')); break; }
@@ -304,11 +304,14 @@ function userEl(e, i, ctx) {
       if (e.paragraphs) {
         if (!raw) ctx.errors.push(`${where}: paragraphs need override: imported`);
         // imported text renders its fonts as given: exempt from the role and two-family checks
+        const bulletImg = (b) => { const f = b && path.join(ctx.deckDir, String(b.src));
+          if (b && !fs.existsSync(f)) ctx.errors.push(`${where}: bullet image ${b.src} not found`);
+          return b && fs.existsSync(f) ? { size: b.size, src: dataUri(f) } : undefined; };
         const paras = e.paragraphs.map((p) => ({
-          align: p.align || 'left', bullet: p.bullet, indent: p.indent || 0, firstLine: p.firstLine, spaceBefore: p.spaceBefore || 0, lineHeight: p.lineHeight || 1.2,
-          runs: (p.runs || []).map((r) => ({ text: String(r.text ?? ''), size: r.size || 32, font: fontOf(ctx, r.font || Object.keys(ctx.theme.fonts)[0]), weight: r.weight || 400, italic: !!r.italic, color: color(r.color || 'ink', ctx, where, true), ls: 0 })),
+          align: p.align || 'left', bullet: p.bullet, bulletImage: bulletImg(p.bulletImage), indent: p.indent || 0, firstLine: p.firstLine, spaceBefore: p.spaceBefore || 0, lineHeight: p.lineHeight || 1.2,
+          runs: (p.runs || []).map((r) => ({ text: String(r.text ?? ''), size: r.size || 32, font: fontOf(ctx, r.font || Object.keys(ctx.theme.fonts)[0]), weight: r.weight || 400, italic: !!r.italic, color: color(r.color || 'ink', ctx, where, true), ls: 0, underline: !!r.underline, baseline: r.baseline })),
         }));
-        return { kind: 'text', ...base, ...box, paras, pinned: e.lines, valign: e.valign || 'top', inset: e.inset || [0, 0, 0, 0] };
+        return { kind: 'text', ...base, ...box, paras, pptx: true, pinned: e.lines, valign: e.valign || 'top', inset: e.inset || [0, 0, 0, 0] };
       }
       const roleName = e.role || 'body', role = ctx.theme.text[roleName];
       if (role && !raw) for (const k of ['size', 'font', 'weight']) if (e[k] != null && e[k] !== role[k])

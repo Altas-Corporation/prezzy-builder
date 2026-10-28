@@ -14,7 +14,7 @@ test('imports the synthetic deck', async () => {
   const r = await importPptx(fixture, dir, { pin: false });
   const read = (f) => YAML.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
   const deck = read('deck.yaml');
-  assert.equal(r.slides, 6);
+  assert.equal(r.slides, 8);
   assert.deepEqual(r.hidden, [5]);
   assert.equal(deck.title, 'Sample planning review');
   assert.equal(deck.storyline[4].hidden, true);
@@ -40,4 +40,28 @@ test('imports the synthetic deck', async () => {
   assert.deepEqual(paras.map((p) => p.bullet), ['•', '–', '–', '•', '•']);
   assert.ok(paras[1].indent > paras[0].indent && paras[0].firstLine < 0);
   for (const e of Object.values(b)) assert.equal(e.override, 'imported');
+
+  const t = Object.values(page(7)).filter((e) => e.paragraphs); // empty paragraphs, numbering, hard breaks, runs
+  const nums = t.find((e) => e.paragraphs[0].runs[0].text === 'Item A').paragraphs;
+  assert.deepEqual(nums.map((p) => p.bullet ?? null), ['1)', null, '2)', null, '3)', null, null, null, null]);
+  assert.deepEqual([nums[1].runs[0].text, nums[1].runs[0].size], ['', 40]); // an empty paragraph keeps its endParaRPr size
+  assert.deepEqual(nums[7].runs.map((x) => x.text), ['\n', 'Item E between line breaks', '\n']);
+  const rich = t.find((e) => e.paragraphs[0].runs[0].text === 'Underlined').paragraphs;
+  assert.deepEqual(rich[0].runs.map((x) => [x.underline ?? false, x.baseline ?? null]),
+    [[true, null], [false, null], [false, 'super'], [false, null], [false, 'sub'], [false, null]]);
+  assert.deepEqual([rich[1].spaceBefore, rich[2].lineHeight, rich[4].lineHeight], [24, 2.4, 1]);
+
+  const g8 = page(8), cell = (rc) => Object.values(g8).find((e) => e.id.endsWith(`-${rc}`));
+  assert.equal(cell('r1c2').w, r1(cell('r1c1').w * 2.6)); // gridSpan 2: columns of 3.6 + 1.6 in against 2.0 in
+  assert.equal(cell('r1c3'), undefined); // hMerge cell is covered
+  assert.equal(cell('r2c1').h, r1(cell('r2c2').h + cell('r3c2').h)); // rowSpan 2
+  assert.ok(cell('r2c2').h > 72, 'the long cell grows its row past the stored 0.5 in');
+  assert.equal(cell('r2c2-text').valign, 'middle');
+  assert.ok(cell('r2c2-l').from && cell('r2c2-l').color);
+  const glyph = cell('r2c3-text').paragraphs[0].bulletImage;
+  assert.ok(glyph && fs.existsSync(path.join(dir, glyph.src)), 'picture bullet on a lone space');
+  assert.ok(Object.values(g8).some((e) => e.shape === 'path' && /C/.test(e.d)), 'pie preset drawn as a path');
+  const chart = Object.values(g8).find((e) => e.shape === 'image');
+  assert.ok(chart ? fs.existsSync(path.join(dir, chart.src)) : r.skipped.some((x) => /chart/.test(x)), 'chart as a picture, or skipped without LibreOffice');
 });
+const r1 = (v) => Math.round(v * 10) / 10;

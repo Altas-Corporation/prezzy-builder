@@ -13,7 +13,7 @@ The user has an MP4 and wants it in a deck, stepped by click. First, ask one pla
 5. Add the page: `film: { src: media/<name>.mp4, holds: [..] }`, in a `title-film` or `film` layout
 6. Build, click through, and adjust holds. Suggestions land just before a still stretch ends, so round them up to the scene's end (2.9 to 3)
 
-The build re-encodes the video so each click stops exactly on its hold.
+The build re-encodes the video so each click stops exactly on its hold. Long videos make large, slow builds: a 2.5-minute 1080p video gives a deck of about 55 MB and takes about 2 minutes. The re-encode is cached, so later builds are fast.
 
 ## Not final: rebuild it as a film
 

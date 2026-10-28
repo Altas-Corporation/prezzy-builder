@@ -90,7 +90,7 @@ transition: { zoom: in, at: chart }
 | Film | `film: { src: films/missed-call }` | A film built from config, rendered to MP4 at the slot's exact size |
 | Video | `film: { src: media/demo.mp4, holds: [6.75, 13.6] }` | An existing video, stepped by click |
 
-A film or video fills its slot. Use the `film` layout (slot `page`) when the whole page is the film.
+A film or video fills its slot. Use the `film` layout when the whole page is the film; its one slot is also named `film`.
 
 ### Extra elements
 
@@ -124,12 +124,13 @@ Imported text can carry mixed formatting that one role can't express. It uses `p
   paragraphs:
     - align: left
       bullet: '•'                # optional
+      bulletImage: { src: assets/check.png, size: 24 }    # optional picture bullet, height in px
       indent: 0                  # px, left edge of the text
       firstLine: -24             # px, optional; negative hangs the bullet left of the text
       spaceBefore: 0             # px
       lineHeight: 1.2
-      runs: [{ text: Revenue, size: 32, font: Poppins, weight: 600, italic: false, color: '#16181D' }]
-  lines: [[Revenue grew 40% in the, first half]]     # optional: per paragraph, its lines as rendered by PowerPoint
+      runs: [{ text: Revenue, size: 32, font: Poppins, weight: 600, italic: false, color: '#16181D' }]   # optional per run: underline: true, baseline: super | sub
+  lines: [[Revenue grew 40% in the, first half]]     # optional: per paragraph, its lines as rendered by PowerPoint; [] is an empty line
   override: imported
 ```
 

@@ -56,6 +56,7 @@ Coordinates are pixels inside the film's frame, from its top-left corner. The fr
 | `bar` | `values`, `labels`, `area`, `color`, `highlight` (indexes or labels), `highlightColor`, `max`, `format` (adds value labels) |
 | `line-chart` | `values`, `labels`, `area`, `color`, `stroke`, `min`, `max` |
 | `rect` | `area`, `fill`, `radius`, `opacity` |
+| `path` | `d` (SVG path data in film pixels), `fill`, `stroke`, `strokeWidth`, `opacity`. For angled blocks, roads, pins, and arrows |
 | `line` | `from`, `to`, `color`, `stroke`. Draws itself over `dur` |
 | `image` | `src` (relative to the film folder), `area`, `fit` |
 | `map` | `geo` (`us-states`, `us-counties`, `world`, or a `.geojson` or TopoJSON file relative to the film folder), `area`, `projection` (d3 name; default `albersUsa` for `us-*`, `equalEarth` for `world`), `fill` (default `line`), `stroke` (border color, default `bg`), `highlight` (`{ region name or id: color }`), `only` (names to draw; the map zooms to them). Fades in over `dur` |

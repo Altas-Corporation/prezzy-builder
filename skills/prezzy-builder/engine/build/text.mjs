@@ -2,7 +2,8 @@
 // so the browser never wraps at show time. Fails on overflow and on maxLines.
 import { chromium } from 'playwright';
 
-export const fontCss = (r) => `${r.italic ? 'italic ' : ''}${r.weight} ${r.size}px \'${r.font}\', sans-serif`;
+// superscript and subscript draw at 65% of the run's size, as PowerPoint does
+export const fontCss = (r) => `${r.italic ? 'italic ' : ''}${r.weight} ${r.baseline ? Math.round(r.size * 65) / 100 : r.size}px \'${r.font}\', sans-serif`;
 
 export async function pinText(els, fontFaces, errors) {
   if (!els.length) return;
@@ -12,7 +13,7 @@ export async function pinText(els, fontFaces, errors) {
     await page.setContent(`<!doctype html><style>${fontFaces}</style><body></body>`);
     const blocks = els.map((e) => ({
       paras: e.paras.map((p) => ({ ...p, width: e.w - e.inset[0] - e.inset[2] - textLeft(p), textIndent: offsets(p).first - textLeft(p) })),
-      pinned: !!e.pinned,
+      pinned: !!e.pinned, hard: !!e.pptx,
     }));
     const res = await page.evaluate(measure, { blocks, fontOf: fontCss.toString() });
     els.forEach((e, i) => layout(e, e.pinned ? pinnedLines(e) : res[i], errors));
@@ -35,15 +36,27 @@ async function measure({ blocks, fontOf }) {
   blocks.forEach((b) => b.paras.forEach((p) => p.runs.forEach((r) => loads.add(font(r)))));
   await Promise.all([...loads].map((f) => document.fonts.load(f)));
   return blocks.map((b) => b.pinned ? null : b.paras.map((p) => {
+    if (!b.hard) return chunk(p, p.runs.map((r, ri) => [r.text, ri]), p.textIndent);
+    // imported text: a hard break (PowerPoint's <a:br>) ends a line; an empty piece is an empty line
+    const pieces = [[]];
+    p.runs.forEach((r, ri) => r.text.split('\n').forEach((t, k) => { if (k) pieces.push([]); if (t) pieces.at(-1).push([t, ri]); }));
+    const out = { lines: [], wide: null };
+    pieces.forEach((pc, i) => {
+      const m = pc.length ? chunk(p, pc, i ? 0 : p.textIndent) : { lines: [[]] };
+      out.lines.push(...m.lines); out.wide ??= m.wide;
+    });
+    return out;
+  }));
+  function chunk(p, texts, indent) {
     const box = document.createElement('div');
-    box.style.cssText = `position:absolute;left:0;top:0;width:${p.width}px;text-indent:${p.textIndent}px;text-wrap:${p.balance ? 'balance' : 'wrap'};line-height:${p.lineHeight};white-space:normal;overflow-wrap:normal`;
+    box.style.cssText = `position:absolute;left:0;top:0;width:${p.width}px;text-indent:${indent}px;text-wrap:${p.balance ? 'balance' : 'wrap'};line-height:${p.lineHeight};white-space:normal;overflow-wrap:normal`;
     const spans = [];
-    p.runs.forEach((r, ri) => r.text.split(/(\s+)/).filter(Boolean).forEach((tok) => {
+    texts.forEach(([text, ri]) => { const r = p.runs[ri]; text.split(/(\s+)/).filter(Boolean).forEach((tok) => {
       const s = document.createElement('span');
       s.textContent = tok;
       s.style.cssText = `font:${font(r)};letter-spacing:${r.ls || 0}em`;
       box.append(s); spans.push({ s, tok, ri });
-    }));
+    }); });
     document.body.append(box);
     const lines = []; let top = null, wide = null;
     for (const { s, tok, ri } of spans) {
@@ -57,7 +70,7 @@ async function measure({ blocks, fontOf }) {
     box.remove();
     lines.forEach((l) => { const z = l[l.length - 1]; z.text = z.text.replace(/\s+$/, ''); });
     return { lines, wide };
-  }));
+  }
 }
 
 // imported text: lines[pi][li] are PowerPoint's own breaks; map each back onto the paragraph's runs
@@ -87,11 +100,11 @@ function layout(e, res, errors) {
     const p = e.paras[pi];
     if (wide && !e.pinned) errors.push(`${e.where}: the word '${wide}' is wider than its slot (${Math.round(e.w)} px)`);
     if (pi > 0) y += p.spaceBefore || 0;
-    lines.forEach((segs, li) => {
+    (lines.length ? lines : [[]]).forEach((segs, li) => { // an empty paragraph still takes one line at its size
       const size = Math.max(0, ...segs.map((s) => p.runs[s.run]?.size || 0)) || p.runs[0]?.size || 0;
       const h = size * p.lineHeight;
       const o = offsets(p);
-      out.push({ y, h, align: p.align, left: li === 0 ? o.first : o.left, bullet: li === 0 ? p.bullet : null, indent: o.bullet, segs: segs.map((s) => ({ ...p.runs[s.run], text: s.text })) });
+      out.push({ y, h, align: p.align, left: li === 0 ? o.first : o.left, bullet: li === 0 ? p.bullet : null, bulletImage: li === 0 ? p.bulletImage : null, indent: o.bullet, segs: segs.map((s) => ({ ...p.runs[s.run], text: s.text })) });
       y += h;
     });
   });

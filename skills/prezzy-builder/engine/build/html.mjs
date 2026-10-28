@@ -54,10 +54,16 @@ function elHtml(e) {
   switch (e.kind) {
     case 'text':
       inner = e.lines.map((l) => {
-        const run = (s) => `<span style="font:${fontCss(s)};color:${s.color}${s.ls ? `;letter-spacing:${s.ls}em` : ''}">${esc(s.text)}</span>`;
-        const first = l.segs[0] || {};
-        const bullet = l.bullet ? `<span class="bu" style="left:${px(e.inset[0] + l.indent)};font:${fontCss(first)};color:${first.color}">${esc(l.bullet)}</span>` : '';
-        return `<div class="ln" style="top:${px(l.y)};height:${px(l.h)};line-height:${px(l.h)};padding-left:${px(e.inset[0] + l.left)};padding-right:${px(e.inset[2])};text-align:${l.align}">${bullet}${l.segs.map(run).join('')}</div>`;
+        const run = (s) => `<span style="font:${fontCss(s)};color:${s.color}${s.ls ? `;letter-spacing:${s.ls}em` : ''}${s.underline ? ';text-decoration:underline' : ''}${s.baseline ? `;position:relative;top:${px(s.size * (s.baseline === 'super' ? -0.3 : 0.15))}` : ''}">${esc(s.text)}</span>`;
+        // PowerPoint adds line spacing above the text, not around it: the glyphs sit on a single-spaced (1.2) line at the bottom
+        const nat = (e.pptx && Math.max(0, ...l.segs.map((s) => s.size || 0)) * 1.2) || l.h, top = l.y + l.h - nat;
+        const first = l.segs[0] || {}, bi = l.bulletImage;
+        // centered or right-aligned lines carry the bullet inline, so it moves with the text
+        const inline = (l.bullet || bi) && (l.align === 'center' || l.align === 'right');
+        const pos = inline ? `display:inline-block;position:static;${bi ? '' : `width:${px(l.left - l.indent)};`}text-align:left` : `left:${px(e.inset[0] + l.indent)}`;
+        const bullet = bi ? `<span class="bu" style="${pos};height:${px(nat)}"><img alt="" src="${bi.src}" style="height:${px(bi.size)};vertical-align:middle;display:inline"></span>`
+          : l.bullet ? `<span class="bu" style="${pos};font:${fontCss(first)};color:${first.color}">${esc(l.bullet)}</span>` : '';
+        return `<div class="ln" style="top:${px(top)};height:${px(nat)};line-height:${px(nat)};padding-left:${px(e.inset[0] + (inline ? l.indent : l.left))};padding-right:${px(e.inset[2])};text-align:${l.align}">${bullet}${l.segs.map(run).join('')}</div>`;
       }).join('');
       break;
     case 'rect': case 'ellipse': {
