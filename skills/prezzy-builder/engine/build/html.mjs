@@ -33,15 +33,17 @@ html,body{margin:0;height:100%;background:${bg};overflow:hidden}
 #hud.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #hud button{height:30px;min-width:30px;padding:0 12px;border:0;border-radius:4px;background:rgba(255,255,255,.1);color:inherit;font:inherit;cursor:pointer}
 #hud button:hover{background:rgba(255,255,255,.2)}
-#hud .n{min-width:64px;padding:0 4px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
-#hud .track{display:flex;align-items:center;gap:5px;padding:0 4px}
-#hud .track button{display:flex;gap:2px;align-items:stretch;min-width:12px;height:12px;padding:0;border-radius:2px;background:rgba(255,255,255,.22)}
-#hud .track button:has(i){background:none;padding:0}
-#hud .track button.done{background:rgba(255,255,255,.5)}
-#hud .track button[aria-current]{outline:2px solid #fff;outline-offset:2px}
-#hud .track i{width:12px;border-radius:2px;background:rgba(255,255,255,.22)}
-#hud .track i.on{background:rgba(255,255,255,.75)}
-#hud .track i:hover,#hud .track button:not(:has(i)):hover{background:rgba(255,255,255,.9)}
+#hud .n{padding:0 4px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+#hud .track{position:relative;top:-3px;display:flex;align-items:center;gap:6px;padding:0 4px}
+#hud .track button{position:relative;display:flex;align-items:center;flex:none;height:12px;min-width:12px;padding:0;border-radius:2px;background:rgba(255,255,255,.22)}
+#hud .track button:has(i){background:none}
+#hud .track button.done:not(:has(i)){background:rgba(255,255,255,.7)}
+#hud .track button[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:1px;background:#fff}
+#hud .track i{flex:none;width:0;height:12px;margin-left:0;border-radius:2px;background:rgba(255,255,255,.22);transition:width .3s ease,margin-left .3s ease}
+#hud .track i:first-child,#hud .track button[aria-current] i{width:12px}
+#hud .track button[aria-current] i+i{margin-left:3px}
+#hud .track i.on{background:rgba(255,255,255,.7)}
+#hud .track button:hover i,#hud .track button:not(:has(i)):hover,#hud .track button[aria-current] i:hover{background:#fff}
 body.idle,body.idle *{cursor:none}
 @media print{
 html,body{height:auto;overflow:visible}

@@ -170,6 +170,11 @@
   hud.querySelector('.track').innerHTML = pages.map((p, i) => `<button data-page="${i}" aria-label="Page ${i + 1}">${
     Array.from({ length: scenesOf(p) }, (_, j) => `<i data-scene="${j + 1}"></i>`).join('')}</button>`).join('');
   const boxes = [...hud.querySelectorAll('[data-page]')];
+  // fixed sizes so the arrows never move: the track reserves room for the longest film's scenes, the label for its longest text
+  const most = Math.max(1, ...pages.map(scenesOf));
+  hud.querySelector('.track').style.width = `${pages.length * 12 + (pages.length - 1) * 6 + (most - 1) * 15}px`;
+  count.textContent = `${pages.length} / ${pages.length}` + (most > 1 ? ` \u00b7 scene ${most} of ${most}` : '');
+  count.style.width = `${count.scrollWidth + 2}px`;
   function sync() {
     if (!boxes) return;
     const v = videoOf(pages[want]), n = scenesOf(pages[want]), at = v ? (v.playing ? v.target : v.pos) : 0;
