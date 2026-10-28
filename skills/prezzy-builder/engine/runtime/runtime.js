@@ -7,7 +7,7 @@
   const MS = { fade: 1100, zoom: 1100, carry: 1300 };
   const ZOOM = 1.06;
   const FRAME = new Set(['bar', 'eyebrow', 'title', 'footnote', 'pagenum', 'logo']); // the page frame holds still in a zoom; only content moves
-  let cur = 0, running = null;
+  let cur = 0, running = null, want = 0; // want: the page the last click asked for; the bar shows it at once
 
   const fit = () => {
     const s = Math.min(innerWidth / W, innerHeight / H);
@@ -45,7 +45,7 @@
   });
   const seek = (v, i) => { v.pause(); v.playing = false; v.pos = i; v.currentTime = i === v.stops.length - 1 ? v.duration || 0 : v.stops[i]; sync(); };
   const playTo = (v, i) => {
-    v.playing = true; v.target = i;
+    v.playing = true; v.target = i; sync();
     const tick = () => {
       if (!v.playing || v.target !== i) return;
       if (v.ended || v.currentTime >= v.stops[i] - 0.02) { v.pause(); v.playing = false; v.pos = i; sync(); return; }
@@ -73,7 +73,7 @@
     const v = videoOf(pages[i]);
     if (v) seek(v, 0);
     pages.forEach((p, j) => { const o = videoOf(p); if (o && j !== i) o.pause(); });
-    cur = i;
+    cur = i; want = i;
     stage.style.background = pages[i].dataset.bg || '';
     sync();
     if (location.hash !== `#${i + 1}`) history.replaceState(null, '', `#${i + 1}`);
@@ -83,6 +83,7 @@
     if (i < 0 || i >= pages.length || i === cur) return;
     if (running) running.finish();
     const tr = JSON.parse(pages[i].dataset.tr || '{}');
+    want = i; sync();
     if (!animate || !tr.type || tr.type === 'cut') return show(i);
     transition(pages[cur], pages[i], tr, () => show(i));
   }
@@ -171,13 +172,13 @@
   const boxes = [...hud.querySelectorAll('[data-page]')];
   function sync() {
     if (!boxes) return;
-    const v = videoOf(pages[cur]), n = scenesOf(pages[cur]);
+    const v = videoOf(pages[want]), n = scenesOf(pages[want]), at = v ? (v.playing ? v.target : v.pos) : 0;
     boxes.forEach((b, i) => {
-      b.toggleAttribute('aria-current', i === cur);
-      b.classList.toggle('done', i < cur);
-      b.querySelectorAll('i').forEach((s, j) => s.classList.toggle('on', i < cur || (i === cur && v && j < v.pos)));
+      b.toggleAttribute('aria-current', i === want);
+      b.classList.toggle('done', i < want);
+      b.querySelectorAll('i').forEach((s, j) => s.classList.toggle('on', i < want || (i === want && j < at)));
     });
-    count.textContent = `${cur + 1} / ${pages.length}` + (n > 1 ? ` \u00b7 ${v.pos ? `scene ${v.pos} of ${n}` : `${n} scenes`}` : '');
+    count.textContent = `${want + 1} / ${pages.length}` + (n > 1 ? ` \u00b7 ${at ? `scene ${at} of ${n}` : `${n} scenes`}` : '');
   }
   const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   const toggleFull = () => (isFull() ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
