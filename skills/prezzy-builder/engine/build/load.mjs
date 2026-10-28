@@ -18,7 +18,7 @@ export const LAYOUTS = {
   'big-number': [...HEADER, 'numbers', ...FOOT],
   framework: [...HEADER, 'boxes', ...FOOT],
   image: [...HEADER, 'image', ...FOOT],
-  'title-film': [...HEADER, 'film'],
+  'title-film': [...HEADER, 'film', ...FOOT],
   film: ['film'],
   free: [],
 };
@@ -194,7 +194,7 @@ function resolvePage(cfg, ctx) {
     case 'two-column': slot('left', G(1, 3, 6, 5), 'body'); slot('right', G(7, 3, 6, 5), 'body'); break;
     case 'chart-takeaway': slot('chart', G(1, 3, 8, 5), 'body'); slot('takeaway', G(9, 3, 4, 5), 'body'); break;
     case 'image': slot('image', G(1, 3, 12, 5), 'body'); break;
-    case 'title-film': slot('film', G(1, 3, 12, 6), 'body'); break;
+    case 'title-film': slot('film', G(1, 3, 12, 5), 'body'); break;
     case 'film': slot('film', { x: 0, y: 0, w: ctx.theme.stage.width, h: ctx.theme.stage.height }, 'body'); break;
     case 'big-number': {
       const list = cfg.numbers;

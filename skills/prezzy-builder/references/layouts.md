@@ -28,7 +28,7 @@ Slot text uses these roles: `title` and `eyebrow` as named, `heading` for box he
 | `big-number` | header, `numbers` (2 to 4 of `{ number, label }`, spread evenly over rows 3 to 6), `footnote` | Headline figures |
 | `framework` | header, `boxes` (2 to 4 of `{ heading, body, id }`, equal columns over rows 3 to 7), `footnote` | Pillars, steps, options |
 | `image` | header, `image` [1,3,12,5], `footnote` | A screenshot or photo |
-| `title-film` | header, `film` [1,3,12,6] | A film or video under a title |
+| `title-film` | header, `film` [1,3,12,5] (1680 x 546 px), `footnote` | A film or video under a title |
 | `film` | `film` (the whole page) | A film that owns the whole page |
 | `free` | none: `elements` only | Imported PPTX pages, and pages no layout fits |
 

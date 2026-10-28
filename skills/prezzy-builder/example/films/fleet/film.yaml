@@ -1,4 +1,4 @@
-# Fernhill Bikes fleet film, 1680 x 660 (the title-film slot). Invented numbers.
+# Fernhill Bikes fleet film, 1680 x 546 (the title-film slot). Invented numbers.
 # Scene 1: the fleet, one dot per bike. Scene 2: the idle bikes, with a zoom toward them.
 # Scene 3: weekly rentals before and after the idle bikes moved to busy stations.
 seed: 7
@@ -8,33 +8,33 @@ scenes:
   - id: fleet
     duration: 3.8
     items:
-      - { id: bikes, type: dots, n: 400, area: [0, 60, 1000, 560], color: muted, in: 0.3, dur: 2, keep: true }
-      - { id: head1, type: text, role: heading, text: Each dot is one bike in our fleet, at: [1080, 110], in: 0.2 }
-      - { id: count1, type: counter, from: 0, to: 400, role: number, color: ink, at: [1080, 230], in: 0.6, dur: 1.8 }
-      - { id: label1, type: text, role: label, text: bikes across our six stations, at: [1080, 360], in: 1 }
+      - { id: bikes, type: dots, n: 400, area: [0, 20, 1000, 506], color: muted, in: 0.3, dur: 2, keep: true, out: 8 }
+      - { id: head1, type: text, role: heading, text: Each dot is one bike in our fleet, at: [1080, 90], in: 0 }
+      - { id: count1, type: counter, from: 0, to: 400, role: number, color: ink, at: [1080, 190], in: 0.6, dur: 1.8 }
+      - { id: label1, type: text, role: label, text: bikes across our six stations, at: [1080, 320], in: 1 }
 
   - id: idle
     duration: 4.2
-    camera: [{ at: 0.3, to: [730, 373, 1.15], dur: 1.8 }]
+    camera: [{ at: 0.3, to: [730, 300, 1.15], dur: 1.8 }]
     items:
       # the last 148 of the same 400 slots turn accent: the idle bikes
-      - { id: idle, type: dots, n: 148, start: 252, total: 400, area: [0, 60, 1000, 560], color: accent, in: 0.4, dur: 1.4 }
-      - { id: head2, type: text, role: heading, text: Idle on a weekday, at: [1080, 160], in: 0.8 }
-      - { id: count2, type: counter, from: 0, to: 148, role: number, at: [1080, 270], in: 1.1, dur: 1.4 }
-      - { id: label2, type: text, role: label, text: 'bikes, 37% of the fleet', at: [1080, 400], in: 1.5 }
+      - { id: idle, type: dots, n: 148, start: 252, total: 400, area: [0, 20, 1000, 506], color: accent, in: 0.4, dur: 1.4 }
+      - { id: head2, type: text, role: heading, text: Idle on a weekday, at: [1080, 120], in: 0.8 }
+      - { id: count2, type: counter, from: 0, to: 148, role: number, at: [1080, 220], in: 1.1, dur: 1.4 }
+      - { id: label2, type: text, role: label, text: 'bikes, 37% of the fleet', at: [1080, 350], in: 1.5 }
 
   - id: fix
     duration: 4
-    camera: [{ at: 0, to: [840, 330, 1], dur: 1.2 }]
+    camera: [{ at: 0, to: [840, 273, 1], dur: 1.2 }]
     items:
       - { id: head3, type: text, role: heading, text: Weekly rentals after we moved idle bikes to busy stations, at: [0, 30], in: 0.6 }
       - id: weeks
         type: bar
-        area: [0, 110, 1220, 530]
+        area: [0, 90, 1220, 456]
         values: [2140, 2085, 2190, 2120, 2610, 2880, 2950, 3010]
         labels: [Week 1, Week 2, Week 3, Week 4, Week 5, Week 6, Week 7, Week 8]
         highlight: [4, 5, 6, 7]   # the four weeks after the move
         in: 0.7
         dur: 1.6
-      - { id: count3, type: counter, from: 0, to: 0.34, format: '+.0%', role: number, at: [1300, 200], in: 1.8, dur: 1.2 }
-      - { id: label3, type: text, role: label, text: more rentals per week, at: [1300, 330], in: 2.2 }
+      - { id: count3, type: counter, from: 0, to: 0.34, format: '+.0%', role: number, at: [1300, 170], in: 1.8, dur: 1.2 }
+      - { id: label3, type: text, role: label, text: more rentals per week, at: [1300, 300], in: 2.2 }

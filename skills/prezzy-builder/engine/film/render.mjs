@@ -62,8 +62,8 @@ export function loadFilm(filmDir, { width, height, theme, deckDir }) {
       // an unquoted comma in flow YAML silently splits text into a stray key: catch it here
       for (const k of Object.keys(it)) if (!ITEM_KEYS.has(k)) fail(`item ${it.id ?? it.type}: unknown field "${k}"${it.text != null ? ' (quote text that contains a comma)' : ''}`);
       const t0 = sc.start + (it.in ?? 0);
-      // visible until `out`; else until this scene ends (or the next one, with keep); the last scene never ends
-      const tOut = it.out != null ? sc.start + it.out : !next ? 1e9 : it.keep ? (scenes[si + 2] ? next.end : 1e9) : sc.end;
+      // visible until `out`; else until this scene ends; kept items and the last scene's items never end
+      const tOut = it.out != null ? sc.start + it.out : it.keep || !next ? 1e9 : sc.end;
       const o = { id: it.id, type: it.type, t0, tOut, dur: it.dur ?? FADE };
       items.push(Object.assign(o, layoutItem(it, { col, roleOf, fail, filmDir, width, height })));
     }
@@ -99,7 +99,8 @@ function layoutItem(it, { col, roleOf, fail, filmDir, width, height }) {
       return { d: need("d"), fill: it.fill && col(it.fill), stroke: it.stroke && col(it.stroke), strokeWidth: it.strokeWidth ?? 2, opacity: it.opacity ?? 1 };
     case "rect": {
       const [x, y, w, h] = need("area");
-      return { x, y, w, h, fill: col(it.fill, "line"), radius: it.radius || 0, opacity: it.opacity ?? 1 };
+      // a stroke with no fill draws a border only
+      return { x, y, w, h, fill: it.stroke && !it.fill ? null : col(it.fill, "line"), stroke: it.stroke && col(it.stroke), strokeWidth: it.strokeWidth ?? 2, radius: it.radius || 0, opacity: it.opacity ?? 1 };
     }
     case "line":
       return { from: need("from"), to: need("to"), color: col(it.color, "ink"), stroke: it.stroke || 2 };
@@ -219,8 +220,10 @@ function wrap(str, r, width) {
   for (const w of str.split(/\s+/)) { const next = cur ? cur + " " + w : w; if (cur && ctx.measureText(next).width > width) { lines.push(cur); cur = w; } else cur = next; }
   return lines.concat(cur);
 }
+// item fade-in; items at t0 = 0 are on screen at frame 0, so a film page never lands empty
+const fadeIn = (it, t) => seg(t, it.t0, it.t0 + (it.t0 > 0 ? FADE : 0));
 // item opacity: fade in from t0, fade out from tOut
-const alphaOf = (it, t) => seg(t, it.t0, it.t0 + FADE) * (1 - seg(t, it.tOut, it.tOut + FADE));
+const alphaOf = (it, t) => fadeIn(it, t) * (1 - seg(t, it.tOut, it.tOut + FADE));
 function cameraAt(t) {
   let c = [W / 2, H / 2, 1];
   for (const m of F.camera) {
@@ -234,7 +237,7 @@ function cameraAt(t) {
 }
 const DRAW = {
   text(it, t, a) {
-    const lift = 12 * (1 - seg(t, it.t0, it.t0 + FADE));
+    const lift = 12 * (1 - fadeIn(it, t));
     let y = it.at[1] + lift;
     for (const line of it.lines) y += textLine(line, it.role, it.at[0], y, { align: it.align, color: it.color });
   },
@@ -243,8 +246,10 @@ const DRAW = {
     textLine(it.fmt(v), it.role, it.at[0], it.at[1], { align: it.align, color: it.color });
   },
   rect(it) {
-    ctx.globalAlpha *= it.opacity; ctx.fillStyle = it.fill;
-    ctx.beginPath(); ctx.roundRect(it.x, it.y, it.w, it.h, it.radius); ctx.fill();
+    ctx.globalAlpha *= it.opacity;
+    ctx.beginPath(); ctx.roundRect(it.x, it.y, it.w, it.h, it.radius);
+    if (it.fill) { ctx.fillStyle = it.fill; ctx.fill(); }
+    if (it.stroke) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.strokeWidth; ctx.stroke(); }
   },
   path(it) {
     const p = new Path2D(it.d);
@@ -465,7 +470,7 @@ export async function renderFilm(filmDir, { width, height, theme, deckDir }) {
   return { mp4, holds: spec.holds, poster, duration: spec.duration };
 }
 
-// ---------- CLI: prezzy film <filmDir> [--width 1680 --height 660] [--preview | --sheet 1.2,4,8 [--cols 3] | --render] ----------
+// ---------- CLI: prezzy film <filmDir> [--width 1680 --height 546] [--preview | --sheet 1.2,4,8 [--cols 3] | --render] ----------
 
 function findTheme(dir) {
   for (let d = resolve(dir); ; d = dirname(d)) {
@@ -477,11 +482,11 @@ function findTheme(dir) {
 export async function cli(args) {
   if (args[0] === "film") args = args.slice(1);
   const filmDir = args.find((a, i) => !a.startsWith("--") && !(args[i - 1] || "").startsWith("--"));
-  if (!filmDir) { console.log("usage: prezzy film <filmDir> [--width 1680 --height 660] [--preview | --sheet 1.2,4,8 [--cols 3] | --render]"); return 1; }
+  if (!filmDir) { console.log("usage: prezzy film <filmDir> [--width 1680 --height 546] [--preview | --sheet 1.2,4,8 [--cols 3] | --render]"); return 1; }
   const opt = (k) => { const i = args.indexOf("--" + k); return i < 0 ? undefined : args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : true; };
   const deckDir = findTheme(filmDir);
   const theme = YAML.parse(readFileSync(join(deckDir, "theme.yaml"), "utf8"));
-  const o = { width: +(opt("width") || 1680), height: +(opt("height") || 660), theme, deckDir };
+  const o = { width: +(opt("width") || 1680), height: +(opt("height") || 546), theme, deckDir };
   const out = join(deckDir, ".cache", "films");
   mkdirSync(out, { recursive: true });
   const name = basename(resolve(filmDir));

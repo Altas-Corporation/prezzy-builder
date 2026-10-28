@@ -35,14 +35,15 @@ scenes:
       - { type: counter, from: 0, to: 148, format: ',', role: number, at: [1200, 260], in: 0.8, dur: 1.2 }
 ```
 
-Coordinates are pixels inside the film's frame, from its top-left corner. The frame is the size of the film's slot: 1680 x 660 in `title-film`, 1920 x 1080 in `film`. Colors are theme names. Quote any text that contains a comma; the build fails on an unquoted one.
+Coordinates are pixels inside the film's frame, from its top-left corner. The frame is the size of the film's slot: 1680 x 546 in `title-film`, 1920 x 1080 in `film`. Colors are theme names. Quote any text that contains a comma; the build fails on an unquoted one.
 
 ### Timing
 
 - **Scenes play back to back.** Item times count from the start of their scene
 - **Holds are automatic.** The film pauses at the end of every scene except the last. `hold: false` lets a scene run into the next without a click
 - **Items fade.** An item fades in over 0.5 s at `in`, and out at `out`. Without `out`, it stays until the scene ends, then fades as the next scene starts
-- **`keep: true`** carries an item into the next scene unchanged
+- **Items at `in: 0` are on screen when the page arrives; use them so a film page never lands empty.** This applies to the first scene, and `in` defaults to 0. An item's own motion (`dur`) still runs from 0
+- **`keep: true`** keeps an item on screen, unchanged, until its own `out` or the end of the film
 - **`dur`** is the length of an item's own motion: dots filling, a counter running, a line drawing (default 0.5 s)
 - **The camera** eases to `[centerX, centerY, scale]` and stays there. A later scene must zoom back out itself
 
@@ -55,7 +56,7 @@ Coordinates are pixels inside the film's frame, from its top-left corner. The fr
 | `dots` | `n`, `total`, `start`, `area`, `color`, `r`. Dots fill a grid sized for `total`; a second item with `start` recolors a run |
 | `bar` | `values`, `labels`, `area`, `color`, `highlight` (indexes or labels), `highlightColor`, `max`, `format` (adds value labels) |
 | `line-chart` | `values`, `labels`, `area`, `color`, `stroke`, `min`, `max` |
-| `rect` | `area`, `fill`, `radius`, `opacity` |
+| `rect` | `area`, `fill`, `stroke` (border color), `strokeWidth` (default 2), `radius`, `opacity`. With `stroke` and no `fill`, it draws a border only |
 | `path` | `d` (SVG path data in film pixels), `fill`, `stroke`, `strokeWidth`, `opacity`. For angled blocks, roads, pins, and arrows |
 | `line` | `from`, `to`, `color`, `stroke`. Draws itself over `dur` |
 | `image` | `src` (relative to the film folder), `area`, `fit` |
@@ -80,5 +81,6 @@ The module exports `draw(ctx, t, api)`, and optionally `setup(api)`, which runs 
 ## Review
 
 - `prezzy film films/<name> --sheet` saves `.cache/films/<name>-sheet.png`, the middle and end of each scene. Read it after every change
+- `--sheet` draws at the `title-film` size, 1680 x 546. For a full-page film, pass `--width 1920 --height 1080`
 - `--sheet 1.2,4,8` picks the times; `--preview` writes a page with a scrub bar and scene buttons
 - `prezzy build` renders the MP4 and caches it, so an unchanged film never renders twice
