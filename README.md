@@ -12,8 +12,8 @@ It works three ways:
 
 | Agent | Steps |
 |---|---|
-| Claude Code | `claude plugin marketplace add <owner>/prezzy-builder`, then `claude plugin install prezzy-builder@prezzy-builder` |
-| pi | `pi install git:github.com/<owner>/prezzy-builder` |
+| Claude Code | `claude plugin marketplace add Altas-Corporation/prezzy-builder`, then `claude plugin install prezzy-builder@prezzy-builder` |
+| pi | `pi install git:github.com/Altas-Corporation/prezzy-builder` |
 | Codex | Clone the repo, then link `skills/prezzy-builder` into `~/.agents/skills/` |
 
 The skill sets up its engine on first use. It needs Node 20 or later and ffmpeg. PowerPoint imports also need LibreOffice.
