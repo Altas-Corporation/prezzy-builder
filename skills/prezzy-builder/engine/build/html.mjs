@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;background:${bg};overflow:hidden}
 #hud .track i:first-child,#hud .track button[aria-current] i{width:12px}
 #hud .track button[aria-current] i+i{margin-left:3px}
 #hud .track i.on{background:rgba(255,255,255,.7)}
-#hud .track button:hover i,#hud .track button:not(:has(i)):hover,#hud .track button[aria-current] i:hover{background:#fff}
+#hud .track button:not([aria-current]):hover i:first-child,#hud .track button:not(:has(i)):hover,#hud .track button[aria-current] i:hover{background:#fff}
 body.idle,body.idle *{cursor:none}
 @media print{
 html,body{height:auto;overflow:visible}
