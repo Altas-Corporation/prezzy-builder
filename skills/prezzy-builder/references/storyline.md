@@ -53,6 +53,7 @@ The governing thought sits on top. Below it sit the few key points that together
 - **Pass the one-second test.** A reader who glances at the page for one second gets its point. Use one visual, laid out in the order the eye reads it, with the number the title is about in the accent color
 - **Compare like with like.** Numbers that sit side by side count the same thing in the same unit. Three big numbers that count riders, bookings, and days make the eye stop and work; one of them, or one chart, does the job
 - **Show parts of a whole as one shape.** Show the parts together as one bar drawn to scale, not as separate numbers the reader must add up
+- **Make every relationship visible.** When numbers add up, show the total over its parts. When one number is part of another, draw it inside the other. Never leave the reader guessing whether two numbers add up or one contains the other
 - **Everything on the page proves the title.** An element that supports a different point belongs on another page, or nowhere
 - **One chart, one point.** Highlight the data the title is about and mute the rest. The chart's label says what is measured and in what unit; the title says what it means
 - **Source every number in the footnote,** and make the numbers agree across pages

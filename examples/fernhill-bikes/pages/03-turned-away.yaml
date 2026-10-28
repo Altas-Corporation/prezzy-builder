@@ -1,15 +1,17 @@
 layout: title-body
 eyebrow: Rentals
 title: The main depot refused 1,900 rentals in August, more than half its monthly limit
-# One bar is August's demand: what the depot handed out, then what it refused. Widths are to scale (3,490 and 1,900 of 5,390).
+# One bar is August's demand, 5,390 rentals: the 3,490 handed out plus the 1,900 refused. Segment widths are to scale.
 elements:
-  - { id: out-n, text: '3,490', role: number, color: ink, x: 120, y: 350, w: 1060, h: 120, override: sits over its bar segment drawn to scale }
-  - { id: out-l, text: Rentals handed out, role: body, x: 120, y: 498, w: 1060, h: 48, override: sits over its bar segment }
-  - { id: out-bar, shape: rect, x: 120, y: 590, w: 1088, h: 120, fill: line, override: '3,490 of 5,390 rentals, to scale' }
-  - { id: ref-n, text: '1,900', role: number, x: 1232, y: 350, w: 568, h: 120, override: sits over its bar segment drawn to scale }
-  - { id: ref-l, text: Rentals refused, role: body, color: accent, x: 1232, y: 498, w: 568, h: 48, override: sits over its bar segment }
-  - { id: ref-bar, shape: rect, x: 1212, y: 590, w: 588, h: 120, fill: accent, override: '1,900 of 5,390 rentals, to scale' }
-  - { id: limit, text: "The depot's limit", role: label, align: right, x: 820, y: 730, w: 380, h: 36, override: marks where the depot's limit ends the first segment }
-  - { id: split, text: '612 at the counter, 1,290 online', role: label, x: 1232, y: 730, w: 568, h: 36, override: breaks down the segment above }
+  - { id: total, text: '5,390 rentals wanted in August', role: heading, x: 120, y: 330, w: 1680, h: 50, override: labels the bracket over the whole bar }
+  - { id: bracket, shape: path, d: 'M121 432 L121 406 L1799 406 L1799 432', stroke: { color: ink, width: 2 }, override: spans the whole bar to show the two parts add up }
+  - { id: out-bar, shape: rect, x: 120, y: 450, w: 1088, h: 200, fill: line, override: 'the 3,490 handed out, to scale' }
+  - { id: out-n, text: '3,490', role: number, color: ink, x: 160, y: 490, w: 1000, h: 120, valign: middle, override: sits inside its bar segment }
+  - { id: ref-bar, shape: rect, x: 1212, y: 450, w: 588, h: 200, fill: accent, override: 'the 1,900 refused, to scale' }
+  - { id: ref-n, text: '1,900', role: number, color: bg, x: 1252, y: 490, w: 520, h: 120, valign: middle, override: sits inside its bar segment }
+  - { id: out-l, text: Handed out, role: heading, x: 120, y: 676, w: 1060, h: 50, override: names the segment above }
+  - { id: out-s, text: "The depot's limit is about 3,500 a month", role: label, x: 120, y: 732, w: 1060, h: 36, override: names the segment above }
+  - { id: ref-l, text: Refused, role: heading, color: accent, x: 1212, y: 676, w: 588, h: 50, override: names the segment above }
+  - { id: ref-s, text: '612 at the counter, 1,290 online', role: label, x: 1212, y: 732, w: 588, h: 36, override: names the segment above }
 footnote: 'Source: Fernhill booking system and counter log, August 2026'
 transition: fade
