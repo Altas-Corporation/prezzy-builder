@@ -5,6 +5,8 @@ import { fontCss } from './text.mjs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const px = (v) => `${Math.round(v * 100) / 100}px`;
+const sw = (s) => Math.max(1, Math.round(s.width)); // Chrome floors a 1.5 px border to 1 px; PowerPoint's 0.75 pt reads as 2
+const dashes = (s) => (Array.isArray(s.dash) ? s.dash.join(' ') : /\d/.test(s.dash) ? s.dash : `${s.width * 3} ${s.width * 2}`);
 const runtime = fs.readFileSync(new URL('../runtime/runtime.js', import.meta.url), 'utf8');
 
 export function deckHtml({ deck, theme, pages, fontFaces, media }) {
@@ -21,7 +23,7 @@ html,body{margin:0;height:100%;background:${bg};overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;background:${bg};overflow:hidden;cursor:default}
 .page{position:absolute;inset:0;display:none}
 .page.on{display:block}
-.el{position:absolute;box-sizing:border-box}
+.el{position:absolute;box-sizing:border-box;text-rendering:geometricPrecision}
 .ln{position:absolute;left:0;right:0;white-space:pre}
 .bu{position:absolute;top:0}
 .el img,.el video,.el svg{display:block}
@@ -31,7 +33,15 @@ html,body{margin:0;height:100%;background:${bg};overflow:hidden}
 #hud.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #hud button{height:30px;min-width:30px;padding:0 12px;border:0;border-radius:4px;background:rgba(255,255,255,.1);color:inherit;font:inherit;cursor:pointer}
 #hud button:hover{background:rgba(255,255,255,.2)}
-#hud .n{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+#hud .n{min-width:64px;padding:0 4px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+#hud .track{display:flex;align-items:center;gap:5px;padding:0 4px}
+#hud .track button{display:flex;gap:2px;align-items:stretch;min-width:12px;height:12px;padding:0;border-radius:2px;background:rgba(255,255,255,.22)}
+#hud .track button:has(i){background:none;padding:0}
+#hud .track button.done{background:rgba(255,255,255,.5)}
+#hud .track button[aria-current]{outline:2px solid #fff;outline-offset:2px}
+#hud .track i{width:12px;border-radius:2px;background:rgba(255,255,255,.22)}
+#hud .track i.on{background:rgba(255,255,255,.75)}
+#hud .track i:hover,#hud .track button:not(:has(i)):hover{background:rgba(255,255,255,.9)}
 body.idle,body.idle *{cursor:none}
 @media print{
 html,body{height:auto;overflow:visible}
@@ -67,16 +77,19 @@ function elHtml(e) {
         // centered or right-aligned lines carry the bullet inline, so it moves with the text
         const inline = (l.bullet || bi) && (l.align === 'center' || l.align === 'right');
         const pos = inline ? `display:inline-block;position:static;${bi ? '' : `width:${px(l.left - l.indent)};`}text-align:left` : `left:${px(e.inset[0] + l.indent)}`;
+        // a bullet in its own font or size nests inside the text's font, so it sits on the text's baseline
+        const bu = l.bulletFont || l.bulletSize ? `<span style="${l.bulletFont ? `font-family:'${esc(l.bulletFont)}',sans-serif;` : ''}${l.bulletSize ? `font-size:${px(l.bulletSize)}` : ''}">${esc(l.bullet)}</span>` : esc(l.bullet);
         const bullet = bi ? `<span class="bu" style="${pos};height:${px(nat)}"><img alt="" src="${bi.src}" style="height:${px(bi.size)};vertical-align:middle;display:inline"></span>`
-          : l.bullet ? `<span class="bu" style="${pos};font:${fontCss(first)};color:${first.color}">${esc(l.bullet)}</span>` : '';
+          : l.bullet ? `<span class="bu" style="${pos};font:${fontCss(first)};line-height:${px(nat)};color:${first.color}">${bu}</span>` : '';
         return `<div class="ln" style="top:${px(top)};height:${px(nat)};line-height:${px(nat)};padding-left:${px(e.inset[0] + (inline ? l.indent : l.left))};padding-right:${px(e.inset[2])};text-align:${l.align}">${bullet}${l.segs.map(run).join('')}</div>`;
       }).join('');
       break;
     case 'rect': case 'ellipse': {
       const s = e.stroke;
       if (e.fill) st.push(`background:${e.fill}`);
-      // stroke centered on the edge, as PowerPoint and SVG draw it
-      if (s) st.push(`outline:${s.width}px ${s.dash ? 'dashed' : 'solid'} ${s.color}`, `outline-offset:${px(-s.width / 2)}`);
+      // stroke centered on the edge, as PowerPoint and SVG draw it; a dash pattern needs SVG
+      if (s && !s.dash) st.push(`outline:${sw(s)}px solid ${s.color}`, `outline-offset:${px(-sw(s) / 2)}`);
+      if (s?.dash) inner = `<svg width="${e.w}" height="${e.h}" style="position:absolute;inset:0;overflow:visible"><${e.kind === 'ellipse' ? `ellipse cx="${e.w / 2}" cy="${e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}"` : `rect width="${e.w}" height="${e.h}" rx="${e.radius || 0}" shape-rendering="crispEdges"`} fill="none" stroke="${s.color}" stroke-width="${sw(s)}" stroke-dasharray="${dashes(s)}"/></svg>`;
       if (e.kind === 'ellipse') st.push('border-radius:50%'); else if (e.radius) st.push(`border-radius:${px(e.radius)}`);
       if (e.fill && /^#|^rgb/.test(e.fill) && !s) cls += ' shape';
       break;
@@ -91,7 +104,7 @@ function elHtml(e) {
     }
     case 'path': {
       const s = e.stroke;
-      inner = `<svg width="${e.w}" height="${e.h}" viewBox="0 0 ${e.w} ${e.h}"><path d="${esc(e.d)}" fill="${e.fill || 'none'}"${s ? ` stroke="${s.color}" stroke-width="${s.width}"${s.dash ? ` stroke-dasharray="${Array.isArray(s.dash) ? s.dash.join(' ') : /\d/.test(s.dash) ? s.dash : `${s.width * 3} ${s.width * 2}`}"` : ''}` : ''}/></svg>`;
+      inner = `<svg width="${e.w}" height="${e.h}" viewBox="0 0 ${e.w} ${e.h}"><path d="${esc(e.d)}" fill="${e.fill || 'none'}"${s ? ` stroke="${s.color}" stroke-width="${s.width}"${s.dash ? ` stroke-dasharray="${dashes(s)}"` : ''}` : ''}/></svg>`;
       break;
     }
     case 'svg': inner = e.svg; break;

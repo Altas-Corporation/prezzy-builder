@@ -42,11 +42,11 @@ stage: { width: 1920, height: 1080 }
 fonts:                     # at most 2 families
   sans: { family: Inter, files: { 400: assets/fonts/Inter-400.woff2, 600: assets/fonts/Inter-600.woff2 } }
 colors:                    # pages refer to these names, never to hex values
-  bg: '#F7F6F3'
-  ink: '#16181D'
-  muted: '#6B7280'
-  accent: '#D9480F'
-  line: '#E2E0DA'
+  bg: '#FFFFFF'
+  ink: '#0F1E33'
+  muted: '#5F6B7A'
+  accent: '#0A5CB8'
+  line: '#DCE1E8'
 text:                      # the only sizes allowed; each role has one job
   title:    { font: sans, size: 64, weight: 600, lineHeight: 1.15, color: ink,    maxLines: 2 }
   eyebrow:  { font: sans, size: 24, weight: 600, lineHeight: 1.2,  color: accent, maxLines: 1, upper: true }
@@ -129,7 +129,7 @@ Imported text can carry mixed formatting that one role can't express. It uses `p
       firstLine: -24             # px, optional; negative hangs the bullet left of the text
       spaceBefore: 0             # px
       lineHeight: 1.2
-      runs: [{ text: Revenue, size: 32, font: Poppins, weight: 600, italic: false, color: '#16181D' }]   # optional per run: underline: true, baseline: super | sub
+      runs: [{ text: Revenue, size: 32, font: Poppins, weight: 600, italic: false, color: '#0F1E33' }]   # optional per run: underline: true, baseline: super | sub
   lines: [[Revenue grew 40% in the, first half]]     # optional: per paragraph, its lines as rendered by PowerPoint; [] is an empty line
   override: imported
 ```

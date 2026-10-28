@@ -43,12 +43,12 @@
     }, { once: true });
     v.pos = 0;
   });
-  const seek = (v, i) => { v.pause(); v.playing = false; v.pos = i; v.currentTime = i === v.stops.length - 1 ? v.duration || 0 : v.stops[i]; };
+  const seek = (v, i) => { v.pause(); v.playing = false; v.pos = i; v.currentTime = i === v.stops.length - 1 ? v.duration || 0 : v.stops[i]; sync(); };
   const playTo = (v, i) => {
     v.playing = true; v.target = i;
     const tick = () => {
       if (!v.playing || v.target !== i) return;
-      if (v.ended || v.currentTime >= v.stops[i] - 0.02) { v.pause(); v.playing = false; v.pos = i; return; }
+      if (v.ended || v.currentTime >= v.stops[i] - 0.02) { v.pause(); v.playing = false; v.pos = i; sync(); return; }
       requestAnimationFrame(tick);
     };
     v.play().catch(() => {}); requestAnimationFrame(tick);
@@ -75,7 +75,7 @@
     pages.forEach((p, j) => { const o = videoOf(p); if (o && j !== i) o.pause(); });
     cur = i;
     stage.style.background = pages[i].dataset.bg || '';
-    count.textContent = `${i + 1} / ${pages.length}`;
+    sync();
     if (location.hash !== `#${i + 1}`) history.replaceState(null, '', `#${i + 1}`);
   }
 
@@ -161,9 +161,24 @@
   // ---- control bar: shows on mouse movement, fades after 1.5 s still, never in full screen ----
   const hud = document.createElement('div');
   hud.id = 'hud';
-  hud.innerHTML = '<button data-a="back" aria-label="Previous">\u2190</button><span class="n"></span><button data-a="full">Full screen</button><button data-a="next" aria-label="Next">\u2192</button>';
+  hud.innerHTML = '<button data-a="back" aria-label="Previous">\u2190</button><div class="track"></div><span class="n"></span><button data-a="full">Full screen</button><button data-a="next" aria-label="Next">\u2192</button>';
   document.body.append(hud);
   const count = hud.querySelector('.n');
+  // one box per page; a film page's box holds one segment per scene, so its extra clicks are visible
+  const scenesOf = (p) => { const v = videoOf(p); return v ? v.stops.length - 1 : 0; };
+  hud.querySelector('.track').innerHTML = pages.map((p, i) => `<button data-page="${i}" aria-label="Page ${i + 1}">${
+    Array.from({ length: scenesOf(p) }, (_, j) => `<i data-scene="${j + 1}"></i>`).join('')}</button>`).join('');
+  const boxes = [...hud.querySelectorAll('[data-page]')];
+  function sync() {
+    if (!boxes) return;
+    const v = videoOf(pages[cur]), n = scenesOf(pages[cur]);
+    boxes.forEach((b, i) => {
+      b.toggleAttribute('aria-current', i === cur);
+      b.classList.toggle('done', i < cur);
+      b.querySelectorAll('i').forEach((s, j) => s.classList.toggle('on', i < cur || (i === cur && v && j < v.pos)));
+    });
+    count.textContent = `${cur + 1} / ${pages.length}` + (n > 1 ? ` \u00b7 ${v.pos ? `scene ${v.pos} of ${n}` : `${n} scenes`}` : '');
+  }
   const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   const toggleFull = () => (isFull() ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
   let idle;
@@ -177,6 +192,14 @@
   hud.addEventListener('click', (e) => {
     e.stopPropagation();
     const a = e.target.closest('button')?.dataset.a;
+    const seg = e.target.closest('[data-scene]'), box = e.target.closest('[data-page]');
+    if (box) {
+      const i = +box.dataset.page;
+      if (running) running.finish();
+      if (i !== cur) show(i);
+      if (seg) seek(videoOf(pages[i]), +seg.dataset.scene);
+      return;
+    }
     if (a === 'back') back(); else if (a === 'next') next(); else if (a === 'full') toggleFull();
   });
 
