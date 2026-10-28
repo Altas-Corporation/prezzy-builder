@@ -33,22 +33,19 @@ Start a new deck folder with `prezzy new <folder>`, then fill `deck.yaml`; `chec
 
 ## Rules that apply to every deck
 
-A deck is a hierarchy. The goal sits at the top, each page's takeaway supports the goal, and each page's content proves its takeaway. Keep every line at its level and tied to the one above it. Be direct and confident, never salesy.
+**Story** (`references/storyline.md` teaches each rule; read it before writing any title)
 
-**Story**
-
-- Every page title is the page's takeaway, a full claim
-- Read in order, the titles tell the whole argument, and each one moves it toward the goal
-- A page's content proves its title and nothing else. Detail never outranks the point it supports
-- Every page earns its place. Cut a page the argument doesn't need
-- Each fact appears once in the deck. Cut or rebuild a page that restates an earlier one
-- End on what the audience decides, controls, or does next, never a recap
+- Lead with the answer: one governing thought in `goal`, stated early, then proved
+- Open with situation, complication, and question, then answer it
+- Each title is the page's conclusion in one sentence, with the number that proves it. Read alone, in order, the titles make the whole argument
+- Points at one level are the same kind of thing, with no overlaps and no gaps
+- Everything on a page proves its title. Ask "so what?" of every line, and cut what has no answer
+- Say each thing once, and close on the decision or next steps, never a recap
 - Every number has a source, and the numbers reconcile across pages
 
 **Copy**
 
-- Every word states something concrete and true. Cut taglines, slogans, wordplay, and clever framing
-- Titles carry the number or name that proves them: "Sales up 38% since January," not "Sales are up"
+- Every word states something concrete and true. Cut taglines, slogans, wordplay, and clever framing. Be direct, never salesy
 - One fact per line, in one plain clause. A line listing three features is three lines, or two cuts
 - A big number is a measured result the audience cares about, never a count of features such as "1 file, 3 starts"
 - Name things in the audience's terms, not the tool's: "a late change," not "a rebuild"; "the sales review," not "sales-review.html"
@@ -80,6 +77,7 @@ Show the user a build early and often. Their click-through is the real test.
 
 | Read | When |
 |---|---|
+| `references/storyline.md` | Writing the goal, the storyline, or any title |
 | `references/config.md` | Writing any YAML: deck, theme, page, film |
 | `references/layouts.md` | Choosing a page layout |
 | `references/transitions.md` | Choosing how pages arrive |

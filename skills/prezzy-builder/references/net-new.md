@@ -1,6 +1,6 @@
 # Net new: from goal to pages
 
-Build the story before anything else. A change to the story after pages exist reworks every page behind it, so settle each stage in order and record it in `deck.yaml`.
+Build the story before anything else, following `storyline.md`. A change to the story after pages exist reworks every page behind it, so settle each stage in order and record it in `deck.yaml`.
 
 ## How to run each stage
 
@@ -24,7 +24,7 @@ Ask once more: "If this deck travels beyond the room, is anything on it a proble
 
 ## Stage 2: Narrative
 
-Propose 2 or 3 arcs in one paragraph each, with a recommendation, for example:
+Open every arc with situation, complication, and question, then the answer. Propose 2 or 3 arcs in one paragraph each, with a recommendation, for example:
 
 - **Problem, cause, fix, ask:** for a decision
 - **Where we were, what changed, where we are going:** for an update
@@ -41,7 +41,7 @@ List the pages in `storyline`, each with one `takeaway`:
 - **One idea per page.** Split a page that needs two takeaways
 - **Mark film pages.** Say which pages need motion and why motion beats a static chart there
 
-Nothing gets built until the user approves the storyline.
+Read the takeaways alone as one paragraph. If they don't make the argument, answer first, fix the storyline before any page. Nothing gets built until the user approves it.
 
 ## Stage 4: Page detail
 
