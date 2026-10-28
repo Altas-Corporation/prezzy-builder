@@ -2,7 +2,7 @@
 
 ![The animation from page 3](how-it-works.gif)
 
-A 5-page presentation for non-technical leaders that explains what prezzy-builder does. An agent with the prezzy-builder skill built it from the one prompt below, with no other input.
+A 5-page presentation for non-technical leaders that explains what prezzy-builder does. An agent with the prezzy-builder skill built it from the one prompt below, then tightened the copy after one round of feedback.
 
 To view it, build it and open `dist/deck.html`:
 
@@ -36,3 +36,14 @@ Plain, concrete words. No company names. Colors: white, navy #0F1E33, and one bl
 2. **One settings file per page.** Each page in [`pages/`](pages) names a layout and fills its slots. The theme in [`theme.yaml`](theme.yaml) holds every color and text size, including the three colors from the prompt.
 3. **One film.** Page 3 is a full-page film. [`film.yaml`](films/flow/film.yaml) lists the five scenes, which play straight through on one click. No built-in film item can type text, so the typing, camera, and folding motions live in one small custom scene, [`flow.js`](films/flow/scenes/flow.js). The skill allows that when the built-in items can't express a motion.
 4. **Build and review.** The agent built the deck, read images of every page, transition, and film scene, and revised until they looked finished.
+
+## One round of feedback
+
+The user found the last page sloppy: a row of three big numbers ("1 file, 3 starts, 1 line") that repeated earlier pages and made no new point. They asked for every page to hold a boardroom bar: each line means something, nothing is salesy. The agent then edited the copy in the page files:
+
+- **Page 1:** the subtitle stopped repeating the film's caption and now previews the deck: what it starts from, how it works, and what you control
+- **Page 2:** the file card lists facts found nowhere else in the deck, such as the PDF copy
+- **Page 4:** the title names a real problem, a late change, in place of "a change is one line and a rebuild"
+- **Page 5:** rebuilt around who decides what, the question a leadership team asks about any AI-built material
+
+The film was not changed, because its captions are the prompt's own words.

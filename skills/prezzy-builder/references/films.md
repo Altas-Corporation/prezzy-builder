@@ -11,6 +11,8 @@ Write the storyboard and get it approved. One line per scene:
 - **Every scene answers "why am I seeing this?"** Cut any scene that doesn't move the page's takeaway
 - **One idea per scene.** The main point gets the most time
 - **Literal visuals.** Dots are bikes, bars are weeks. No icons, cartoons, or decoration
+- **Captions state one fact the audience needs.** "It asks three questions before writing anything," not "It asks a few questions to pin down the story." Never list features in a caption
+- **Mock content tells the same story.** A mock slide, chat, or screen inside a film carries real claims that connect to the film's point, not filler such as "Sales are up"
 - **Rebuild product screens natively.** Never paste a screenshot into a film; recreate it in the theme with a `module` scene
 - **Hold key numbers 2 s or more.** A viewer must read every number before it moves
 - **Use the full frame.** Fill areas completely, left to right

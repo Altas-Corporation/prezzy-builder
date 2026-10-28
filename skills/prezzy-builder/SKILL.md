@@ -33,16 +33,27 @@ Start a new deck folder with `prezzy new <folder>`, then fill `deck.yaml`; `chec
 
 ## Rules that apply to every deck
 
+Write for the most senior person in the room, such as a board or an executive team. Every line must be worth their attention. Be direct and confident, never salesy.
+
 **Story**
 
 - Every page title is the page's takeaway, a full claim
 - Read in order, the titles tell the whole argument
+- Every page answers a question that audience would ask: what to decide, what it costs, what the risk is, who is in control. Cut a page whose question you can't name
+- Each fact appears once in the deck. Cut or rebuild a page that restates an earlier one
+- End on what the audience decides, controls, or does next, never a recap
 - Every number has a source, and the numbers reconcile across pages
 
 **Copy**
 
-- Every word states something concrete and true. Cut taglines and clever framing
-- One plain clause per line. No abbreviations the audience must decode
+- Every word states something concrete and true. Cut taglines, slogans, wordplay, and clever framing
+- Titles carry the number or name that proves them: "Sales up 38% since January," not "Sales are up"
+- One fact per line, in one plain clause. A line listing three features is three lines, or two cuts
+- A big number is a measured result the audience cares about, never a count of features such as "1 file, 3 starts"
+- Name things in the audience's terms, not the tool's: "a late change," not "a rebuild"; "the sales review," not "sales-review.html"
+- No superlatives and no promises the deck can't prove
+- Sample content, such as a mock screen or an example slide inside a film, meets the same bar and fits the story
+- No abbreviations the audience must decode
 - Once the user approves a line, never reword it without asking
 
 **Look**

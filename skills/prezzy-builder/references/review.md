@@ -19,6 +19,7 @@ Judge the rendered output, never the YAML. Most defects that matter (overlapping
 - **One idea.** The page proves its title and nothing else
 - **Empty space.** Space is even, with no corner left empty by accident
 - **Copy.** Plain words, no abbreviations, numbers with sources, US spelling
+- **The cut test.** Read every line on the page as a board member would. Cut any line they would not miss, any fact an earlier page already made, and any line that sounds like a slogan or a sales pitch. Apply the same test to every caption and every line of sample content in a film
 
 ## Checklist for `transitions.png`
 

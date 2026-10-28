@@ -8,8 +8,9 @@ narrative: >
   The animation shows the whole flow once: a request, a few questions, plain
   settings for every page, one build, and the finished file opening. Because
   each page is a few plain settings, a change is one line and a rebuild, and
-  nothing else on any other page moves. So the next presentation can start as
-  a few plain sentences.
+  nothing else on any other page moves. You keep control throughout: you decide
+  what the meeting should conclude, each page's takeaway, and every number and
+  its source, and a line you approve is never reworded without asking.
 storyline:
   - page: 01-cover
     takeaway: Describe a presentation in plain words and get back one finished file
@@ -18,9 +19,9 @@ storyline:
   - page: 03-flow
     takeaway: A request becomes one finished file in five steps
   - page: 04-change
-    takeaway: A change is one line and a rebuild
+    takeaway: A late change touches only the page it is on
   - page: 05-close
-    takeaway: Your next presentation can start as a few plain sentences
+    takeaway: You keep control of the story and the numbers
 settings:
   transitions: auto
   pageNumbers: true
