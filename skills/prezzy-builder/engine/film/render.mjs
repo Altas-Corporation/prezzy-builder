@@ -26,6 +26,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import YAML from "yaml";
 import * as d3 from "d3";
+import { feature } from "topojson-client";
 
 const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -84,7 +85,7 @@ export function loadFilm(filmDir, { width, height, theme, deckDir }) {
   };
 }
 
-const ITEM_KEYS = new Set('id type in out dur keep text role at align color width from to format area fill radius opacity stroke src fit n total start r values labels highlight highlightColor max min'.split(' '));
+const ITEM_KEYS = new Set('id type in out dur keep text role at align color width from to format area fill radius opacity stroke src fit n total start r values labels highlight highlightColor max min geo projection only'.split(' '));
 
 function layoutItem(it, { col, roleOf, fail, filmDir, width, height }) {
   const need = (k) => { if (it[k] == null) fail(`${it.type} item ${it.id} needs \`${k}\``); return it[k]; };
@@ -138,8 +139,32 @@ function layoutItem(it, { col, roleOf, fail, filmDir, width, height }) {
       const ys = d3.scaleLinear().domain([it.min ?? 0, it.max ?? d3.max(values)]).range([y + h - labelH, y]);
       return { pts: values.map((v, i) => [xs(i), ys(v)]), labels: labels.map(String), labelY: y + h - labelH + 10, color: col(it.color, "accent"), stroke: it.stroke || 4, base: ys(it.min ?? 0) };
     }
-    case "map":
-      return fail("item type `map` is not supported; use an image item or a scene module");
+    case "map": {
+      // all projection and path math happens here; the page only fills and strokes the baked SVG path strings
+      const [x, y, w, h] = need("area"), geo = need("geo");
+      const builtIn = { "us-states": ["us-atlas/states-10m.json", "states"], "us-counties": ["us-atlas/counties-10m.json", "counties"], world: ["world-atlas/countries-50m.json", "countries"] }[geo];
+      const file = builtIn ? require.resolve(builtIn[0]) : join(filmDir, geo);
+      if (!existsSync(file)) fail(`map ${it.id}: geo file ${geo} not found`);
+      const data = JSON.parse(readFileSync(file, "utf8"));
+      const fc = data.type === "Topology" ? feature(data, data.objects[builtIn?.[1] ?? Object.keys(data.objects)[0]]) : data;
+      // d3 wants clockwise outer rings; RFC 7946 files wind the other way and would fill the whole globe
+      if (!builtIn) for (const f of fc.features) if (f.geometry && d3.geoArea(f) > 2 * Math.PI) (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach((p) => p.forEach((r) => r.reverse()));
+      const names = (f) => [f.properties?.name, f.id].filter((v) => v != null).map(String);
+      const keys = new Set([...(it.only || []), ...Object.keys(it.highlight || {})].map(String));
+      for (const k of keys) if (!fc.features.some((f) => names(f).includes(k))) fail(`map ${it.id}: no region named "${k}" in ${geo}`);
+      const only = it.only && new Set(it.only.map(String));
+      const feats = fc.features.filter((f) => !only || names(f).some((n) => only.has(n)));
+      const pname = it.projection || (geo.startsWith("us-") ? "albersUsa" : "equalEarth");
+      const make = d3["geo" + pname[0].toUpperCase() + pname.slice(1)];
+      if (typeof make !== "function") fail(`map ${it.id}: unknown projection "${pname}"`);
+      const path = d3.geoPath(make().fitExtent([[x, y], [x + w, y + h]], { type: "FeatureCollection", features: feats })).digits(1);
+      const hi = Object.entries(it.highlight || {}).map(([k, c]) => [String(k), col(c)]);
+      const fill = col(it.fill, "line");
+      return {
+        stroke: col(it.stroke, "bg"),
+        regions: feats.map((f) => ({ d: path(f), fill: hi.find(([k]) => names(f).includes(k))?.[1] ?? fill })).filter((r) => r.d),
+      };
+    }
     default:
       return fail(`unknown item type "${it.type}"`);
   }
@@ -244,6 +269,11 @@ const DRAW = {
       if (it.fmt) { ctx.globalAlpha = a * seg(t, s + it.dur * 0.5, s + it.dur * 0.6 + FADE); textLine(it.fmt(b.v), it.role, b.x + b.w / 2, b.top - 36, { align: "center" }); }
     });
   },
+  map(it, t, a) {
+    ctx.globalAlpha = a * seg(t, it.t0, it.t0 + it.dur);
+    ctx.strokeStyle = it.stroke; ctx.lineWidth = 0.75; ctx.lineJoin = "round";
+    for (const r of it.regions) { ctx.fillStyle = r.fill; ctx.fill(r.p); ctx.stroke(r.p); }
+  },
   "line-chart"(it, t) {
     const pts = it.pts, k = seg(t, it.t0, it.t0 + it.dur, ease.linear) * (pts.length - 1);
     const i = Math.min(Math.floor(k), pts.length - 2), f = k - i;
@@ -275,6 +305,7 @@ function render(t) {
 async function setup() {
   for (const f of F.fonts) { const ff = new FontFace(f.family, "url(" + f.src + ")", { weight: f.weight }); await ff.load(); document.fonts.add(ff); }
   for (const it of F.items) {
+    if (it.type === "map") for (const r of it.regions) r.p = new Path2D(r.d);
     if (it.type === "text") it.lines = it.text.split("\n").flatMap((l) => wrap(l, it.role, it.width));
     if (it.type === "counter" || (it.type === "bar" && it.format)) {
       const f = d3.format(it.format), whole = Number.isInteger(it.to ?? 0) && Number.isInteger(it.from ?? 0) && !/[.%]/.test(it.format);

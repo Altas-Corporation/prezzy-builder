@@ -58,8 +58,11 @@ Coordinates are pixels inside the film's frame, from its top-left corner. The fr
 | `rect` | `area`, `fill`, `radius`, `opacity` |
 | `line` | `from`, `to`, `color`, `stroke`. Draws itself over `dur` |
 | `image` | `src` (relative to the film folder), `area`, `fit` |
+| `map` | `geo` (`us-states`, `us-counties`, `world`, or a `.geojson` or TopoJSON file relative to the film folder), `area`, `projection` (d3 name; default `albersUsa` for `us-*`, `equalEarth` for `world`), `fill` (default `line`), `stroke` (border color, default `bg`), `highlight` (`{ region name or id: color }`), `only` (names to draw; the map zooms to them). Fades in over `dur` |
 
 Every item also takes `id`, `in`, `out`, `dur`, and `keep`.
+
+A custom map shape file needs no extra install: point `geo` at it.
 
 ## Bespoke scenes
 
