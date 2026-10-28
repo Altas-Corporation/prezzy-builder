@@ -7,6 +7,8 @@ colors:                    # pages refer to these names, never to hex values
   muted: '#5F6B7A'
   accent: '#0A5CB8'
   line: '#DCE1E8'
+  loss: '#B42318'             # text for a shortfall or loss, such as refused orders
+  lossTint: '#FBE1DE'         # fill behind a shortfall or loss
 text:                      # the only sizes allowed; each role has one job
   title:    { font: sans, size: 64, weight: 600, lineHeight: 1.15, color: ink,    maxLines: 2 }
   eyebrow:  { font: sans, size: 24, weight: 600, lineHeight: 1.2,  color: accent, maxLines: 1, upper: true }
