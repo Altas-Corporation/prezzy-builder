@@ -1,9 +1,11 @@
 layout: big-number
 eyebrow: Rentals
-title: The main depot runs out of bikes on most summer weekends
+title: The main depot refused 1,900 rentals in August, more than half its monthly limit
 numbers:
-  - { number: '41', label: 'Weekend days with no bikes left, June to September' }
   - { number: '612', label: Riders turned away at the counter in August }
-  - { number: '9:10', label: Average time the last bike left on a Saturday }
-footnote: 'Source: Fernhill counter log, June to September 2026'
+  - { number: '1,290', label: Online bookings refused in August }
+  - { number: '29', label: Of 34 summer weekend days ran out of bikes }
+elements:
+  - { id: question, text: 'The question for the board: how do we serve these riders before the spring rise?', role: body, area: [1, 7, 12, 1], valign: bottom }
+footnote: 'Source: Fernhill counter log and booking system, June to September 2026'
 transition: fade

@@ -1,7 +1,7 @@
 layout: chart-takeaway
 eyebrow: Rentals
-title: Rentals tripled by July, then stopped at the main depot's limit
+title: Rentals tripled to 3,500 a month by July, then stopped at the main depot's limit
 chart: { type: bar, data: data/rentals.csv, x: month, y: rentals, highlight: Jul, format: ',' }
-takeaway: The main depot can hand out about 3,500 rentals a month. July reached that limit and the next two months stayed there.
+takeaway: The main depot can hand out about 3,500 rentals a month. August and September stayed within 1% of it.
 footnote: 'Source: Fernhill booking system, January to September 2026'
 transition: { carry: [rule, bar] }

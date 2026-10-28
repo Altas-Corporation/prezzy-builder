@@ -1,8 +1,0 @@
-layout: framework
-eyebrow: Second depot
-title: Riverside is the best of three sites for a second depot
-boxes:
-  - { id: riverside, heading: Riverside, body: 'Four in ten rides start on the river path beside it. The lease is $8,000 a month.' }
-  - { id: station, heading: Central station, body: 'It sits 1,000 feet from the main depot. The lease is $11,000 a month.' }
-  - { id: north, heading: North park, body: 'It has parking for two vans. The lease is $6,500 a month.' }
-footnote: 'Lease prices are agent quotes from September 2026'

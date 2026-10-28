@@ -1,12 +1,13 @@
-layout: two-column
+layout: chart-takeaway
 eyebrow: Decision
-title: We ask the board to approve the Riverside depot
-left:
-  - '**$8,000 a month** for a three-year lease'
-  - '**$93,600** for 180 new bikes'
-  - '**March 2027** opening, before the spring rise'
-right:
-  - '**2,400 more rentals** a month at full use'
-  - '**14 months** to pay back the bikes'
-  - '**Half** of the weekend riders we now turn away'
-transition: { zoom: out, at: [960, 540] }
+title: Approve the Riverside depot, which pays back its bikes in 14 months
+chart: { type: line, data: data/payback.csv, x: month, y: repaid, highlight: '14', format: '$,' }
+takeaway:
+  - '**November:** sign the lease'
+  - '**December:** order 180 bikes'
+  - '**March 2027:** open Riverside'
+elements:
+  - { id: start0, text: '$0', role: label, x: 120, y: 772, w: 80, h: 32, override: "chart labels only its end point; this labels the opening start" }
+  - { id: paynote, text: 'Bikes repaid by month after opening, at $6,700 a month', role: body, area: [1, 3, 8, 1] }
+footnote: 'At full use: 1,600 rentals at $14 is $22,400 a month, less the $8,000 three-year lease and $7,700 staff and repairs, leaves $6,700'
+transition: { zoom: in, at: [480, 640] }

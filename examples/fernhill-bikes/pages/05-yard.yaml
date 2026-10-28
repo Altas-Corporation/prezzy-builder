@@ -1,0 +1,9 @@
+layout: title-body
+eyebrow: Current depot
+title: The main depot cannot add rentals because its yard is full and every bike is out by 9:10
+body: { type: line, data: data/yard.csv, x: time, y: bikes, highlight: '9:10', format: ',' }
+elements:
+  - { id: start400, text: '400', role: label, x: 140, y: 344, w: 120, h: 32, override: "chart labels only its end point; this labels the 7:00 start" }
+  - { id: yardnote, text: 'Bikes left in the yard on an average Saturday. It holds 400, with no room for more', role: body, area: [3, 3, 10, 1], align: right }
+footnote: 'Source: Fernhill counter log, average Saturday, June to September 2026. The depot opens at 7:00'
+transition: cut
