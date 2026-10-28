@@ -1,25 +1,20 @@
-title: Where Northwall Climbing opens its fifth gym
-goal: The leadership team trusts the agent's shortlist of 9 towns and starts with Alder Falls
-audience: Northwall Climbing's leadership team, a few minutes, presented live
-# Stage 1 notes, answered by the request. Live, two pages, the second a 40-second film on one click.
-# Source for every figure: the research agent's table, inputs/towns.csv (120 towns, one row each).
-# Qualifying rule from the request: 40,000 or more people and no climbing gym within 25 miles.
-# Must not appear: nothing named in the request. Everything here is invented, so the deck can travel.
+title: Northwall Climbing, fifth gym shortlist
+goal: Leadership trusts the agent's shortlist and takes Alder Falls forward as the first site for a fifth gym
+audience: Northwall leadership team, presented live in a few minutes; they know our four gyms, not how the agent worked
 narrative: >
-  Northwall runs four gyms and wants a fifth. We asked a research agent to find towns in our
-  region that could support one. For each of 120 towns it searched for the nearest climbing gyms,
-  read the nearest gym's page for where it is, and read the town's page for its population, then
-  wrote one row per town. Nine towns have 40,000 or more people and no gym within 25 miles.
-  Alder Falls is the strongest, with 61,200 people and the nearest gym 31 miles away, and
-  Kestrel Bay and Marrow Hill come next.
+  Northwall runs four gyms and wants a fifth, so last month a research agent checked
+  all 120 towns in our region. The question is which town can support a new gym. The
+  answer is Alder Falls: 61,200 people, and the nearest gym is 31 miles away. The film
+  proves it by showing the work: for each town the agent found the nearest gym in a
+  search, confirmed the gym's address on its own site, and read the population from
+  the town's statistics page, then wrote one row per town. Of the 120 towns, 9 have
+  40,000 or more people and no gym within 25 miles. Alder Falls is the largest of the
+  9, with Kestrel Bay and Marrow Hill next.
 storyline:
   - page: 01-cover
-    takeaway: 9 towns can support a fifth gym, and Alder Falls leads
+    takeaway: Alder Falls tops the shortlist, with 61,200 people and the nearest gym 31 miles away
   - page: 02-film
-    takeaway: The agent checked 120 towns the way a person would, and 9 qualify
-    # full-page film, one click plays all 8 scenes (about 39 s): question, search, gym page,
-    # town page, first row, 120 rows, 120 dots with 9 blue, Alder Falls with the next two.
-    # Motion beats a static chart here because the team needs to see the method to trust the list.
+    takeaway: The agent read three pages per town for all 120 towns; 9 have 40,000 or more people and no gym within 25 miles, and Alder Falls is the largest
 settings:
   transitions: auto
   pageNumbers: true
