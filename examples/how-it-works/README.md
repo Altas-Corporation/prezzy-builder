@@ -14,12 +14,13 @@ node ../../skills/prezzy-builder/engine/cli.mjs build .
 
 1. **Story first.** Following the skill's from-scratch path, Claude wrote the goal, audience, narrative, and one takeaway per page into [`deck.yaml`](deck.yaml) before building any page. The prompt already answered every story question, so Claude recorded the answers and moved on without asking.
 2. **One settings file per page.** Each page in [`pages/`](pages) names a layout and fills its slots. The theme in [`theme.yaml`](theme.yaml) holds every color and text size.
-3. **One film.** Page 3 is a full-page film. [`film.yaml`](films/story/film.yaml) lists five scenes, one per click. The typing, chat, and folding motions use a small custom scene, [`story.js`](films/story/scenes/story.js), which the skill allows when the built-in film items can't express a motion.
+3. **One film.** Page 3 is a full-page film. [`film.yaml`](films/story/film.yaml) lists five scenes that play as one continuous run on a single click. The typing, chat, and folding motions use a small custom scene, [`story.js`](films/story/scenes/story.js), which the skill allows when the built-in film items can't express a motion.
 4. **Build and review.** Claude built the deck, read images of every page, transition, and film scene, and revised until they looked finished.
 5. **A second pass.** The first pass explained the flow with five cards filling one by one. It read like a diagram, so the second prompt asked for one continuous film and fuller pages.
 
-Two edits followed the second pass:
+Three edits followed the second pass:
 
+- The film's scenes were set to `hold: false`, so it plays straight through with no pauses
 - The colors moved to a white, navy, and blue palette, by changing five values in `theme.yaml`
 - Claude quoted the text containing commas in `pages/04-change.yaml` once the build began catching them
 
