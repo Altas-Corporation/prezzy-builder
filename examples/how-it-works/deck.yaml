@@ -1,30 +1,26 @@
 title: How prezzy-builder works
-goal: Leaders understand they can describe a presentation in plain words and get a polished, clickable presentation file that works offline, starting from a PowerPoint file, a video, or nothing at all
-audience: A portfolio-company CEO and their leadership team, non-technical, 5 minutes, presented live
-# Stage 1 notes. Banned: company names and code on screen beyond a few readable setting lines.
-# No figures appear, so no sources are needed. Nothing here is a problem if the deck travels.
+goal: The leadership team leaves knowing they can describe a presentation in plain words and get back one finished file that is easy to change
+audience: CEO and leadership team, not technical, about 5 minutes, presented live
 narrative: >
-  A presentation can start from a PowerPoint file, a video, or nothing at all.
-  Whichever it is, the flow is the same: you describe what you want, the assistant
-  asks a few questions to pin down the story, it writes a few plain settings for each
-  page, and a build step turns those settings into one presentation file. Because the
-  same settings always give the same file, a change is one line and a rebuild, and
-  the rest of the presentation comes out exactly as before. What you get opens by
-  double-click, works offline, and moves one click at a time.
+  You describe the presentation you need in plain words, and you get back one
+  polished file that opens by double-click, works offline, and moves one click
+  at a time. It can start from a PowerPoint file, a video, or nothing at all.
+  The animation shows the whole flow once: a request, a few questions, plain
+  settings for every page, one build, and the finished file opening. Because
+  each page is a few plain settings, a change is one line and a rebuild, and
+  nothing else on any other page moves. So the next presentation can start as
+  a few plain sentences.
 storyline:
   - page: 01-cover
-    takeaway: Describe a presentation in plain words and get a finished file
-  - page: 02-start
-    takeaway: You can start from a PowerPoint file, a video, or nothing at all
+    takeaway: Describe a presentation in plain words and get back one finished file
+  - page: 02-starts
+    takeaway: It can start from a PowerPoint file, a video, or nothing at all
   - page: 03-flow
-    takeaway: Your request becomes a finished presentation in five steps
-    # full-page film, one click per step: the request types itself, the assistant asks three questions,
-    # page 2's settings write themselves, five page cards fold into one file, and the file opens and advances a page
+    takeaway: A request becomes one finished file in five steps
   - page: 04-change
-    takeaway: Changing one setting changes only that page
-  - page: 05-result
-    takeaway: You get one file that opens by double-click and works offline
-    # four plain counts: 1 file, 0 installs, 0 internet, 1 click per step
+    takeaway: A change is one line and a rebuild
+  - page: 05-close
+    takeaway: Your next presentation can start as a few plain sentences
 settings:
   transitions: auto
   pageNumbers: true

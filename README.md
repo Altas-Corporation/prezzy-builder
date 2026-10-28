@@ -4,7 +4,7 @@ An agent skill that turns a plain-language request into a polished presentation:
 
 ![How prezzy-builder works, an animation made with prezzy-builder](examples/how-it-works/how-it-works.gif)
 
-This animation was made with prezzy-builder from two prompts. [See the prompts and how they became the deck](examples/how-it-works).
+This animation was made with prezzy-builder from one prompt. [See the prompt and how it became the deck](examples/how-it-works).
 
 ## What it starts from
 

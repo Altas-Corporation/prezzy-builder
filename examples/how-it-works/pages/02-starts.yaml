@@ -1,0 +1,22 @@
+layout: title-body
+eyebrow: Three ways to start
+title: It can start from a PowerPoint file, a video, or nothing at all
+transition: { carry: [rule, bar] }
+elements:
+  - { id: in-1, shape: rect, area: [1, 3, 7, 1], fill: panel, radius: 16 }
+  - { id: in-1-head, text: A PowerPoint file, role: heading, x: 156, y: 324, w: 390, h: 90, valign: middle, override: inset inside the panel }
+  - { id: in-1-body, text: Every page is rebuilt to match, role: body, area: [4, 3, 4, 1], valign: middle }
+  - { id: in-2, shape: rect, area: [1, 5, 7, 1], fill: panel, radius: 16 }
+  - { id: in-2-head, text: A video, role: heading, x: 156, y: 552, w: 390, h: 90, valign: middle, override: inset inside the panel }
+  - { id: in-2-body, text: It plays one scene per click, role: body, area: [4, 5, 4, 1], valign: middle }
+  - { id: in-3, shape: rect, area: [1, 7, 7, 1], fill: panel, radius: 16 }
+  - { id: in-3-head, text: Nothing at all, role: heading, x: 156, y: 780, w: 390, h: 90, valign: middle, override: inset inside the panel }
+  - { id: in-3-body, text: A few questions shape the story, role: body, area: [4, 7, 4, 1], valign: middle }
+  - { id: links, shape: path, d: 'M1090 369 C1173 369 1173 597 1256 597 M1090 597 L1256 597 M1090 825 C1173 825 1173 597 1256 597', stroke: { color: line, width: 3 }, override: joins each start to the one file }
+  - { id: file, shape: path, d: 'M1256 324 L1736 324 L1800 388 L1800 870 L1256 870 Z', fill: bg, stroke: { color: accent, width: 3 }, override: a page with a folded corner }
+  - { id: fold, shape: path, d: 'M1736 324 L1736 388 L1800 388', stroke: { color: accent, width: 3 }, override: the folded corner }
+  - { id: file-name, text: sales-review.html, role: heading, color: accent, x: 1304, y: 410, w: 440, h: 90, valign: middle, override: inset inside the file }
+  - { id: file-rule, shape: line, from: [1304, 520], to: [1752, 520], color: line, stroke: 2, override: divides the name from what the file does }
+  - { id: file-1, text: Every page inside, role: body, x: 1304, y: 552, w: 440, h: 90, valign: middle, override: inset inside the file }
+  - { id: file-2, text: Opens by double-click, role: body, x: 1304, y: 666, w: 440, h: 90, valign: middle, override: inset inside the file }
+  - { id: file-3, text: Works offline, role: body, x: 1304, y: 780, w: 440, h: 90, valign: middle, override: inset inside the file }

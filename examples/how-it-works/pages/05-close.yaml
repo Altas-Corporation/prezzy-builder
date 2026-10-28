@@ -1,0 +1,16 @@
+layout: big-number
+eyebrow: What to remember
+title: Your next presentation can start as a few plain sentences
+transition: cut
+numbers:
+  - { number: 1 file, label: Opens by double-click and works offline }
+  - { number: 3 starts, label: 'A PowerPoint file, a video, or nothing' }
+  - { number: 1 line, label: 'Per change, then one rebuild' }
+elements:
+  - { id: ask-head, text: "To start, answer three questions", role: heading, area: [1, 6, 12, 1], valign: bottom }
+  - { id: q1, shape: rect, area: [1, 7, 4, 1], fill: panel, radius: 16 }
+  - { id: q1-t, text: Who is in the room?, role: body, x: 156, y: 780, w: 508, h: 90, valign: middle, override: inset inside the panel }
+  - { id: q2, shape: rect, area: [5, 7, 4, 1], fill: panel, radius: 16 }
+  - { id: q2-t, text: What should they decide?, role: body, x: 724, y: 780, w: 508, h: 90, valign: middle, override: inset inside the panel }
+  - { id: q3, shape: rect, area: [9, 7, 4, 1], fill: panel, radius: 16 }
+  - { id: q3-t, text: How long do you have?, role: body, x: 1292, y: 780, w: 508, h: 90, valign: middle, override: inset inside the panel }

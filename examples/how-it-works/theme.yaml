@@ -7,10 +7,10 @@ colors:                    # pages refer to these names, never to hex values
   muted: '#5F6B7A'
   accent: '#0A5CB8'
   line: '#DCE1E8'
-  card: '#F3F5F8'
+  panel: '#F1F4F8'          # chat bubbles and settings cards
 text:                      # the only sizes allowed; each role has one job
   title:    { font: sans, size: 64, weight: 600, lineHeight: 1.15, color: ink,    maxLines: 2 }
-  eyebrow:  { font: sans, size: 24, weight: 600, lineHeight: 1.2,  color: accent, maxLines: 1, upper: true }
+  eyebrow:  { font: sans, size: 24, weight: 600, lineHeight: 1.2,  color: muted,  maxLines: 1, upper: true }
   heading:  { font: sans, size: 36, weight: 600, lineHeight: 1.2,  color: ink,    maxLines: 2 }
   body:     { font: sans, size: 32, weight: 400, lineHeight: 1.4,  color: ink }
   label:    { font: sans, size: 24, weight: 400, lineHeight: 1.3,  color: muted }
