@@ -37,6 +37,8 @@ settings:
 
 ## theme.yaml
 
+Each deck owns its theme. `prezzy new` copies the default; editing the copy restyles every page and film in that deck and no other.
+
 ```yaml
 stage: { width: 1920, height: 1080 }
 fonts:                     # at most 2 families; files keyed by weight, 400i and 700i for italics
