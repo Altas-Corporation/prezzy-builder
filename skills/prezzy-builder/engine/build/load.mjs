@@ -275,7 +275,7 @@ function filmEl(id, v, box, ctx, where) {
   if (VIDEO_EXT.test(v.src)) { if (!fs.existsSync(abs)) ctx.errors.push(`${where}: video ${v.src} not found`); }
   else if (!fs.existsSync(path.join(abs, 'film.yaml'))) ctx.errors.push(`${where}: film ${v.src} is missing (no ${v.src}/film.yaml). Build the film first or hide this page`);
   if (v.holds != null && !(Array.isArray(v.holds) && v.holds.every((h) => typeof h === 'number'))) ctx.errors.push(`${where}: holds must be a list of seconds`);
-  return { kind: 'video', id, ...box, film: v, abs, where };
+  return { kind: 'video', id, ...box, film: v, abs, coded: !VIDEO_EXT.test(v.src), where };
 }
 
 // ---- free elements ----

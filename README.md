@@ -22,6 +22,8 @@ The skill sets up its engine on first use. It needs Node 20 or later and ffmpeg.
 
 Ask your agent for a deck, for example: "Turn `board-q3.pptx` into an HTML deck" or "Build a 10-page deck on our warehouse plan from these notes". The agent asks what it needs to know, then builds `dist/deck.html`.
 
+To present, open `dist/deck.html`. Click or press the right arrow to move on; press F for full screen. Moving the mouse shows a bar with the page number and buttons.
+
 `skills/prezzy-builder/example/` is a complete sample deck for a fictional company.
 
 ## License

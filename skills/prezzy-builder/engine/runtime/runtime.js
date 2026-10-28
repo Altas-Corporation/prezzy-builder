@@ -32,6 +32,15 @@
     }
     v.src = media[id];
     v.stops = [0, ...JSON.parse(v.dataset.holds || '[]'), Infinity];
+    // a coded film's background is the theme bg, but decoders shade it slightly differently per machine;
+    // match the stage to the decoded pixel so the film's edge never shows
+    if (v.classList.contains('coded')) v.addEventListener('loadeddata', () => {
+      const c = document.createElement('canvas'); c.width = c.height = 1;
+      const g = c.getContext('2d'); g.drawImage(v, 2, 2, 1, 1, 0, 0, 1, 1); // shortcut: assumes the top-left corner is background
+      const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
+      v.closest('.page').dataset.bg = `rgb(${r},${gr},${b})`;
+      if (v.closest('.page') === pages[cur]) stage.style.background = v.closest('.page').dataset.bg;
+    }, { once: true });
     v.pos = 0;
   });
   const seek = (v, i) => { v.pause(); v.playing = false; v.pos = i; v.currentTime = i === v.stops.length - 1 ? v.duration || 0 : v.stops[i]; };
@@ -65,6 +74,8 @@
     if (v) seek(v, 0);
     pages.forEach((p, j) => { const o = videoOf(p); if (o && j !== i) o.pause(); });
     cur = i;
+    stage.style.background = pages[i].dataset.bg || '';
+    count.textContent = `${i + 1} / ${pages.length}`;
     if (location.hash !== `#${i + 1}`) history.replaceState(null, '', `#${i + 1}`);
   }
 
@@ -147,6 +158,28 @@
     return f;
   }
 
+  // ---- control bar: shows on mouse movement, fades after 1.5 s still, never in full screen ----
+  const hud = document.createElement('div');
+  hud.id = 'hud';
+  hud.innerHTML = '<button data-a="back" aria-label="Previous">\u2190</button><span class="n"></span><button data-a="full">Full screen</button><button data-a="next" aria-label="Next">\u2192</button>';
+  document.body.append(hud);
+  const count = hud.querySelector('.n');
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const toggleFull = () => (isFull() ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+  let idle;
+  addEventListener('mousemove', () => {
+    document.body.classList.remove('idle');
+    if (!isFull()) hud.classList.add('show');
+    clearTimeout(idle);
+    idle = setTimeout(() => { if (!hud.matches(':hover')) { hud.classList.remove('show'); document.body.classList.add('idle'); } }, 1500);
+  });
+  document.addEventListener('fullscreenchange', () => { if (isFull()) hud.classList.remove('show'); });
+  hud.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const a = e.target.closest('button')?.dataset.a;
+    if (a === 'back') back(); else if (a === 'next') next(); else if (a === 'full') toggleFull();
+  });
+
   // ---- input ----
   const next = () => { if (running) return running.finish(); if (!videoNext(videoOf(pages[cur]))) go(cur + 1, true); };
   const back = () => { if (running) running.finish(); if (!videoBack(videoOf(pages[cur]))) go(cur - 1, false); };
@@ -157,6 +190,7 @@
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) back();
     else if (k === 'Home') go(0, false);
     else if (k === 'End') go(pages.length - 1, false);
+    else if (k === 'f') toggleFull();
     else return;
     e.preventDefault();
   });

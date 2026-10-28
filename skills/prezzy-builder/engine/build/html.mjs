@@ -25,13 +25,20 @@ html,body{margin:0;height:100%;background:${bg};overflow:hidden}
 .ln{position:absolute;left:0;right:0;white-space:pre}
 .bu{position:absolute;top:0}
 .el img,.el video,.el svg{display:block}
+.el video{pointer-events:none}
 .el .poster{display:none}
+#hud{position:fixed;left:50%;bottom:18px;transform:translate(-50%,12px);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;background:rgba(20,22,28,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#EEF0F3;font:500 14px/1 system-ui,sans-serif;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:10}
+#hud.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#hud button{height:30px;min-width:30px;padding:0 12px;border:0;border-radius:4px;background:rgba(255,255,255,.1);color:inherit;font:inherit;cursor:pointer}
+#hud button:hover{background:rgba(255,255,255,.2)}
+#hud .n{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+body.idle,body.idle *{cursor:none}
 @media print{
 html,body{height:auto;overflow:visible}
 #stage{position:static;transform:none!important;height:auto;overflow:visible}
 .page{display:block!important;position:relative;width:${W}px;height:${H}px;overflow:hidden;break-after:page}
 .page .el{opacity:1!important;visibility:visible!important}
-video{display:none!important}
+video,#hud{display:none!important}
 .el .poster{display:block}
 }
 </style></head>
@@ -89,7 +96,7 @@ function elHtml(e) {
     }
     case 'svg': inner = e.svg; break;
     case 'video':
-      inner = `<video muted playsinline preload="auto" data-media="${e.media}" data-holds="${esc(JSON.stringify(e.holds))}" width="${e.w}" height="${e.h}"></video>${e.poster ? `<img class="poster" alt="" src="${e.poster}" width="${e.w}" height="${e.h}">` : ''}`;
+      inner = `<video${e.coded ? ' class="coded"' : ''} muted playsinline preload="auto" data-media="${e.media}" data-holds="${esc(JSON.stringify(e.holds))}" width="${e.w}" height="${e.h}"></video>${e.poster ? `<img class="poster" alt="" src="${e.poster}" width="${e.w}" height="${e.h}">` : ''}`;
       break;
   }
   const open = `<div class="${cls}" data-id="${esc(e.id)}" data-rot="${Math.round((e.rotate || 0) * 100) / 100}" style="${st.filter(Boolean).join(';')}">${inner}</div>`;
