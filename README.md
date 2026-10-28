@@ -1,14 +1,16 @@
 # prezzy-builder
 
-![An animation made with prezzy-builder, showing how prezzy-builder works](examples/how-it-works/how-it-works.gif)
+An agent skill that turns a plain-language request into a polished presentation: one HTML file that opens by double-click, works offline, and moves one click at a time. Every page is a short, readable settings file, so a change is one line and a rebuild.
 
-An agent skill that builds a presentation as one HTML file, from YAML configs you can read and edit. Films (code-built data animations) and existing videos play inside it, one scene per click. The file opens by double-click and needs no internet.
+![How prezzy-builder works, an animation made with prezzy-builder](examples/how-it-works/how-it-works.gif)
 
-It works three ways:
+This animation was made with prezzy-builder from two prompts. [See the prompts and how they became the deck](examples/how-it-works).
 
-- **From a PowerPoint file:** imports every slide to match the original, then tidies pages onto a grid
-- **From a video:** steps it scene by scene, or rebuilds it as an editable film
-- **From scratch:** settles the goal, narrative, and storyline with you before building pages
+## What it starts from
+
+- **A PowerPoint file:** it rebuilds every slide to match the original, then can tidy pages onto a grid
+- **A video:** it plays the video one scene per click, or rebuilds it as an animation you can edit
+- **A topic and some notes:** it agrees the goal, the argument, and one takeaway per page with you before building anything
 
 ## Install
 
@@ -18,20 +20,48 @@ It works three ways:
 | pi | `pi install git:github.com/Altas-Corporation/prezzy-builder` |
 | Codex | Clone the repo, then link `skills/prezzy-builder` into `~/.agents/skills/` |
 
-The skill sets up its engine on first use. It needs Node 20 or later and ffmpeg. PowerPoint imports also need LibreOffice.
+## Dependencies
+
+You install up to three programs. The skill installs everything else the first time it runs.
+
+- **Node 20 or later:** runs the build
+- **ffmpeg:** turns animations and videos into the video inside the presentation
+- **LibreOffice and poppler:** only for PowerPoint imports, to match PowerPoint's line breaks
+
+The finished presentation needs none of these. It opens in any modern browser, with no internet.
+
+<details>
+<summary>What the skill installs, and what each part does</summary>
+
+The skill runs `npm ci` and `npx playwright install chromium` in its `engine` folder. All versions are pinned, so every machine builds the same file.
+
+| Package | Version | What it does | License |
+|---|---|---|---|
+| `playwright` and Chromium | 1.64.1 | A browser with no window: measures text, records animations, and saves the PDF copy | Apache-2.0 |
+| `d3` | 7.9.0 | Lays out charts and maps once, at build time | ISC |
+| `yaml` | 2.9.1 | Reads the settings files | ISC |
+| `@fontsource/inter` | 5.3.0 | The default font, embedded in each presentation | OFL-1.1 |
+| `us-atlas` | 3.0.1 | US state and county shapes for maps | ISC |
+| `world-atlas` | 2.0.2 | Country shapes for maps | ISC |
+| `topojson-client` | 3.1.0 | Converts the map shapes for `d3` | ISC |
+
+The tests regenerate their sample PowerPoint file with Python and `python-pptx`. Using the skill never needs Python.
+
+</details>
 
 ## Use
 
-Ask your agent for a deck, for example: "Turn `board-q3.pptx` into an HTML deck" or "Build a 10-page deck on our warehouse plan from these notes". The agent asks what it needs to know, then builds `dist/deck.html`.
+Ask your agent for a presentation, for example "Turn `board-q3.pptx` into an HTML deck" or "Build a 10-page deck on our warehouse plan from these notes". The agent asks what it needs, then builds `dist/deck.html`.
 
-To present, open `dist/deck.html`. Click or press the right arrow to move on; press F for full screen. Moving the mouse shows a bar with the page number and buttons.
+To present, open `dist/deck.html`:
+
+- Click, or press the right arrow, to move on; the left arrow goes back
+- Press F for full screen
+- Move the mouse to show a bar with every page; click a page to jump to it
 
 ## Examples
 
-| Example | What it shows |
-|---|---|
-| [How it works](examples/how-it-works) | The animation above: a 5-page deck built from scratch, with the full prompts that produced it |
-| [Fernhill Bikes](skills/prezzy-builder/example) | A board deck for a fictional company, using every layout, transition, and film type once. Agents copy from it |
+- [Fernhill Bikes](examples/fernhill-bikes): a board deck for a fictional bike rental company, using every transition type, seven layouts, and an animation
 
 ## License
 
