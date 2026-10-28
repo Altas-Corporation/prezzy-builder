@@ -18,21 +18,21 @@ const QA = [
 ];
 const Y = { ask: 102, q: [218, 422, 626], a: [310, 514, 718] };
 const CARD = { x: 1720, y: 236, w: 700, h: 404 };
-const LINES = [['Title:', 'Sales are up'], ['Chart:', 'Sales by month'], ['Arrives:', 'Fades in']];
+const LINES = [['Title:', 'Sales up 38% since January'], ['Chart:', 'Sales by month'], ['Arrives:', 'Fades in']];
 const CAPTIONS = {
-  ask: 'You describe what you need',
-  questions: 'It asks a few questions to pin down the story',
-  settings: 'It writes plain settings for every page',
-  build: 'One build turns them into one file',
-  open: 'It opens by double-click, works offline, and moves one click at a time',
+  ask: 'You describe the meeting in one sentence',
+  questions: 'It asks three questions before writing anything',
+  settings: 'Each page becomes a few lines anyone can read',
+  build: 'One build turns the pages into a single file',
+  open: 'You present it one click at a time',
 };
 const MINI = { w: 320, h: 180, gap: 28 };
 const FILE = { cx: 1560, cy: 446, w: 480, h: 270 };
 const ZOOM = 3; // FILE at ZOOM is 1440 x 810 on screen
 // slides inside the file, drawn on a 1440 x 810 page; only slides 1 and 2 are ever seen full size
 const SLIDES = [
-  { title: 'Sales are up', label: 'Sales by month, thousands of dollars', bars: [310, 325, 318, 340, 352, 349, 365, 372, 380, 395, 401, 428], names: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ') },
-  { title: 'Repeat customers drove the growth', label: 'Share of new sales this year', rows: [['Repeat customers', 0.68], ['New customers', 0.32]] },
+  { title: 'Sales up 38% since January', label: 'Sales by month, thousands of dollars', bars: [310, 325, 318, 340, 352, 349, 365, 372, 380, 395, 401, 428], names: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ') },
+  { title: 'West and South drove 65% of growth', label: 'Share of this year’s sales growth', rows: [['West and South', 0.65], ['North and East', 0.35]] },
   { title: 'The West grew fastest', label: 'Growth by region', bars: [4, 6, 5, 11], names: ['North', 'South', 'East', 'West'] },
   { title: 'Prices held steady', label: 'Average price by quarter', bars: [52, 53, 52, 53], names: ['Q1', 'Q2', 'Q3', 'Q4'] },
   { title: 'Fund two regions next year', label: 'Budget ask, thousands of dollars', bars: [120, 180], names: ['West', 'South'] },

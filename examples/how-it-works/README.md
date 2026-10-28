@@ -2,7 +2,7 @@
 
 ![The animation from page 3](how-it-works.gif)
 
-A 5-page presentation for non-technical leaders that explains what prezzy-builder does. An agent with the prezzy-builder skill built it from the one prompt below, then tightened the copy after one round of feedback.
+A 5-page presentation for non-technical leaders that explains what prezzy-builder does. An agent with the prezzy-builder skill built it from the one prompt below, then tightened the copy after one round of feedback, so the captions in the film differ from the ones in the prompt.
 
 To view it, build it and open `dist/deck.html`:
 
@@ -45,5 +45,6 @@ The user found the last page sloppy: a row of three big numbers ("1 file, 3 star
 - **Page 2:** the file card lists facts found nowhere else in the deck, such as the PDF copy
 - **Page 4:** the title names a real problem, a late change, in place of "a change is one line and a rebuild"
 - **Page 5:** rebuilt around who decides what, the question a leadership team asks about any AI-built material
+- **The film:** each caption now states one fact in place of a feature list, and the sample slides make real claims that answer the chat's question about regional budget
 
-The film was not changed, because its captions are the prompt's own words.
+The skill now carries these rules, so new decks start at this bar.
