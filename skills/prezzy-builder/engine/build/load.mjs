@@ -233,7 +233,7 @@ function resolvePage(cfg, ctx) {
 
 // a stray key here is usually an unquoted comma in a YAML { } list
 function keysOf(o, allowed, where, errors) {
-  for (const k of Object.keys(o || {})) if (!allowed.includes(k)) errors.push(`${where}: '${k}' is not one of ${allowed.join(', ')} (quote text that contains a comma)`);
+  for (const k of Object.keys(o || {})) if (!allowed.includes(k)) errors.push(`${where}: unknown field '${k}'. If it is part of some text, put that text in quotes: it contains a comma`);
 }
 
 // cover and section: the eyebrow rides 24 px above the title's first line (placed after measuring)
