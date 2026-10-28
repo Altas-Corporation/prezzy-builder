@@ -22,7 +22,7 @@ This animation was made with prezzy-builder from two prompts. [See the prompts a
 
 ## Dependencies
 
-You install up to three programs. The skill installs everything else the first time it runs.
+You will need up to three other programs. Your agent will install everything required the first time it runs (nothing for you to do).
 
 - **Node 20 or later:** runs the build
 - **ffmpeg:** turns animations and videos into the video inside the presentation
