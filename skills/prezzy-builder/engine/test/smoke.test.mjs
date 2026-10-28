@@ -9,7 +9,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { build } from '../build/index.mjs';
 
-const EXAMPLE = fileURLToPath(new URL('../../example/', import.meta.url));
+const EXAMPLE = fileURLToPath(new URL('../../../../examples/fernhill-bikes/', import.meta.url));
 const hasFilm = fs.existsSync(path.join(EXAMPLE, 'films/fleet/film.yaml')) && fs.existsSync(fileURLToPath(new URL('../film/render.mjs', import.meta.url)));
 
 test('example deck builds, clicks through cleanly, and rebuilds identically', { timeout: 600_000 }, async () => {

@@ -7,14 +7,14 @@ import { fileURLToPath } from 'node:url';
 const HELP = `usage:
   prezzy build <deckDir> [--pdf]   build dist/deck.html (and dist/deck.pdf)
   prezzy check <deckDir>           validate the config without building
-  prezzy new <deckDir>             start a deck from the example theme
+  prezzy new <deckDir>             start a deck from the default theme
   prezzy shots <deckDir>           review images: every page, and every page's arrival
   prezzy film ...                  render a film (see the film docs)
   prezzy import-pptx ...           import a PowerPoint file
   prezzy holds ...                 suggest hold points for a video`;
 
 const DELEGATE = { film: './film/render.mjs', 'import-pptx': './pptx/import.mjs', holds: './video/holds.mjs', shots: './build/shots.mjs' };
-const EXAMPLE = fileURLToPath(new URL('../example/', import.meta.url));
+const STARTER = fileURLToPath(new URL('./starter/', import.meta.url));
 
 async function main([cmd, ...args]) {
   if (DELEGATE[cmd]) {
@@ -42,8 +42,8 @@ async function main([cmd, ...args]) {
 function scaffold(dir) {
   if (fs.existsSync(path.join(dir, 'deck.yaml'))) fail(`${dir}: already has a deck.yaml; pick an empty folder`);
   fs.mkdirSync(path.join(dir, 'pages'), { recursive: true });
-  fs.copyFileSync(path.join(EXAMPLE, 'theme.yaml'), path.join(dir, 'theme.yaml'));
-  fs.cpSync(path.join(EXAMPLE, 'assets', 'fonts'), path.join(dir, 'assets', 'fonts'), { recursive: true });
+  fs.copyFileSync(path.join(STARTER, 'theme.yaml'), path.join(dir, 'theme.yaml'));
+  fs.cpSync(path.join(STARTER, 'assets', 'fonts'), path.join(dir, 'assets', 'fonts'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'deck.yaml'), `title: Untitled deck
 goal: One sentence on what this deck must win
 audience: Who is in the room, how long, live or sent
