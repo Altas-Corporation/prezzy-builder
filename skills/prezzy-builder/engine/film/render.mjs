@@ -58,6 +58,8 @@ export function loadFilm(filmDir, { width, height, theme, deckDir }) {
     const next = scenes[si + 1];
     for (const it of sc.raw.items || []) {
       if (!it.type) fail(`item ${it.id} needs a type`);
+      // an unquoted comma in flow YAML silently splits text into a stray key: catch it here
+      for (const k of Object.keys(it)) if (!ITEM_KEYS.has(k)) fail(`item ${it.id ?? it.type}: unknown field "${k}"${it.text != null ? ' (quote text that contains a comma)' : ''}`);
       const t0 = sc.start + (it.in ?? 0);
       // visible until `out`; else until this scene ends (or the next one, with keep); the last scene never ends
       const tOut = it.out != null ? sc.start + it.out : !next ? 1e9 : it.keep ? (scenes[si + 2] ? next.end : 1e9) : sc.end;
@@ -81,6 +83,8 @@ export function loadFilm(filmDir, { width, height, theme, deckDir }) {
     fonts: fontFaces(theme, deckDir),
   };
 }
+
+const ITEM_KEYS = new Set('id type in out dur keep text role at align color width from to format area fill radius opacity stroke src fit n total start r values labels highlight highlightColor max min'.split(' '));
 
 function layoutItem(it, { col, roleOf, fail, filmDir, width, height }) {
   const need = (k) => { if (it[k] == null) fail(`${it.type} item ${it.id} needs \`${k}\``); return it[k]; };

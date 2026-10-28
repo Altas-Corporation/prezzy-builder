@@ -21,6 +21,7 @@ html,body{margin:0;height:100%;background:${bg};overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;background:${bg};overflow:hidden;cursor:default}
 .page{position:absolute;inset:0;display:none}
 .page.on{display:block}
+[data-id=pagenum]{z-index:1}
 .el{position:absolute;box-sizing:border-box}
 .ln{position:absolute;left:0;right:0;white-space:pre}
 .bu{position:absolute;top:0}

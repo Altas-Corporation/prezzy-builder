@@ -7,11 +7,11 @@ The user has an MP4 and wants it in a deck, stepped by click. First, ask one pla
 ## Final: step it as it is
 
 1. Copy the video into `media/`
-2. Run `prezzy holds media/<name>.mp4`. It prints a `holds: [...]` line and saves `<name>-holds.png`, a sheet of each suggested frame
+2. Run `prezzy holds media/<name>.mp4`. It prints a `holds: [...]` line and saves `<name>-holds.png` in the current folder, a sheet of each suggested frame
 3. Read the sheet and prune. Suggestions are every still moment, often twice as many as the scenes. Keep one hold at the end of each scene. `--min-gap 6` drops holds closer than 6 s
 4. Confirm the scenes with the user in plain words: "It will pause after the map fills, after the chart appears, ..."
 5. Add the page: `film: { src: media/<name>.mp4, holds: [..] }`, in a `title-film` or `film` layout
-6. Build, click through, and adjust any hold that lands early or late by 0.1 s
+6. Build, click through, and adjust holds. Suggestions land just before a still stretch ends, so round them up to the scene's end (2.9 to 3)
 
 The build re-encodes the video so each click stops exactly on its hold.
 

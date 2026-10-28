@@ -35,7 +35,7 @@ scenes:
       - { type: counter, from: 0, to: 148, format: ',', role: number, at: [1200, 260], in: 0.8, dur: 1.2 }
 ```
 
-Coordinates are pixels inside the film's frame, from its top-left corner. Colors are theme names. Quote any text that contains a comma.
+Coordinates are pixels inside the film's frame, from its top-left corner. The frame is the size of the film's slot: 1680 x 660 in `title-film`, 1920 x 1080 in `film`. Colors are theme names. Quote any text that contains a comma; the build fails on an unquoted one.
 
 ### Timing
 
@@ -75,6 +75,6 @@ The module exports `draw(ctx, t, api)`, and optionally `setup(api)`, which runs 
 
 ## Review
 
-- `prezzy film films/<name> --sheet` saves a contact sheet of the middle and end of each scene. Read it after every change
+- `prezzy film films/<name> --sheet` saves `.cache/films/<name>-sheet.png`, the middle and end of each scene. Read it after every change
 - `--sheet 1.2,4,8` picks the times; `--preview` writes a page with a scrub bar and scene buttons
 - `prezzy build` renders the MP4 and caches it, so an unchanged film never renders twice

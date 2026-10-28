@@ -23,6 +23,14 @@ export async function shots(deckDir) {
     for (let i = 1; i <= n; i++) {
       await page.goto(`${pathToFileURL(html).href}#${i}`);
       await page.waitForTimeout(400);
+      // a film page shows its first hold, not its blank opening frame
+      await page.evaluate(() => new Promise((ok) => {
+        const v = document.querySelector('.page.on video');
+        if (!v) return ok();
+        v.addEventListener('seeked', () => ok(), { once: true });
+        v.currentTime = Number.isFinite(v.stops?.[1]) ? v.stops[1] : v.duration || 0;
+        setTimeout(ok, 2000);
+      }));
       const file = path.join(out, `${String(i).padStart(2, '0')}.png`);
       await page.screenshot({ path: file });
       pages.push(file);
