@@ -11,10 +11,13 @@ Builds a presentation from human-readable YAML into one HTML file that opens by 
 
 `<skill>` below is the folder holding this SKILL.md, and `prezzy` means `node <skill>/engine/cli.mjs`.
 
-1. `npm ci --prefix <skill>/engine`
-2. `npx --prefix <skill>/engine playwright install chromium`
-3. Check `ffmpeg -version`. Films and videos need it; install it if missing
-4. PPTX imports also need LibreOffice (`soffice`) to match PowerPoint's line breaks
+Install anything missing yourself; the user should not have to.
+
+1. Check `node -v` is 20 or later
+2. `npm ci --prefix <skill>/engine`
+3. `npx --prefix <skill>/engine playwright install chromium`
+4. Check `ffmpeg -version`. Films and videos need it
+5. PPTX imports also need LibreOffice (`soffice`) and poppler (`pdftotext`) to match PowerPoint's line breaks
 
 ## Pick the path
 
