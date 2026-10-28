@@ -33,13 +33,14 @@ Start a new deck folder with `prezzy new <folder>`, then fill `deck.yaml`; `chec
 
 ## Rules that apply to every deck
 
-Write for the most senior person in the room, such as a board or an executive team. Every line must be worth their attention. Be direct and confident, never salesy.
+A deck is a hierarchy. The goal sits at the top, each page's takeaway supports the goal, and each page's content proves its takeaway. Keep every line at its level and tied to the one above it. Be direct and confident, never salesy.
 
 **Story**
 
 - Every page title is the page's takeaway, a full claim
-- Read in order, the titles tell the whole argument
-- Every page answers a question that audience would ask: what to decide, what it costs, what the risk is, who is in control. Cut a page whose question you can't name
+- Read in order, the titles tell the whole argument, and each one moves it toward the goal
+- A page's content proves its title and nothing else. Detail never outranks the point it supports
+- Every page earns its place. Cut a page the argument doesn't need
 - Each fact appears once in the deck. Cut or rebuild a page that restates an earlier one
 - End on what the audience decides, controls, or does next, never a recap
 - Every number has a source, and the numbers reconcile across pages
