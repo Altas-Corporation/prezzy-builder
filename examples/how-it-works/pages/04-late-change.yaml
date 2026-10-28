@@ -1,0 +1,31 @@
+layout: title-body
+eyebrow: Late changes
+title: Each page is four plain settings, so a late change stays on one page of five
+elements:
+  - { id: set-head, text: Page 1 settings, role: heading, area: [1, 3, 6, 1] }
+  - { id: files-head, text: Pages in the file, role: heading, area: [8, 3, 5, 1] }
+  - { id: k1, text: Title, role: label, x: 120, y: 447, w: 130, h: 40, override: baseline-aligned with its value }
+  - { id: v1, text: West and South drove $26.0M of this year's growth, role: body, color: accent, area: [2, 4, 6, 1] }
+  - { id: v1-was, text: "Was: West and South drove 65% of this year's growth", role: label, area: [2, 4, 6, 1], valign: bottom }
+  - { id: k2, text: Chart, role: label, x: 120, y: 561, w: 130, h: 40, override: baseline-aligned with its value }
+  - { id: v2, text: "Sales growth by region, $M", role: body, area: [2, 5, 6, 1] }
+  - { id: k3, text: Highlight, role: label, x: 120, y: 675, w: 130, h: 40, override: baseline-aligned with its value }
+  - { id: v3, text: "West, South", role: body, area: [2, 6, 6, 1] }
+  - { id: k4, text: Source, role: label, x: 120, y: 789, w: 130, h: 40, override: baseline-aligned with its value }
+  - { id: v4, text: "Finance system, full year", role: body, area: [2, 7, 6, 1] }
+  - { id: p1-box, shape: rect, x: 1114, y: 438, w: 686, h: 74, fill: bg, stroke: accent, radius: 8, override: five rows in a four-row area }
+  - { id: p1-name, text: Page 1, role: label, color: accent, x: 1142, y: 438, w: 200, h: 74, valign: middle, override: inset inside its row }
+  - { id: p1-status, text: 'Changed: title wording', role: label, color: accent, x: 1342, y: 438, w: 430, h: 74, align: right, valign: middle, override: inset inside its row }
+  - { id: p2-box, shape: rect, x: 1114, y: 528, w: 686, h: 74, fill: bg, stroke: line, radius: 8, override: five rows in a four-row area }
+  - { id: p2-name, text: Page 2, role: label, color: ink, x: 1142, y: 528, w: 200, h: 74, valign: middle, override: inset inside its row }
+  - { id: p2-status, text: 'As approved', role: label, color: muted, x: 1342, y: 528, w: 430, h: 74, align: right, valign: middle, override: inset inside its row }
+  - { id: p3-box, shape: rect, x: 1114, y: 618, w: 686, h: 74, fill: bg, stroke: line, radius: 8, override: five rows in a four-row area }
+  - { id: p3-name, text: Page 3, role: label, color: ink, x: 1142, y: 618, w: 200, h: 74, valign: middle, override: inset inside its row }
+  - { id: p3-status, text: 'As approved', role: label, color: muted, x: 1342, y: 618, w: 430, h: 74, align: right, valign: middle, override: inset inside its row }
+  - { id: p4-box, shape: rect, x: 1114, y: 708, w: 686, h: 74, fill: bg, stroke: line, radius: 8, override: five rows in a four-row area }
+  - { id: p4-name, text: Page 4, role: label, color: ink, x: 1142, y: 708, w: 200, h: 74, valign: middle, override: inset inside its row }
+  - { id: p4-status, text: 'As approved', role: label, color: muted, x: 1342, y: 708, w: 430, h: 74, align: right, valign: middle, override: inset inside its row }
+  - { id: p5-box, shape: rect, x: 1114, y: 798, w: 686, h: 74, fill: bg, stroke: line, radius: 8, override: five rows in a four-row area }
+  - { id: p5-name, text: Page 5, role: label, color: ink, x: 1142, y: 798, w: 200, h: 74, valign: middle, override: inset inside its row }
+  - { id: p5-status, text: 'As approved', role: label, color: muted, x: 1342, y: 798, w: 430, h: 74, align: right, valign: middle, override: inset inside its row }
+footnote: The sample sales review built in the film on page 3. Figures are illustrative

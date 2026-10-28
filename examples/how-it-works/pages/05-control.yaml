@@ -1,0 +1,24 @@
+layout: title-body
+eyebrow: Your control
+title: You decide the story and every number before anything is built
+elements:
+  - { id: l-rule, shape: rect, fill: ink, x: 120, y: 324, w: 828, h: 2, override: hairline above the column heading }
+  - { id: r-rule, shape: rect, fill: line, x: 972, y: 324, w: 828, h: 2, override: hairline above the column heading }
+  - { id: l-head, text: You decide, role: heading, color: accent, area: [1, 3, 6, 1], valign: middle }
+  - { id: r-head, text: It handles, role: heading, area: [7, 3, 6, 1], valign: middle }
+  - id: l-list
+    area: [1, 4, 6, 3]
+    text:
+      - Who is in the room and what they must decide
+      - The page titles, in order, before any page is built
+      - Every number, footnoted to the file it came from
+      - Any change to a line you already approved
+  - id: r-list
+    area: [7, 4, 6, 3]
+    color: muted
+    text:
+      - Layout, fonts and colors on every page
+      - Charts drawn from your figures
+      - Animations such as the one on page 3
+      - The file, rebuilt after every change
+  - { id: next, text: "Next step: choose one upcoming leadership presentation to build this way", role: body, color: accent, area: [1, 7, 12, 1], valign: bottom }

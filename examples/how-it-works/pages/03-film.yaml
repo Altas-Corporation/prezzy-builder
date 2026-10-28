@@ -1,0 +1,3 @@
+layout: film
+film: { src: films/how-it-works }
+transition: fade

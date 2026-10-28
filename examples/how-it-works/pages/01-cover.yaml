@@ -1,10 +1,11 @@
 layout: cover
-eyebrow: Leadership briefing
+eyebrow: Leadership team briefing
 title: Describe a presentation in plain words and get back one finished file
-subtitle: What it starts from, how it works, and what you control
+subtitle: It opens by double-click and needs no internet connection
 elements:
-  - { id: ask, shape: rect, area: [1, 7, 7, 1], fill: ink, radius: 20 }
-  - { id: ask-text, text: Five pages on this year’s sales for the leadership team, role: body, color: bg, x: 156, y: 780, w: 900, h: 90, valign: middle, override: inset inside the bubble }
-  - { id: link, shape: line, from: [1110, 825], to: [1236, 825], color: line, stroke: 3, override: joins the request to the file it becomes }
-  - { id: file, shape: rect, area: [9, 7, 4, 1], fill: bg, stroke: { color: accent, width: 3 }, radius: 20 }
-  - { id: file-text, text: 'Sales review, 5 pages', role: heading, color: accent, area: [9, 7, 4, 1], align: center, valign: middle }
+  - { id: req-bubble, shape: rect, fill: ink, radius: 24, x: 120, y: 760, w: 890, h: 84, override: request bubble in the film's style }
+  - { id: req-text, text: "Five pages on this year's sales for the leadership team", role: body, color: bg, x: 152, y: 760, w: 950, h: 84, valign: middle, override: inset inside its bubble }
+  - { id: req-arrow, shape: path, d: 'M 1060 802 L 1250 802 M 1236 788 L 1251 802 L 1236 816', stroke: muted, override: joins the request to its file }
+  - { id: file, shape: path, d: 'M 1280 690 L 1600 690 L 1650 740 L 1650 914 L 1280 914 Z M 1600 690 L 1600 740 L 1650 740', stroke: { color: ink, width: 3 }, override: file outline in the film's style }
+  - { id: file-name, text: Sales review, role: heading, x: 1316, y: 770, w: 300, h: 44, override: inset inside the file }
+  - { id: file-pages, text: Five pages, role: label, x: 1316, y: 822, w: 300, h: 32, override: inset inside the file }

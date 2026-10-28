@@ -1,0 +1,10 @@
+seed: 7
+fps: 60
+background: bg
+# one click plays the whole film: every scene but the last runs on without a hold
+scenes:
+  - { id: request, duration: 5.2, hold: false, module: scenes/flow.js }
+  - { id: questions, duration: 8.8, hold: false, module: scenes/flow.js }
+  - { id: settings, duration: 7.0, hold: false, module: scenes/flow.js }
+  - { id: fold, duration: 6.2, hold: false, module: scenes/flow.js }
+  - { id: open, duration: 11.3, module: scenes/flow.js }

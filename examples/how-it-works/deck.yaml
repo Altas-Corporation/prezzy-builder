@@ -1,27 +1,26 @@
 title: How prezzy-builder works
-goal: The leadership team leaves knowing they can describe a presentation in plain words and get back one finished file that is easy to change
+goal: >
+  You can describe a presentation in plain words and get back one finished file that opens by
+  double-click, works offline, and moves one click at a time, while you keep control of the story and the numbers
 audience: CEO and leadership team, not technical, about 5 minutes, presented live
 narrative: >
-  You describe the presentation you need in plain words, and you get back one
-  polished file that opens by double-click, works offline, and moves one click
-  at a time. It can start from a PowerPoint file, a video, or nothing at all.
-  The animation shows the whole flow once: a request, a few questions, plain
-  settings for every page, one build, and the finished file opening. Because
-  each page is a few plain settings, a change is one line and a rebuild, and
-  nothing else on any other page moves. You keep control throughout: you decide
-  what the meeting should conclude, each page's takeaway, and every number and
-  its source, and a line you approve is never reworded without asking.
+  Situation: leadership presentations are built by hand, page by page. Complication: that makes every
+  draft slow and every late change risky. Question: what changes with prezzy-builder? Answer: you
+  describe the presentation in plain words and get back one finished file. It starts from a PowerPoint
+  file, a video, or one sentence; the film shows a one-sentence request becoming a five-page file; each
+  page is four plain settings, so a late change stays on its page; and you decide the story and every
+  number before anything is built.
 storyline:
   - page: 01-cover
     takeaway: Describe a presentation in plain words and get back one finished file
   - page: 02-starts
-    takeaway: It can start from a PowerPoint file, a video, or nothing at all
-  - page: 03-flow
-    takeaway: A request becomes one finished file in five steps
-  - page: 04-change
-    takeaway: A late change touches only the page it is on
-  - page: 05-close
-    takeaway: You keep control of the story and the numbers
+    takeaway: It starts from an existing PowerPoint file, an existing video, or one sentence
+  - page: 03-film
+    takeaway: A one-sentence request becomes a five-page file after three questions
+  - page: 04-late-change
+    takeaway: Each page is four plain settings, so a late change stays on one page of five
+  - page: 05-control
+    takeaway: You decide the story and every number before anything is built
 settings:
   transitions: auto
   pageNumbers: true
