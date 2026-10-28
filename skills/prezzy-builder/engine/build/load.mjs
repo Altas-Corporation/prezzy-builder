@@ -26,6 +26,7 @@ const NO_HEADER = new Set(['cover', 'section', 'film', 'free']);
 const PAGE_KEYS = new Set(['layout', 'transition', 'elements', 'notes']);
 const SHAPES = new Set(['rect', 'line', 'ellipse', 'text', 'image', 'path']);
 const VIDEO_EXT = /\.(mp4|mov|m4v|webm)$/i;
+const EL_KEYS = 'id film shape text paragraphs src override area x y w h rotate flip opacity fill stroke radius from to color dash role size font weight align valign lines inset fit crop d'.split(' ');
 
 function readYaml(file, rel, errors) {
   if (!fs.existsSync(file)) { errors.push(`${rel}: file not found`); return null; }
@@ -232,7 +233,7 @@ function resolvePage(cfg, ctx) {
 
 // a stray key here is usually an unquoted comma in a YAML { } list
 function keysOf(o, allowed, where, errors) {
-  for (const k of Object.keys(o || {})) if (!allowed.includes(k)) errors.push(`${where}: '${k}' is not one of ${allowed.join(', ')} (put quotes around text that contains a comma)`);
+  for (const k of Object.keys(o || {})) if (!allowed.includes(k)) errors.push(`${where}: '${k}' is not one of ${allowed.join(', ')} (quote text that contains a comma)`);
 }
 
 // cover and section: the eyebrow rides 24 px above the title's first line (placed after measuring)
@@ -247,6 +248,7 @@ function eyebrowAbove(cfg, els, ctx, W) {
 function slotEl(name, v, box, role, ctx, where, opts) {
   if (typeof v === 'string' || typeof v === 'number' || (Array.isArray(v) && v.every((x) => typeof x === 'string' || typeof x === 'number')))
     return textEl(name, box, v, role, ctx, where, opts);
+  if (v && typeof v === 'object' && !Array.isArray(v)) keysOf(v, v.src ? ['src', 'fit', 'crop', 'holds'] : ['type', 'data', 'x', 'y', 'highlight', 'format'], where, ctx.errors);
   if (v && typeof v === 'object' && CHART_TYPES.includes(v.type)) return chartEl(name, v, box, ctx, where);
   if (v && typeof v === 'object' && v.src && (name === 'film' || name === 'page' || VIDEO_EXT.test(v.src) || fs.existsSync(path.join(ctx.deckDir, v.src, 'film.yaml'))))
     return filmEl(name, v, box, ctx, where);
@@ -282,6 +284,7 @@ function filmEl(id, v, box, ctx, where) {
 function userEl(e, i, ctx) {
   const where = `${ctx.rel}: elements[${i + 1}]${e.id ? ` (${e.id})` : ''}`;
   const id = String(e.id ?? `e${i + 1}`);
+  keysOf(e, EL_KEYS, where, ctx.errors);
   const kind = e.film ? 'film' : e.shape || (e.text != null || e.paragraphs ? 'text' : e.src ? 'image' : null);
   if (!SHAPES.has(kind) && kind !== 'film') { ctx.errors.push(`${where}: shape '${e.shape}' is not ${[...SHAPES].join(', ')}`); return null; }
   const raw = e.override != null;

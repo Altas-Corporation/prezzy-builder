@@ -9,6 +9,8 @@
 // and optionally `setup(api)`, called once after fonts and images load. `api` is:
 //   width, height            film frame size in px
 //   duration                 the scene's duration in seconds
+//   scene, sceneIndex        the scene's id and its 0-based index in the film
+//   filmTime                 seconds from film start for the frame being drawn (m.start + t)
 //   seg(t, a, b, ease?)      0 before a, 1 after b, eased in between (default ease: sine in-out)
 //   hold(t, a, b, c, d)      rises over a..b, holds, falls over c..d
 //   ease                     { sine, cubic, linear } easing functions on 0..1
@@ -16,7 +18,8 @@
 //   colors                   theme color name -> hex
 //   roles                    theme text roles
 //   text(ctx, str, role, x, y, { align, color })   draws one line in a theme role, top-left anchored at x, y
-// draw() runs under the scene camera and is faded with the scene, like items. Keep it pure in t too.
+// draw() runs under the scene camera and is faded with the scene, like items, except at an edge shared with a
+// neighboring scene on the same module file: there the drawing continues with no fade. Keep it pure in t too.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, rmSync, mkdtempSync, copyFileSync } from "node:fs";
 import { join, dirname, resolve, basename, extname, relative } from "node:path";
 import { tmpdir, cpus } from "node:os";
@@ -73,7 +76,9 @@ export function loadFilm(filmDir, { width, height, theme, deckDir }) {
   const modules = scenes.filter((sc) => sc.raw.module).map((sc) => {
     const file = join(filmDir, sc.raw.module);
     if (!existsSync(file)) fail(`module ${sc.raw.module} not found`);
-    return { index: scenes.indexOf(sc), start: sc.start, end: sc.end, duration: sc.end - sc.start, src: readFileSync(file, "utf8"), last: sc === scenes.at(-1) };
+    const i = scenes.indexOf(sc), same = (o) => o?.raw.module && join(filmDir, o.raw.module) === file;
+    // consecutive scenes on one module file are one continuous drawing: no fade between them
+    return { index: i, id: sc.id, start: sc.start, end: sc.end, duration: sc.end - sc.start, src: readFileSync(file, "utf8"), last: sc === scenes.at(-1), joinPrev: same(scenes[i - 1]), joinNext: same(scenes[i + 1]) };
   });
 
   return {
@@ -305,9 +310,12 @@ function render(t) {
   const [cx, cy, s] = cameraAt(t);
   ctx.setTransform(s, 0, 0, s, W / 2 - cx * s, H / 2 - cy * s);
   for (const m of F.modules) {
-    const a = seg(t, m.start, m.start + FADE) * (m.last ? 1 : 1 - seg(t, m.end, m.end + FADE));
+    // like items: full opacity at frame 0; a joined edge hands over in one frame instead of fading
+    const a = (m.joinPrev || m.start === 0 ? +(t >= m.start) : seg(t, m.start, m.start + FADE)) * (m.last ? 1 : m.joinNext ? +(t < m.end) : 1 - seg(t, m.end, m.end + FADE));
     if (a <= 0 || !m.draw) continue;
-    ctx.save(); ctx.globalAlpha = a; m.draw(ctx, Math.min(t - m.start, m.duration), m.api); ctx.restore();
+    const lt = Math.min(t - m.start, m.duration);
+    m.api.filmTime = m.start + lt;
+    ctx.save(); ctx.globalAlpha = a; m.draw(ctx, lt, m.api); ctx.restore();
   }
   for (const it of F.items) {
     const a = alphaOf(it, t);
@@ -336,7 +344,7 @@ async function setup() {
   for (const m of F.modules) {
     const mod = await import("data:text/javascript;base64," + btoa(unescape(encodeURIComponent(m.src))));
     const text = (c, str, r, x, y, o = {}) => textLine(str, r, x, y, o); // c is the same canvas context render uses
-    m.api = { width: W, height: H, duration: m.duration, seg, hold, ease, rng: mulberry32(F.seed * 1000 + m.index), colors: F.colors, roles: F.roles, text };
+    m.api = { width: W, height: H, duration: m.duration, scene: m.id, sceneIndex: m.index, filmTime: m.start, seg, hold, ease, rng: mulberry32(F.seed * 1000 + m.index), colors: F.colors, roles: F.roles, text };
     if (mod.setup) await mod.setup(m.api);
     m.draw = mod.draw;
   }

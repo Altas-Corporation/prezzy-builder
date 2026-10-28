@@ -94,7 +94,7 @@ A film or video fills its slot. Use the `film` layout when the whole page is the
 
 ### Extra elements
 
-Anything the layout lacks goes in `elements`. Place each one on the grid with `area: [col, row, cols, rows]` (1-based), or with pixels plus a reason.
+Anything the layout lacks goes in `elements`. Place each one on the grid with `area: [col, row, cols, rows]` (1-based), or with pixels plus a reason. Quote any text that contains a comma; an unquoted one becomes an unknown field and fails `check`.
 
 ```yaml
 elements:

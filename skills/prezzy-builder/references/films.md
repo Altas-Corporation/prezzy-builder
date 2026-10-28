@@ -74,7 +74,9 @@ When the item types can't express a scene, such as a replica of a product screen
   - { id: dashboard, duration: 6, module: scenes/dashboard.js }
 ```
 
-The module exports `draw(ctx, t, api)`, and optionally `setup(api)`, which runs once before frame 0. `t` is seconds from the scene's start. `api` holds `width`, `height`, `duration`, `seg`, `hold`, `ease`, `rng` (seeded), `colors`, `roles`, and `text(ctx, str, role, x, y, { align, color })`.
+The module exports `draw(ctx, t, api)`, and optionally `setup(api)`, which runs once before frame 0. `t` is seconds from the scene's start. `api` holds `width`, `height`, `duration`, `scene` (the scene id), `sceneIndex` (0-based), `filmTime` (seconds from the film's start for this frame), `seg`, `hold`, `ease`, `rng` (seeded), `colors`, `roles`, and `text(ctx, str, role, x, y, { align, color })`.
+
+A module fades in and out with its scene, except the first scene's, which is on screen from frame 0. Consecutive scenes on the same module file are one continuous drawing: no fade between them, so each click lands at full brightness. Use `api.scene` or `api.filmTime` to tell those scenes apart, and read `api` inside `draw`, since `setup` runs once per scene.
 
 `draw` must give the same frame for the same `t`. It must not read the clock (`Date.now`, `performance.now`), schedule (`requestAnimationFrame`, `setTimeout`), or use CSS or library animations. Compute layout in `setup`, and use `api.rng`, never `Math.random`.
 
