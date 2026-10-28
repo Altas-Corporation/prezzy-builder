@@ -1,11 +1,15 @@
-layout: big-number
+layout: title-body
 eyebrow: Rentals
 title: The main depot refused 1,900 rentals in August, more than half its monthly limit
-numbers:
-  - { number: '612', label: Riders turned away at the counter in August }
-  - { number: '1,290', label: Online bookings refused in August }
-  - { number: '29', label: Of 34 summer weekend days ran out of bikes }
+# One bar is August's demand: what the depot handed out, then what it refused. Widths are to scale (3,490 and 1,900 of 5,390).
 elements:
-  - { id: question, text: 'The question for the board: how do we serve these riders before the spring rise?', role: body, area: [1, 7, 12, 1], valign: bottom }
-footnote: 'Source: Fernhill counter log and booking system, June to September 2026'
+  - { id: out-n, text: '3,490', role: number, color: ink, x: 120, y: 350, w: 1060, h: 120, override: sits over its bar segment drawn to scale }
+  - { id: out-l, text: Rentals handed out, role: body, x: 120, y: 498, w: 1060, h: 48, override: sits over its bar segment }
+  - { id: out-bar, shape: rect, x: 120, y: 590, w: 1088, h: 120, fill: line, override: '3,490 of 5,390 rentals, to scale' }
+  - { id: ref-n, text: '1,900', role: number, x: 1232, y: 350, w: 568, h: 120, override: sits over its bar segment drawn to scale }
+  - { id: ref-l, text: Rentals refused, role: body, color: accent, x: 1232, y: 498, w: 568, h: 48, override: sits over its bar segment }
+  - { id: ref-bar, shape: rect, x: 1212, y: 590, w: 588, h: 120, fill: accent, override: '1,900 of 5,390 rentals, to scale' }
+  - { id: limit, text: "The depot's limit", role: label, align: right, x: 820, y: 730, w: 380, h: 36, override: marks where the depot's limit ends the first segment }
+  - { id: split, text: '612 at the counter, 1,290 online', role: label, x: 1232, y: 730, w: 568, h: 36, override: breaks down the segment above }
+footnote: 'Source: Fernhill booking system and counter log, August 2026'
 transition: fade
