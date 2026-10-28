@@ -4,13 +4,23 @@ A presentation is an argument, not a collection of pages. Someone who reads only
 
 Read this before writing a goal, a storyline, or any title.
 
-## 1. Start with the answer
+## 1. Know the audience
+
+Before writing anything, settle three things about the people in the room:
+
+- **What they already know.** Don't explain it. A board knows its own business; a sentence that restates it wastes their attention
+- **What they don't know.** This is what the deck is for. Explain it in their terms, not yours
+- **What they must decide or do afterward.** Every page moves them toward it
+
+Then write every page so that this audience understands it without the presenter in the room. Write the way they talk: a board deck never says "the question for the board" or "key takeaway". It makes the point and lets the audience see it.
+
+## 2. Start with the answer
 
 - **Write the governing thought first.** It is the one sentence the audience should remember and act on. It goes in `goal`
 - **Put the answer up front.** State it in the opening pages, then prove it. An audience will follow a conclusion being proven, but it loses patience waiting for one
 - **If you can't say it in one sentence, you aren't ready to build pages.** Go back to the user and settle it
 
-## 2. Frame the opening: situation, complication, question
+## 3. Frame the opening: situation, complication, question
 
 Open with three short beats, then the answer:
 
@@ -20,7 +30,9 @@ Open with three short beats, then the answer:
 
 > Situation: sales grew every month this year. Complication: the budget for next year can fund only two regions. Question: which two? Answer: the West and South, which drove 65% of the growth.
 
-## 3. Build the pyramid
+These beats order your thinking. They never appear on a page as labels. Don't write "the situation", "the question", or "the answer" on a slide; write the content itself, so that the complication reads as a fact the audience can see and the question is one they ask themselves.
+
+## 4. Build the pyramid
 
 The governing thought sits on top. Below it sit the few key points that together prove it, usually 2 to 4. Below each key point sits its evidence.
 
@@ -30,23 +42,26 @@ The governing thought sits on top. Below it sit the few key points that together
 - **Group, then order.** Order siblings on purpose: by time, by structure, or by importance, biggest first
 - **Prefer a group of reasons over a chain.** Three independent reasons survive one weak link; a chain of "A, so B, so C" does not
 
-## 4. Write action titles
+## 5. Write action titles
 
 - **The title is the page's conclusion,** as one full sentence of at most two lines. "West and South drove 65% of growth," not "Regional analysis"
 - **It states the "so what" and carries the number that proves it**
 - **Do the ghost-deck test.** Write every title before building any page, then read them as one paragraph. If the paragraph doesn't make the argument, fix the storyline, not the pages
 
-## 5. One message per page
+## 6. One message per page
 
+- **Pass the one-second test.** A reader who glances at the page for one second gets its point. Use one visual, laid out in the order the eye reads it, with the number the title is about in the accent color
+- **Compare like with like.** Numbers that sit side by side count the same thing in the same unit. Three big numbers that count riders, bookings, and days make the eye stop and work; one of them, or one chart, does the job
+- **Show parts of a whole as one shape.** Show the parts together as one bar drawn to scale, not as separate numbers the reader must add up
 - **Everything on the page proves the title.** An element that supports a different point belongs on another page, or nowhere
 - **One chart, one point.** Highlight the data the title is about and mute the rest. The chart's label says what is measured and in what unit; the title says what it means
 - **Source every number in the footnote,** and make the numbers agree across pages
 
-## 6. Ask "so what?" of everything
+## 7. Ask "so what?" of everything
 
 Ask it of every page, chart, caption, and line. If the answer isn't already on the page, either add it, usually as the title, or cut the line. A fact without its implication is unfinished work.
 
-## 7. Language
+## 8. Language
 
 - **Specific and quantified.** "Cut delivery time from 9 days to 4," not "improved efficiency"
 - **Plain words.** No jargon, slogans, wordplay, or superlatives. Confidence comes from evidence, not adjectives
@@ -54,10 +69,11 @@ Ask it of every page, chart, caption, and line. If the answer isn't already on t
 - **Say each thing once.** A page that repeats an earlier one is cut or rebuilt
 - **Close on the decision or the next steps,** with owners and dates where known. Never close on a recap or a thank-you page
 
-## 8. Check before anyone sees it
+## 9. Check before anyone sees it
 
 1. Read the titles alone. Do they make the whole argument, answer first?
-2. On each page, does every element prove the title?
+2. On each page, does every element prove the title, and does the page make its point in one second?
 3. At each level of the pyramid, are the points the same kind of thing, with no overlaps and no gaps?
 4. Does every number have a source, and do the numbers agree?
 5. Ask "so what?" of every line. Cut what has no answer
+6. Read every page as the audience would. Cut anything they already know, explain anything they don't, and remove any label that names the structure of the argument

@@ -35,11 +35,12 @@ Start a new deck folder with `prezzy new <folder>`, then fill `deck.yaml`; `chec
 
 **Story** (`references/storyline.md` teaches each rule; read it before writing any title)
 
+- Know the audience: what they already know, what they don't, and what they must decide. Write in their terms, never in the argument's labels ("the question for the board")
 - Lead with the answer: one governing thought in `goal`, stated early, then proved
 - Open with situation, complication, and question, then answer it
 - Each title is the page's conclusion in one sentence, with the number that proves it. Read alone, in order, the titles make the whole argument
 - Points at one level are the same kind of thing, with no overlaps and no gaps
-- Everything on a page proves its title. Ask "so what?" of every line, and cut what has no answer
+- Everything on a page proves its title, and a reader gets the point in one second. Ask "so what?" of every line, and cut what has no answer
 - Say each thing once, and close on the decision or next steps, never a recap
 - Every number has a source, and the numbers reconcile across pages
 
@@ -47,7 +48,7 @@ Start a new deck folder with `prezzy new <folder>`, then fill `deck.yaml`; `chec
 
 - Every word states something concrete and true. Cut taglines, slogans, wordplay, and clever framing. Be direct, never salesy
 - One fact per line, in one plain clause. A line listing three features is three lines, or two cuts
-- A big number is a measured result the audience cares about, never a count of features such as "1 file, 3 starts"
+- A big number is a measured result the audience cares about, never a count of features such as "1 file, 3 starts". Numbers side by side count the same thing in the same unit
 - Name things in the audience's terms, not the tool's: "a late change," not "a rebuild"; "the sales review," not "sales-review.html"
 - No superlatives and no promises the deck can't prove
 - Sample content, such as a mock screen or an example slide inside a film, meets the same bar and fits the story
