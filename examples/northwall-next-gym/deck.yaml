@@ -1,0 +1,25 @@
+title: Where Northwall Climbing opens its fifth gym
+goal: The leadership team trusts the agent's shortlist of 9 towns and starts with Alder Falls
+audience: Northwall Climbing's leadership team, a few minutes, presented live
+# Stage 1 notes, answered by the request. Live, two pages, the second a 40-second film on one click.
+# Source for every figure: the research agent's table, inputs/towns.csv (120 towns, one row each).
+# Qualifying rule from the request: 40,000 or more people and no climbing gym within 25 miles.
+# Must not appear: nothing named in the request. Everything here is invented, so the deck can travel.
+narrative: >
+  Northwall runs four gyms and wants a fifth. We asked a research agent to find towns in our
+  region that could support one. For each of 120 towns it searched for the nearest climbing gyms,
+  read the nearest gym's page for where it is, and read the town's page for its population, then
+  wrote one row per town. Nine towns have 40,000 or more people and no gym within 25 miles.
+  Alder Falls is the strongest, with 61,200 people and the nearest gym 31 miles away, and
+  Kestrel Bay and Marrow Hill come next.
+storyline:
+  - page: 01-cover
+    takeaway: 9 towns can support a fifth gym, and Alder Falls leads
+  - page: 02-film
+    takeaway: The agent checked 120 towns the way a person would, and 9 qualify
+    # full-page film, one click plays all 8 scenes (about 39 s): question, search, gym page,
+    # town page, first row, 120 rows, 120 dots with 9 blue, Alder Falls with the next two.
+    # Motion beats a static chart here because the team needs to see the method to trust the list.
+settings:
+  transitions: auto
+  pageNumbers: true

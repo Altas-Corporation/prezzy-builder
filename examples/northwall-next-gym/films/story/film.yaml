@@ -1,0 +1,56 @@
+# One continuous 39 s film on a 1920 x 1080 frame, played by one click.
+# All motion lives in scenes/story.js, shared by every scene and keyed on api.filmTime,
+# so scene starts below must match S in that file. Items here are only the captions:
+# one role (caption), one position (bottom center), one plain clause each.
+seed: 7
+fps: 60
+background: bg
+scenes:
+  - id: question
+    hold: false
+    duration: 3.4
+    module: scenes/story.js
+    items:
+      - { id: cap1, type: text, role: caption, text: We asked the agent one question, at: [960, 924], align: center, in: 0 }
+  - id: search
+    hold: false
+    duration: 6.2
+    module: scenes/story.js
+    items:
+      - { id: cap2, type: text, role: caption, text: "For each town, it searched for climbing gyms nearby", at: [960, 924], align: center, in: 0.5 }
+  - id: gym
+    hold: false
+    duration: 4.8
+    module: scenes/story.js
+    items:
+      - { id: cap3, type: text, role: caption, text: "It read the nearest gym's page for its location", at: [960, 924], align: center, in: 0.5 }
+  - id: town
+    hold: false
+    duration: 4.8
+    module: scenes/story.js
+    items:
+      - { id: cap4, type: text, role: caption, text: "It read the town's page for its population", at: [960, 924], align: center, in: 0.5 }
+  - id: row
+    hold: false
+    duration: 3.6
+    module: scenes/story.js
+    items:
+      - { id: cap5, type: text, role: caption, text: It wrote the three answers into one row, at: [960, 924], align: center, in: 0.5 }
+  - id: rows
+    hold: false
+    duration: 5.0
+    module: scenes/story.js
+    items:
+      # stays up while the rows collapse, then hands over to the next caption
+      - { id: cap6, type: text, role: caption, text: It did the same for all 120 towns, at: [960, 924], align: center, in: 0.5, out: 6.6 }
+  - id: dots
+    hold: false
+    duration: 6.0
+    module: scenes/story.js
+    items:
+      - { id: cap7, type: text, role: caption, text: "9 towns have 40,000 or more people and no gym within 25 miles", at: [960, 924], align: center, in: 2.4 }
+  - id: answer
+    duration: 5.2
+    module: scenes/story.js
+    items:
+      - { id: cap8, type: text, role: caption, text: Alder Falls is the strongest of the 9 towns, at: [960, 924], align: center, in: 1.2 }

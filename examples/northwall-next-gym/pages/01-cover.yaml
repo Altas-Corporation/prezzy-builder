@@ -1,0 +1,8 @@
+layout: cover
+eyebrow: Northwall Climbing
+title: 9 towns can support a fifth gym, and Alder Falls leads
+subtitle: A research agent checked 120 towns in our region
+elements:
+  - { id: note, text: "Source: the agent's table of 120 towns. A town qualifies with 40,000 or more people and no climbing gym within 25 miles.", role: footnote, area: [1, 8, 12, 1], valign: bottom }
+  - { id: dots-label, text: "120 towns checked, 9 in blue qualify", role: label, area: [8, 2, 5, 1], valign: bottom }
+  - { id: dots, shape: image, src: assets/towns-grid.svg, x: 1114, y: 324, w: 686, h: 546, override: 'one dot per town, 12 x 10, which the 12-column grid cannot place' }

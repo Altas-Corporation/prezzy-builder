@@ -1,0 +1,3 @@
+layout: film
+film: { src: films/story }
+transition: cut   # a cross-fade showed the cover title through the question box
