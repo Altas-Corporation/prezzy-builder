@@ -1,0 +1,6 @@
+{
+  "name": "prezzy-builder",
+  "description": "Build polished, config-driven HTML presentations with optional data films, from a PPTX, a video, or from scratch",
+  "version": "0.1.0",
+  "license": "MIT"
+}

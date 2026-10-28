@@ -1,0 +1,170 @@
+# Config files
+
+A deck is a folder of YAML files. The build turns them into one HTML file.
+
+```
+my-deck/
+  deck.yaml          story, page order, deck settings
+  theme.yaml         stage, fonts, colors, text roles, grid
+  pages/01-cover.yaml
+  data/*.csv         chart data
+  films/<name>/film.yaml   one folder per film (films.md)
+  media/*.mp4        existing videos
+  assets/            images, logos, fonts
+  dist/deck.html     built output, never edited by hand
+```
+
+## deck.yaml
+
+```yaml
+title: Fernhill Bikes Q3 review
+goal: Win approval for the second warehouse      # one sentence
+audience: Board, 40 minutes, presented live
+narrative: >                                       # one paragraph, the argument end to end
+  Demand outgrew the first warehouse in May...
+storyline:                                         # page order; one takeaway each
+  - page: 01-cover
+    takeaway: Fernhill Bikes Q3 review
+  - page: 02-demand
+    takeaway: Orders doubled while capacity stayed flat
+  - page: 03-old-plan
+    takeaway: ...
+    hidden: true                                   # kept in config, left out of the build
+settings:
+  transitions: auto        # auto: each page's `transition` applies. none: every page cuts
+  pageNumbers: true        # default true; hidden pages are never counted
+```
+
+## theme.yaml
+
+```yaml
+stage: { width: 1920, height: 1080 }
+fonts:                     # at most 2 families
+  sans: { family: Inter, files: { 400: assets/fonts/Inter-400.woff2, 600: assets/fonts/Inter-600.woff2 } }
+colors:                    # pages refer to these names, never to hex values
+  bg: '#F7F6F3'
+  ink: '#16181D'
+  muted: '#6B7280'
+  accent: '#D9480F'
+  line: '#E2E0DA'
+text:                      # the only sizes allowed; each role has one job
+  title:    { font: sans, size: 64, weight: 600, lineHeight: 1.15, color: ink,    maxLines: 2 }
+  eyebrow:  { font: sans, size: 24, weight: 600, lineHeight: 1.2,  color: accent, maxLines: 1, upper: true }
+  heading:  { font: sans, size: 36, weight: 600, lineHeight: 1.2,  color: ink,    maxLines: 2 }
+  body:     { font: sans, size: 32, weight: 400, lineHeight: 1.4,  color: ink }
+  label:    { font: sans, size: 24, weight: 400, lineHeight: 1.3,  color: muted }
+  number:   { font: sans, size: 120, weight: 600, lineHeight: 1,   color: accent, maxLines: 1 }
+  footnote: { font: sans, size: 18, weight: 400, lineHeight: 1.3,  color: muted }
+grid:                      # 12 x 8 cells of 118 x 90 px on a 1920 x 1080 stage
+  columns: 12
+  rows: 8
+  margin: { x: 120, y: 96 }
+  gutter: 24
+footer:
+  logo: assets/logo.svg    # optional
+  pageNumber: { role: footnote }
+```
+
+## pages/NN-name.yaml
+
+A page picks a layout and fills its slots. Slot names come from the layout (`layouts.md`).
+
+```yaml
+layout: chart-takeaway
+eyebrow: Demand
+title: Orders doubled while capacity stayed flat
+chart: { type: bar, data: data/orders.csv, x: month, y: orders, highlight: May, format: ',' }
+takeaway: May was the first month we turned orders away
+footnote: Source: order system, Jan to Sep
+transition: { zoom: in, at: chart }
+```
+
+### Slot values
+
+| Value | Example | Renders as |
+|---|---|---|
+| Text | `title: Orders doubled` | The slot's text role. `**bold**` is the only inline markup |
+| Bullets | `body: [First point, Second point]` | Body text, one bullet per item |
+| Chart | `chart: { type: bar \| line \| dots \| stack, data, x, y, highlight, format }` | SVG built once with d3 at build time |
+| Image | `image: { src: assets/site.png, fit: cover \| contain }` | The image, clipped to the slot |
+| Film | `film: { src: films/missed-call }` | A film built from config, rendered to MP4 at the slot's exact size |
+| Video | `film: { src: media/demo.mp4, holds: [6.75, 13.6] }` | An existing video, stepped by click |
+
+A film or video fills its slot. Use the `film` layout (slot `page`) when the whole page is the film.
+
+### Extra elements
+
+Anything the layout lacks goes in `elements`. Place each one on the grid with `area: [col, row, cols, rows]` (1-based), or with pixels plus a reason.
+
+```yaml
+elements:
+  - { id: note, text: Peak week, role: label, area: [9, 3, 3, 1] }
+  - { id: arrow, shape: line, from: [1210, 400], to: [1300, 400], color: accent, stroke: 4, override: points at the May bar }
+```
+
+| Shape | Fields |
+|---|---|
+| `rect` | `fill`, `stroke`, `radius`, `opacity` |
+| `line` | `from`, `to`, `color`, `stroke` |
+| `ellipse` | `fill`, `stroke` |
+| `text` (default when `text` is set) | `text`, `role`, `align: left \| center \| right`, `valign: top \| middle \| bottom` |
+| `image` | `src`, `fit` |
+| `path` | `d` (SVG path in stage px), `fill`, `stroke` |
+
+Imported text can carry mixed formatting that one role can't express. It uses `paragraphs` in place of `text`, and always carries `override: imported`:
+
+```yaml
+- id: s04-12
+  x: 120
+  y: 300
+  w: 820
+  h: 240
+  inset: [10, 5, 10, 5]          # left, top, right, bottom, px
+  valign: top
+  paragraphs:
+    - align: left
+      bullet: '•'                # optional
+      indent: 0                  # px, left edge of the text
+      firstLine: -24             # px, optional; negative hangs the bullet left of the text
+      spaceBefore: 0             # px
+      lineHeight: 1.2
+      runs: [{ text: Revenue, size: 32, font: Poppins, weight: 600, italic: false, color: '#16181D' }]
+  lines: [[Revenue grew 40% in the, first half]]     # optional: per paragraph, its lines as rendered by PowerPoint
+  override: imported
+```
+
+Imported shapes can also carry:
+
+- `fill` as a CSS gradient string (`linear-gradient(...)`)
+- `stroke: { color, width, dash }` on `rect`, `ellipse`, and `path`
+- `film: { src, holds }` with `x, y, w, h`: an embedded video at that box
+- `crop: [left, top, right, bottom]` on `image`: the fractions of the source cut away, so the remaining region fills the box
+
+Pixel fields are `x, y, w, h` or `from, to`, plus `rotate` (degrees) and `flip: h | v`.
+
+### Overrides
+
+Two rules fail the build unless the element carries `override: <reason>`:
+
+- **Text must use a theme role.** A `size`, `font`, or `weight` off the role needs an override.
+- **Elements must sit on the grid.** Pixel positions need an override. Pages imported from a PPTX carry `override: imported` and use `layout: free`. Imported elements are also exempt from the 2-family limit.
+
+### Transitions
+
+`transition` sets how the page arrives on a forward click. Going back always cuts.
+
+| Value | What moves |
+|---|---|
+| `cut` (default) | Nothing |
+| `fade` | The new page cross-fades over the old |
+| `{ zoom: in \| out, at: <element id> \| [x, y] }` | A slight scale toward or away from a point, with a cross-fade |
+| `{ carry: [<old id>, <new id>] }` | One element on the old page moves and reshapes into one on the new page; everything else cross-fades |
+
+Rules for every transition:
+
+- **One clock, one ease.** Every change starts and ends together on a sine ease.
+- **Shared elements stay still.** An element with the same id, box, and style on both pages never moves or blinks.
+
+## films/<name>/film.yaml
+
+See `films.md`.

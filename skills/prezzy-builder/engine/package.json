@@ -1,0 +1,17 @@
+{
+  "name": "prezzy-builder-engine",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "prezzy": "cli.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.0",
+    "d3": "7.9.0",
+    "playwright": "1.64.1",
+    "yaml": "2.9.1"
+  }
+}

@@ -1,0 +1,12 @@
+layout: two-column
+eyebrow: Decision
+title: We ask the board to approve the Riverside depot
+left:
+  - '**$8,000 a month** for a three-year lease'
+  - '**$93,600** for 180 new bikes'
+  - '**March 2027** opening, before the spring rise'
+right:
+  - '**2,400 more rentals** a month at full use'
+  - '**14 months** to pay back the bikes'
+  - '**Half** of the weekend riders we now turn away'
+transition: { zoom: out, at: [960, 540] }

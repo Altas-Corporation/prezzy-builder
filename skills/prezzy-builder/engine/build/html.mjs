@@ -1,0 +1,92 @@
+// Turns resolved pages into one self-contained HTML file.
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { fontCss } from './text.mjs';
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const px = (v) => `${Math.round(v * 100) / 100}px`;
+const runtime = fs.readFileSync(new URL('../runtime/runtime.js', import.meta.url), 'utf8');
+
+export function deckHtml({ deck, theme, pages, fontFaces, media }) {
+  const { width: W, height: H } = theme.stage, bg = theme.colors.bg;
+  const body = pages.map((p) => `<section class="page" data-n="${p.n}" data-tr="${esc(JSON.stringify(p.tr))}">\n${p.els.map(elHtml).join('\n')}\n</section>`).join('\n');
+  const blobs = media.map((m) => `<script type="application/octet-stream" id="${m.id}">${m.b64}</script>`).join('\n');
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(deck.title || 'Deck')}</title>
+<style>
+${fontFaces}
+@page{size:${W}px ${H}px;margin:0}
+html,body{margin:0;height:100%;background:${bg};overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;background:${bg};overflow:hidden;cursor:default}
+.page{position:absolute;inset:0;display:none}
+.page.on{display:block}
+.el{position:absolute;box-sizing:border-box}
+.ln{position:absolute;left:0;right:0;white-space:pre}
+.bu{position:absolute;top:0}
+.el img,.el video,.el svg{display:block}
+.el .poster{display:none}
+@media print{
+html,body{height:auto;overflow:visible}
+#stage{position:static;transform:none!important;height:auto;overflow:visible}
+.page{display:block!important;position:relative;width:${W}px;height:${H}px;overflow:hidden;break-after:page}
+.page .el{opacity:1!important;visibility:visible!important}
+video{display:none!important}
+.el .poster{display:block}
+}
+</style></head>
+<body><div id="stage">
+${body}
+</div>
+${blobs}
+<script>
+${runtime.replace(/<\/script/gi, '<\\/script')}
+</script>
+</body></html>
+`;
+}
+
+function elHtml(e) {
+  const tf = [e.rotate ? `rotate(${Math.round(e.rotate * 100) / 100}deg)` : '', e.flip === 'h' ? 'scaleX(-1)' : e.flip === 'v' ? 'scaleY(-1)' : ''].filter(Boolean).join(' ');
+  const st = [`left:${px(e.x)}`, `top:${px(e.y)}`, `width:${px(e.w)}`, `height:${px(e.h)}`, tf && `transform:${tf}`, e.opacity != null && `opacity:${e.opacity}`];
+  let inner = '', cls = `el k-${e.kind}`;
+  switch (e.kind) {
+    case 'text':
+      inner = e.lines.map((l) => {
+        const run = (s) => `<span style="font:${fontCss(s)};color:${s.color}${s.ls ? `;letter-spacing:${s.ls}em` : ''}">${esc(s.text)}</span>`;
+        const first = l.segs[0] || {};
+        const bullet = l.bullet ? `<span class="bu" style="left:${px(e.inset[0] + l.indent)};font:${fontCss(first)};color:${first.color}">${esc(l.bullet)}</span>` : '';
+        return `<div class="ln" style="top:${px(l.y)};height:${px(l.h)};line-height:${px(l.h)};padding-left:${px(e.inset[0] + l.left)};padding-right:${px(e.inset[2])};text-align:${l.align}">${bullet}${l.segs.map(run).join('')}</div>`;
+      }).join('');
+      break;
+    case 'rect': case 'ellipse': {
+      const s = e.stroke;
+      if (e.fill) st.push(`background:${e.fill}`);
+      // stroke centered on the edge, as PowerPoint and SVG draw it
+      if (s) st.push(`outline:${s.width}px ${s.dash ? 'dashed' : 'solid'} ${s.color}`, `outline-offset:${px(-s.width / 2)}`);
+      if (e.kind === 'ellipse') st.push('border-radius:50%'); else if (e.radius) st.push(`border-radius:${px(e.radius)}`);
+      if (e.fill && /^#|^rgb/.test(e.fill) && !s) cls += ' shape';
+      break;
+    }
+    case 'image': {
+      st.push('overflow:hidden');
+      if (e.crop) {
+        const [l, t, r, b] = e.crop, iw = e.w / (1 - l - r), ih = e.h / (1 - t - b);
+        inner = `<img alt="" src="${e.src}" style="position:absolute;left:${px(-l * iw)};top:${px(-t * ih)};width:${px(iw)};height:${px(ih)}">`;
+      } else inner = `<img alt="" src="${e.src}" style="width:100%;height:100%;object-fit:${e.fit};object-position:${e.pos || 'center'}">`;
+      break;
+    }
+    case 'path': {
+      const s = e.stroke;
+      inner = `<svg width="${e.w}" height="${e.h}" viewBox="0 0 ${e.w} ${e.h}"><path d="${esc(e.d)}" fill="${e.fill || 'none'}"${s ? ` stroke="${s.color}" stroke-width="${s.width}"${s.dash ? ` stroke-dasharray="${Array.isArray(s.dash) ? s.dash.join(' ') : /\d/.test(s.dash) ? s.dash : `${s.width * 3} ${s.width * 2}`}"` : ''}` : ''}/></svg>`;
+      break;
+    }
+    case 'svg': inner = e.svg; break;
+    case 'video':
+      inner = `<video muted playsinline preload="auto" data-media="${e.media}" data-holds="${esc(JSON.stringify(e.holds))}" width="${e.w}" height="${e.h}"></video>${e.poster ? `<img class="poster" alt="" src="${e.poster}" width="${e.w}" height="${e.h}">` : ''}`;
+      break;
+  }
+  const open = `<div class="${cls}" data-id="${esc(e.id)}" data-rot="${Math.round((e.rotate || 0) * 100) / 100}" style="${st.filter(Boolean).join(';')}">${inner}</div>`;
+  // same id + same markup on two pages = a shared element that must stay still
+  return open.replace('<div ', `<div data-sig="${crypto.createHash('sha1').update(open).digest('hex').slice(0, 10)}" `);
+}

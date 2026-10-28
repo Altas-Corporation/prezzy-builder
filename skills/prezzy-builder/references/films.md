@@ -1,0 +1,80 @@
+# Films
+
+A film is a silent data animation built from `films/<name>/film.yaml`. The build lays everything out once, draws each frame as a pure function of time, and encodes an MP4 at the exact size of its page slot. Each click plays one scene, then holds on its last frame.
+
+## Before writing YAML
+
+Write the storyboard and get it approved. One line per scene:
+
+> Scene 2: the 148 idle bikes turn orange and the counter stops at 148, so the viewer sees how much of the fleet sits unused.
+
+- **Every scene answers "why am I seeing this?"** Cut any scene that doesn't move the page's takeaway
+- **One idea per scene.** The main point gets the most time
+- **Literal visuals.** Dots are bikes, bars are weeks. No icons, cartoons, or decoration
+- **Rebuild product screens natively.** Never paste a screenshot into a film; recreate it in the theme with a `module` scene
+- **Hold key numbers 2 s or more.** A viewer must read every number before it moves
+- **Use the full frame.** Fill areas completely, left to right
+
+## film.yaml
+
+```yaml
+seed: 7                      # fixes every random choice
+fps: 60
+background: bg               # theme color name; match the page so the frame's edge disappears
+scenes:
+  - id: fleet
+    duration: 3.8            # seconds
+    items:
+      - { type: text, role: title, text: Our fleet has 400 bikes, at: [80, 60], in: 0.2 }
+      - { type: dots, n: 400, total: 400, area: [80, 180, 1000, 420], color: muted, in: 0.6, dur: 1.5 }
+  - id: idle
+    duration: 4.2
+    camera: [{ at: 0.5, to: [800, 400, 1.15], dur: 1.5 }]
+    items:
+      - { type: dots, start: 252, n: 148, total: 400, area: [80, 180, 1000, 420], color: accent, in: 0.5 }
+      - { type: counter, from: 0, to: 148, format: ',', role: number, at: [1200, 260], in: 0.8, dur: 1.2 }
+```
+
+Coordinates are pixels inside the film's frame, from its top-left corner. Colors are theme names. Quote any text that contains a comma.
+
+### Timing
+
+- **Scenes play back to back.** Item times count from the start of their scene
+- **Holds are automatic.** The film pauses at the end of every scene except the last. `hold: false` lets a scene run into the next without a click
+- **Items fade.** An item fades in over 0.5 s at `in`, and out at `out`. Without `out`, it stays until the scene ends, then fades as the next scene starts
+- **`keep: true`** carries an item into the next scene unchanged
+- **`dur`** is the length of an item's own motion: dots filling, a counter running, a line drawing (default 0.5 s)
+- **The camera** eases to `[centerX, centerY, scale]` and stays there. A later scene must zoom back out itself
+
+### Item types
+
+| Type | Fields |
+|---|---|
+| `text` | `text`, `role`, `at`, `align`, `color`, `width` (wraps inside it) |
+| `counter` | `from`, `to`, `format` (d3 format, such as `','` or `'.0%'`), `role`, `at`, `align`, `color` |
+| `dots` | `n`, `total`, `start`, `area`, `color`, `r`. Dots fill a grid sized for `total`; a second item with `start` recolors a run |
+| `bar` | `values`, `labels`, `area`, `color`, `highlight` (indexes or labels), `highlightColor`, `max`, `format` (adds value labels) |
+| `line-chart` | `values`, `labels`, `area`, `color`, `stroke`, `min`, `max` |
+| `rect` | `area`, `fill`, `radius`, `opacity` |
+| `line` | `from`, `to`, `color`, `stroke`. Draws itself over `dur` |
+| `image` | `src` (relative to the film folder), `area`, `fit` |
+
+Every item also takes `id`, `in`, `out`, `dur`, and `keep`.
+
+## Bespoke scenes
+
+When the item types can't express a scene, such as a replica of a product screen, point the scene at a module:
+
+```yaml
+  - { id: dashboard, duration: 6, module: scenes/dashboard.js }
+```
+
+The module exports `draw(ctx, t, api)`, and optionally `setup(api)`, which runs once before frame 0. `t` is seconds from the scene's start. `api` holds `width`, `height`, `duration`, `seg`, `hold`, `ease`, `rng` (seeded), `colors`, `roles`, and `text(ctx, str, role, x, y, { align, color })`.
+
+`draw` must give the same frame for the same `t`. It must not read the clock (`Date.now`, `performance.now`), schedule (`requestAnimationFrame`, `setTimeout`), or use CSS or library animations. Compute layout in `setup`, and use `api.rng`, never `Math.random`.
+
+## Review
+
+- `prezzy film films/<name> --sheet` saves a contact sheet of the middle and end of each scene. Read it after every change
+- `--sheet 1.2,4,8` picks the times; `--preview` writes a page with a scrub bar and scene buttons
+- `prezzy build` renders the MP4 and caches it, so an unchanged film never renders twice

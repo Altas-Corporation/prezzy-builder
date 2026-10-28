@@ -1,0 +1,78 @@
+// Charts as static SVG, drawn once at build time: direct labels, no axes or gridlines, one value in accent.
+import * as d3 from 'd3';
+
+export const CHART_TYPES = ['bar', 'line', 'dots', 'stack'];
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const r1 = (v) => Math.round(v * 10) / 10;
+
+export function chartSvg(spec, csv, box, theme) {
+  const rows = d3.csvParse(csv);
+  const ys = [].concat(spec.y);
+  for (const k of [spec.x, ...ys]) if (!rows.columns.includes(k)) throw new Error(`column '${k}' is not in ${spec.data} (columns: ${rows.columns.join(', ')})`);
+  for (const r of rows) for (const k of ys) { r[k] = +r[k]; if (!Number.isFinite(r[k])) throw new Error(`${spec.data}: '${k}' has a value that is not a number`); }
+  if (!rows.length) throw new Error(`${spec.data} has no rows`);
+  const C = theme.colors, L = theme.text.label, fam = theme.fonts[L.font].family;
+  const fmt = d3.format(spec.format || ',');
+  const hl = spec.highlight == null ? null : String(spec.highlight);
+  const { w: W, h: H } = box;
+  const text = (x, y, s, { anchor = 'middle', fill = C[L.color], weight = L.weight, base = 'auto' } = {}) =>
+    `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}" dominant-baseline="${base}" fill="${fill}" font-weight="${weight}">${esc(s)}</text>`;
+  const rest = C.muted, restOp = 0.35, bold = 600;
+  const out = [];
+
+  if (spec.type === 'bar' || spec.type === 'stack') {
+    const right = spec.type === 'stack' ? 200 : 0;
+    const x = d3.scaleBand(rows.map((r) => r[spec.x]), [0, W - right]).paddingInner(0.32).paddingOuter(0);
+    const top = L.size * 2, bottom = L.size * 2;
+    const tot = (r) => d3.sum(ys, (k) => r[k]);
+    const y = d3.scaleLinear([0, d3.max(rows, tot)], [H - bottom, top]);
+    const series = d3.stack().keys(ys)(rows);
+    series.forEach((s, si) => {
+      const isHl = spec.type === 'bar' ? null : hl === s.key;
+      s.forEach((d, i) => {
+        const r = rows[i], on = spec.type === 'bar' ? hl === String(r[spec.x]) : isHl;
+        const op = on ? 1 : spec.type === 'stack' ? [0.55, 0.35, 0.2, 0.12][si % 4] : restOp;
+        out.push(`<rect x="${r1(x(r[spec.x]))}" y="${r1(y(d[1]))}" width="${r1(x.bandwidth())}" height="${r1(y(d[0]) - y(d[1]))}" fill="${on ? C.accent : rest}"${op < 1 ? ` fill-opacity="${op}"` : ''}/>`);
+      });
+      if (spec.type === 'stack') {
+        const last = s[s.length - 1];
+        out.push(text(W - right + 16, (y(last[0]) + y(last[1])) / 2, s.key, { anchor: 'start', base: 'central', fill: isHl ? C.accent : C[L.color], weight: isHl ? bold : L.weight }));
+      }
+    });
+    rows.forEach((r) => {
+      const on = hl === String(r[spec.x]), cx = x(r[spec.x]) + x.bandwidth() / 2;
+      out.push(text(cx, y(tot(r)) - 12, fmt(tot(r)), { fill: on ? C.accent : C[L.color], weight: on ? bold : L.weight }));
+      out.push(text(cx, H - bottom + L.size * 1.4, r[spec.x], { fill: on ? C.ink : C[L.color], weight: on ? bold : L.weight }));
+    });
+    out.push(`<line x1="0" x2="${W - right}" y1="${r1(H - bottom)}" y2="${r1(H - bottom)}" stroke="${C.ink}" stroke-width="2"/>`);
+  } else if (spec.type === 'line') {
+    const right = 120, top = L.size * 2, bottom = L.size * 2;
+    const x = d3.scalePoint(rows.map((r) => r[spec.x]), [0, W - right]);
+    const k = ys[0], y = d3.scaleLinear([0, d3.max(rows, (r) => r[k])], [H - bottom, top]);
+    const line = d3.line((r) => x(r[spec.x]), (r) => y(r[k]));
+    out.push(`<line x1="0" x2="${W - right}" y1="${r1(H - bottom)}" y2="${r1(H - bottom)}" stroke="${C.line}" stroke-width="2"/>`);
+    out.push(`<path d="${line(rows).replace(/(\d+\.\d{2})\d+/g, '$1')}" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`);
+    const every = Math.ceil(rows.length / 12);
+    rows.forEach((r, i) => {
+      const on = hl === String(r[spec.x]), last = i === rows.length - 1;
+      if (i % every === 0 || on || last) out.push(text(x(r[spec.x]), H - bottom + L.size * 1.4, r[spec.x], { fill: on ? C.ink : C[L.color], weight: on ? bold : L.weight }));
+      if (on || last) {
+        out.push(`<circle cx="${r1(x(r[spec.x]))}" cy="${r1(y(r[k]))}" r="9" fill="${on ? C.accent : C.ink}"/>`);
+        out.push(text(x(r[spec.x]) + (last ? 20 : 0), y(r[k]) - (last ? 0 : 22), fmt(r[k]), { anchor: last ? 'start' : 'middle', base: last ? 'central' : 'auto', fill: on ? C.accent : C.ink, weight: bold }));
+      }
+    });
+  } else {
+    // dots: one row per category, a dot at its value on a thin guide
+    const left = 220, right = 140, k = ys[0];
+    const y = d3.scaleBand(rows.map((r) => r[spec.x]), [0, H]).padding(0.2);
+    const x = d3.scaleLinear([0, d3.max(rows, (r) => r[k])], [left, W - right]);
+    rows.forEach((r) => {
+      const on = hl === String(r[spec.x]), cy = y(r[spec.x]) + y.bandwidth() / 2;
+      out.push(text(0, cy, r[spec.x], { anchor: 'start', base: 'central', fill: on ? C.ink : C[L.color], weight: on ? bold : L.weight }));
+      out.push(`<line x1="${left}" x2="${r1(x(r[k]))}" y1="${r1(cy)}" y2="${r1(cy)}" stroke="${C.line}" stroke-width="2"/>`);
+      out.push(`<circle cx="${r1(x(r[k]))}" cy="${r1(cy)}" r="10" fill="${on ? C.accent : rest}"${on ? '' : ` fill-opacity="0.6"`}/>`);
+      out.push(text(x(r[k]) + 22, cy, fmt(r[k]), { anchor: 'start', base: 'central', fill: on ? C.accent : C[L.color], weight: on ? bold : L.weight }));
+    });
+  }
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${esc(fam)}" font-size="${L.size}" overflow="visible">${out.join('')}</svg>`;
+}

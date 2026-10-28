@@ -1,0 +1,28 @@
+title: Fernhill Bikes third quarter review
+goal: Win approval to open a second depot at Riverside before spring
+audience: Board of five, 30 minutes, presented live
+narrative: >
+  Rentals tripled between January and July, then stopped at the most the main
+  depot can hand out. Since June we have turned riders away on most weekends.
+  Of three sites for a second depot, Riverside sits where most rides start and
+  costs the least per rental. We ask the board to approve its lease and 180 new
+  bikes so the depot opens in March, before the spring rise.
+storyline:
+  - page: 01-cover
+    takeaway: Fernhill Bikes third quarter review
+  - page: 02-rentals
+    takeaway: Rentals tripled, then stopped at the main depot's limit
+  - page: 03-turned-away
+    takeaway: The main depot runs out of bikes on most weekends
+  - page: 04-sites
+    takeaway: Riverside is the best of three sites for a second depot
+  - page: 05-fleet
+    takeaway: Bikes leave the main depot by nine on summer weekends
+  - page: 06-old-plan
+    takeaway: Longer opening hours would not have added bikes
+    hidden: true
+  - page: 07-ask
+    takeaway: The board should approve the Riverside depot
+settings:
+  transitions: auto
+  pageNumbers: true

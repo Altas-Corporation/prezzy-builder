@@ -1,0 +1,9 @@
+layout: big-number
+eyebrow: Rentals
+title: The main depot runs out of bikes on most summer weekends
+numbers:
+  - { number: '41', label: 'Weekend days with no bikes left, June to September' }
+  - { number: '612', label: Riders turned away at the counter in August }
+  - { number: '9:10', label: Average time the last bike left on a Saturday }
+footnote: 'Source: Fernhill counter log, June to September 2026'
+transition: fade

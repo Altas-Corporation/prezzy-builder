@@ -1,0 +1,29 @@
+# prezzy-builder
+
+An agent skill that builds a presentation as one HTML file, from YAML configs you can read and edit. Films (code-built data animations) and existing videos play inside it, one scene per click. The file opens by double-click and needs no internet.
+
+It works three ways:
+
+- **From a PowerPoint file:** imports every slide to match the original, then tidies pages onto a grid
+- **From a video:** steps it scene by scene, or rebuilds it as an editable film
+- **From scratch:** settles the goal, narrative, and storyline with you before building pages
+
+## Install
+
+| Agent | Steps |
+|---|---|
+| Claude Code | `claude plugin marketplace add <owner>/prezzy-builder`, then `claude plugin install prezzy-builder@prezzy-builder` |
+| pi | `pi install git:github.com/<owner>/prezzy-builder` |
+| Codex | Clone the repo, then link `skills/prezzy-builder` into `~/.agents/skills/` |
+
+The skill sets up its engine on first use. It needs Node 20 or later and ffmpeg. PowerPoint imports also need LibreOffice.
+
+## Use
+
+Ask your agent for a deck, for example: "Turn `board-q3.pptx` into an HTML deck" or "Build a 10-page deck on our warehouse plan from these notes". The agent asks what it needs to know, then builds `dist/deck.html`.
+
+`skills/prezzy-builder/example/` is a complete sample deck for a fictional company.
+
+## License
+
+MIT

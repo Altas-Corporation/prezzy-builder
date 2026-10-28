@@ -1,0 +1,14 @@
+{
+  "name": "prezzy-builder",
+  "owner": {
+    "name": "prezzy-builder"
+  },
+  "plugins": [
+    {
+      "name": "prezzy-builder",
+      "source": "./",
+      "description": "Config-driven HTML presentations and data films"
+    }
+  ],
+  "description": "Config-driven HTML presentations and data films"
+}
