@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import YAML from 'yaml';
+import { execFileSync } from 'node:child_process';
 import { importPptx } from '../pptx/import.mjs';
 
 const fixture = new URL('./fixtures/synthetic.pptx', import.meta.url).pathname;
@@ -32,6 +33,8 @@ test('imports the synthetic deck', async () => {
   assert.match(s['s02-12'].fill, /^linear-gradient\(90deg/);
   const runs = s['s02-14'].paragraphs[0].runs;
   assert.deepEqual(runs.map((x) => [x.weight, x.italic]), [[400, false], [700, false], [400, true], [400, false]]);
+  assert.deepEqual([s['s02-15'].shape, s['s02-15'].dash], ['line', [6, 2]]); // sysDash at 3 px: 3:1 times the width
+  assert.deepEqual(s['s02-16'].stroke.dash, [12, 9]); // dash on an outline: 4:3 times the width
 
   const b = page(4);
   assert.deepEqual(b['s04-4'].crop, [0.25, 0.1, 0, 0.15]);
@@ -46,6 +49,10 @@ test('imports the synthetic deck', async () => {
   assert.deepEqual(nums.map((p) => p.bullet ?? null), ['1)', null, '2)', null, '3)', null, null, null, null]);
   assert.deepEqual([nums[1].runs[0].text, nums[1].runs[0].size], ['', 40]); // an empty paragraph keeps its endParaRPr size
   assert.deepEqual(nums[7].runs.map((x) => x.text), ['\n', 'Item E between line breaks', '\n']);
+  const small = t.find((e) => e.paragraphs.at(-1).runs[0].text === 'Small bullet in its own font').paragraphs.at(-1);
+  assert.deepEqual([small.bulletFont, small.bulletSize, small.runs[0].size], ['Arial', 32, 40]); // buFont, buSzPct 80% of the first run
+  const refit = t.find((e) => e.paragraphs[0].runs[0].text === 'Short refit title');
+  assert.equal(refit.paragraphs[0].runs[0].size, 48); // fontScale 90% is off PowerPoint's steps; the text fits at 100%
   const rich = t.find((e) => e.paragraphs[0].runs[0].text === 'Underlined').paragraphs;
   assert.deepEqual(rich[0].runs.map((x) => [x.underline ?? false, x.baseline ?? null]),
     [[true, null], [false, null], [false, 'super'], [false, null], [false, 'sub'], [false, null]]);
@@ -65,3 +72,22 @@ test('imports the synthetic deck', async () => {
   assert.ok(chart ? fs.existsSync(path.join(dir, chart.src)) : r.skipped.some((x) => /chart/.test(x)), 'chart as a picture, or skipped without LibreOffice');
 });
 const r1 = (v) => Math.round(v * 10) / 10;
+
+test('embeds installed theme fonts', async (t) => {
+  let installed = '';
+  try { installed = execFileSync('fc-list', [':', 'family']).toString(); } catch { /* no fontconfig */ }
+  if (!/DejaVu Sans/.test(installed)) return t.skip('DejaVu Sans is not installed here');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prezzy-pptx-'));
+  const r = await importPptx(fixture, dir, { pin: false });
+  const files = YAML.parse(fs.readFileSync(path.join(dir, 'theme.yaml'), 'utf8')).fonts.heading.files;
+  assert.deepEqual(r.embedded, ['DejaVu Sans']);
+  assert.ok(files['400'] && fs.existsSync(path.join(dir, files['400'])));
+});
+
+test('pins every text box from a PDF render', async (t) => {
+  const has = (b) => { try { execFileSync('which', [b], { stdio: 'ignore' }); return true; } catch { return false; } };
+  if (!has('soffice') || !has('pdftotext')) return t.skip('needs LibreOffice and poppler');
+  const r = await importPptx(fixture, fs.mkdtempSync(path.join(os.tmpdir(), 'prezzy-pptx-')));
+  const [, n, of] = r.pin.match(/(\d+) of (\d+)/);
+  assert.equal(n, of, r.pin); // a digit beside a numbered line on the same baseline keeps its own word
+});

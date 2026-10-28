@@ -8,7 +8,7 @@ Judge the rendered output, never the YAML. Most defects that matter (overlapping
 |---|---|---|
 | `prezzy check <deck>` | Errors only, in seconds | Fix every line it prints. It does not check text fit |
 | `prezzy build <deck>` | `dist/deck.html` | Build errors name the file and field, such as `pages/02-rentals.yaml: title: 3 lines, title allows 2` |
-| `prezzy shots <deck>` | `dist/shots/`: one PNG per page, `pages.png`, `transitions.png` | Read `pages.png` and `transitions.png` after every build. Film pages show their first hold |
+| `prezzy shots <deck>` | `dist/shots/`: one PNG per page (`NN.png`), `pages.png`, `transitions.png` | Read `pages.png` and `transitions.png` after every build. `pages.png` is an overview only: to compare with a reference, read each `NN.png` at full size beside its reference page. Film pages show their first hold |
 | `prezzy film films/<name> --sheet` | `.cache/films/<name>-sheet.png`, each scene | Read it after every film change |
 | `prezzy build <deck> --pdf` | `dist/deck.pdf` | A copy to send after the meeting |
 

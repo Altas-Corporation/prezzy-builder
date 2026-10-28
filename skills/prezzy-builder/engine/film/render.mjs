@@ -184,7 +184,7 @@ function fontFaces(theme, deckDir) {
         try { file = require.resolve(`@fontsource/${f.family.toLowerCase().replace(/ /g, "-")}/files/${f.family.toLowerCase().replace(/ /g, "-")}-latin-${weight}-normal.woff2`); }
         catch { throw new Error(`font file ${rel} for ${f.family} ${weight} not found`); }
       }
-      out.push({ key, family: f.family, weight: String(weight), src: dataUrl(file) });
+      out.push({ key, family: f.family, weight: String(parseInt(weight)), style: /i$/.test(weight) ? "italic" : "normal", src: dataUrl(file) });
     }
   }
   return out;
@@ -317,7 +317,7 @@ function render(t) {
 }
 // one-time setup: fonts, images, wrapping, number formats, modules. Never runs inside render.
 async function setup() {
-  for (const f of F.fonts) { const ff = new FontFace(f.family, "url(" + f.src + ")", { weight: f.weight }); await ff.load(); document.fonts.add(ff); }
+  for (const f of F.fonts) { const ff = new FontFace(f.family, "url(" + f.src + ")", { weight: f.weight, style: f.style }); await ff.load(); document.fonts.add(ff); }
   for (const it of F.items) {
     if (it.type === "map") for (const r of it.regions) r.p = new Path2D(r.d);
     if (it.type === "text") it.lines = it.text.split("\n").flatMap((l) => wrap(l, it.role, it.width));

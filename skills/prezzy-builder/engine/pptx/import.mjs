@@ -244,6 +244,9 @@ const r1 = (v) => Math.round(v * 10) / 10;
 const DASH = { dash: [4, 3], dot: [1, 3], sysDash: [3, 1], sysDot: [1, 1], lgDash: [8, 3], dashDot: [4, 3, 1, 3], lgDashDot: [8, 3, 1, 3],
   lgDashDotDot: [8, 3, 1, 3, 1, 3], sysDashDot: [3, 1, 1, 1], sysDashDotDot: [3, 1, 1, 1, 1, 1] };
 const WINGDINGS = { '§': '▪', 'Ø': '➢', 'ü': '✓', 'q': '❑', 'v': '❖', 'n': '■', 'l': '●', 'Ü': '➤', 'à': '→', 'o': '□' };
+const FIT_STEPS = [1, 0.925, 0.85, 0.775, 0.7, 0.625, 0.55, 0.475, 0.4, 0.325, 0.25]; // PowerPoint's normAutofit fontScale steps
+const PT = new WeakMap(); // run -> its unscaled size in pt, for refitting
+const keepPt = (run, pt) => (PT.set(run, pt), run);
 const FILLS = ['noFill', 'solidFill', 'gradFill', 'blipFill', 'pattFill', 'grpFill'];
 const findFill = (el) => el?.k.find((c) => FILLS.includes(c.n));
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').slice(0, 5).join('-').slice(0, 40) || 'slide';
@@ -269,7 +272,7 @@ class Importer {
     this.k = this.W / this.sw;                 // px per EMU
     this.pt = this.W / (this.sw / 12700);      // px per pt (2 at 13.333 in wide)
     this.defText = kid(this.pres, 'defaultTextStyle');
-    this.skipped = []; this.tables = []; this.crops = []; this.dropped = 0; this.effects = 0; this.fonts = new Map(); this.media = new Map(); this.convert = [];
+    this.skipped = []; this.tables = []; this.refits = []; this.crops = []; this.dropped = 0; this.effects = 0; this.fonts = new Map(); this.media = new Map(); this.convert = [];
   }
   px(v) { return r1(v * this.k); }
 
@@ -581,6 +584,24 @@ class Importer {
       for (const [side, e] of c.lines) { const [a, b, cc, d] = pts[side].map(r1); Object.assign(e, { from: [a, b], to: [cc, d] }); }
     }
   }
+  // shrink-on-overflow text: take the largest PowerPoint step whose text fits the box, measured the way the build will
+  async refitText() {
+    if (!this.refits.length) return;
+    const { pinText } = await import('../build/text.mjs');
+    const at = (x, k) => r1((Math.floor(PT.get(x) * k * 2 + 1e-9) / 2) * this.pt); // whole and half points, as PowerPoint rounds
+    const tries = this.refits.flatMap((e) => FIT_STEPS.map((k) => ({ e, k, el: { id: e.id, where: e.id, w: e.w, h: 1e6, inset: e.inset, valign: 'top', pptx: true,
+      paras: e.paragraphs.map((p) => ({ ...p, runs: p.runs.map((x) => ({ ...x, ls: 0, size: at(x, k) })) })) } })));
+    await pinText(tries.map((t) => t.el), '', []);
+    for (const e of this.refits) {
+      const fit = tries.find((t) => t.e === e && t.el.lines.at(-1).y + t.el.lines.at(-1).h - e.inset[1] <= e.h - e.inset[1] - e.inset[3] + 0.5);
+      // shortcut: spacing set in points or as a share of the size keeps its stored value; rescale it if a refit page drifts
+      if (fit) for (const p of e.paragraphs) {
+        const was = p.runs[0].size;
+        p.runs.forEach((x) => { x.size = at(x, fit.k); });
+        if (p.bulletSize) p.bulletSize = r1((p.bulletSize * p.runs[0].size) / was);
+      }
+    }
+  }
   // PowerPoint grows a row to fit its text and stores only the minimum height; the frame keeps the grown total.
   // Measure each cell's text the way the build will, then share the frame's real total among the rows that grow.
   async growTables() {
@@ -652,8 +673,8 @@ class Importer {
         if (ra('cap') === 'all') text = text.toUpperCase();
         if (text.trim()) this.fonts.set(font, (this.fonts.get(font) ?? 0) + text.length);
         const u = ra('u'), base = +(ra('baseline') ?? 0);
-        return { text, size: r1(sz), font, weight: ['1', 'true'].includes(ra('b')) ? 700 : 400, italic: ['1', 'true'].includes(ra('i')), color: this.name(c),
-          ...(u && u !== 'none' ? { underline: true } : {}), ...(base ? { baseline: base > 0 ? 'super' : 'sub' } : {}) };
+        return keepPt({ text, size: r1(sz), font, weight: ['1', 'true'].includes(ra('b')) ? 700 : 400, italic: ['1', 'true'].includes(ra('i')), color: this.name(c),
+          ...(u && u !== 'none' ? { underline: true } : {}), ...(base ? { baseline: base > 0 ? 'super' : 'sub' } : {}) }, +(ra('sz') ?? 1800) / 100);
       };
       for (const c of p.k) {
         if (c.n === 'r' || c.n === 'fld') runs.push(run(kid(c, 'rPr'), c.n === 'fld' && c.a.type === 'slidenum' ? String(this.num) : (kid(c, 't')?.t ?? '').replace(/_x000B_/g, '\n')));
@@ -667,7 +688,16 @@ class Importer {
       const para = { align: { ctr: 'center', r: 'right', just: 'justify', dist: 'justify' }[pa('algn')] ?? 'left' };
       const hasText = runs.some((x) => x.text.length); // PowerPoint bullets any non-empty paragraph, even a lone space
       if (bu && bu.n !== 'buNone' && hasText) {
-        if (bu.n === 'buChar') { const f = this.font(pk('buFont')?.a.typeface) ?? ''; para.bullet = /wingdings|symbol/i.test(f) ? WINGDINGS[bu.a.char] ?? '•' : bu.a.char; lastNum = null; }
+        // PowerPoint draws the bullet in buFont at buSzPct of the first run's size (or buSzPts), on the text's baseline
+        const bf = pc.map((e) => e.k.find((c) => c.n === 'buFont' || c.n === 'buFontTx')).find(Boolean);
+        const bs = pc.map((e) => e.k.find((c) => ['buSzPct', 'buSzPts', 'buSzTx'].includes(c.n))).find(Boolean);
+        const f = bf?.n === 'buFont' ? this.font(bf.a.typeface) ?? '' : '', sym = /wingdings|symbol/i.test(f);
+        if (bu.n !== 'buBlip') {
+          if (f && !sym) para.bulletFont = f;
+          if (bs?.n === 'buSzPct') para.bulletSize = r1((runs[0].size * +bs.a.val) / 100000);
+          else if (bs?.n === 'buSzPts') para.bulletSize = r1((+bs.a.val / 100) * scale * this.pt);
+        }
+        if (bu.n === 'buChar') { para.bullet = sym ? WINGDINGS[bu.a.char] ?? '•' : bu.a.char; lastNum = null; }
         else if (bu.n === 'buAutoNum') {
           count = lastNum === `${bu.a.type}/${lvl}` ? count + 1 : +(bu.a.startAt ?? 1);
           lastNum = `${bu.a.type}/${lvl}`;
@@ -696,6 +726,8 @@ class Importer {
     this.els.push({ id, ...box, ...(rotate ? { rotate: r1(rotate) } : {}), inset: ins,
       valign: { ctr: 'middle', b: 'bottom' }[bp.anchor] ?? 'top',
       paragraphs, override: 'imported', _role: ph?.type });
+    // PowerPoint refits shrink-on-overflow text on open, in its own steps; a scale off those steps came from another tool
+    if (fit?.n === 'normAutofit' && !FIT_STEPS.includes(scale)) this.refits.push(this.els.at(-1));
   }
 
   run() {
@@ -725,15 +757,15 @@ class Importer {
   }
 }
 
-// ---------- one LibreOffice PDF render: line pinning, and pictures of charts and SmartArt ----------
+// ---------- one PDF render (PowerPoint's own export when given, else LibreOffice): line pinning, and pictures of charts and SmartArt ----------
 const has = (bin) => { try { execFileSync('which', [bin], { stdio: 'ignore' }); return true; } catch { return false; } };
 const sq = (s) => s.normalize('NFKC').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[\s\u00ad\u200b]/g, '').toLowerCase();
 function loRender(imp, slides, pin) {
   const crops = imp.crops;
   imp.pictures = [];
-  const ok = (pin || crops.length) && has('soffice');
+  const ok = !imp.ref && (pin || crops.length) && has('soffice');
   const tmp = ok && fs.mkdtempSync(path.join(os.tmpdir(), 'prezzy-pin-'));
-  let pdf = null;
+  let pdf = imp.ref ?? null;
   try {
     if (ok) {
       execFileSync('soffice', ['--headless', '--convert-to', 'pdf', '--outdir', tmp, imp.pptx], { stdio: 'ignore', timeout: 300000 });
@@ -774,7 +806,7 @@ function pinLines(pdf, slides, W) {
     let pinned = 0, total = 0;
     shown.forEach((s, i) => {
       for (const el of s.elements) {
-        if (!el.paragraphs || el.rotate) continue;
+        if (!el.paragraphs || el.rotate || !sq(el.paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join(''))) continue; // nothing to pin
         total++;
         const lines = matchLines(el, pages[i]);
         if (lines) { el.lines = lines; pinned++; }
@@ -802,11 +834,12 @@ function matchLines(el, words) {
       const lt = sq(row.ws.map((w) => w.t).join(''));
       const skip = [0, 1, 2, 3].find((k) => lt.length > k && rem.startsWith(lt.slice(k))); // bullets and numbers lead some lines
       if (skip === undefined) continue;
-      rem = rem.slice(lt.length - skip); picked.push([row, lt.length - skip]);
+      rem = rem.slice(lt.length - skip); picked.push([row, lt.length - skip, skip]);
       if (!rem) break;
     }
     if (rem || !picked.length) continue;
-    picked.forEach(([row]) => row.ws.forEach((w) => { w.used = true; }));
+    // claim only the words this text matched: a skipped lead-in can be another box's text on the same baseline
+    picked.forEach(([row, , skip]) => { let n = 0; row.ws.forEach((w) => { n += sq(w.t).length; if (n > skip) w.used = true; }); });
     // split each paragraph's own text across the claimed lines by counting non-space characters
     let q = 0, need = picked[0][1];
     return paras.map((t) => {
@@ -833,6 +866,30 @@ function matchLines(el, words) {
 
 // ---------- output ----------
 const fcFonts = () => { try { return new Set(execFileSync('fc-list', [':', 'family']).toString().toLowerCase().split(/[\n,]/).map((f) => f.trim())); } catch { return null; } };
+// an installed family's regular, bold and italic files: fontconfig first, then the macOS and Windows font folders
+function fontFiles(family) {
+  const want = family.toLowerCase(), out = {};
+  for (const [w, q] of [['400', 'regular:roman'], ['700', 'bold:roman'], ['400i', 'regular:italic'], ['700i', 'bold:italic']]) {
+    try {
+      const [fam, slant, file] = execFileSync('fc-match', ['-f', '%{family}|%{slant}|%{file}', `${family}:${q}`]).toString().split('|');
+      if (fam.toLowerCase().split(',').includes(want) && (+slant > 0) === w.endsWith('i') && /\.(ttf|otf)$/i.test(file)) out[w] = file;
+    } catch { break; }
+  }
+  const key = want.replace(/[^a-z0-9]/g, '');
+  const dirs = [path.join(os.homedir(), 'Library', 'Fonts'), '/Library/Fonts', process.env.WINDIR && path.join(process.env.WINDIR, 'Fonts'),
+    process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Microsoft', 'Windows', 'Fonts')].filter(Boolean);
+  // shortcut: .ttc collections are skipped (browsers can't load them); split one with a font tool if a deck needs it
+  if (!out[400]) for (const d of dirs) for (const f of fs.existsSync(d) ? fs.readdirSync(d) : []) {
+    const m = f.toLowerCase().match(/^(.*)\.(ttf|otf)$/), name = m?.[1].replace(/[^a-z0-9]/g, '');
+    if (!name?.startsWith(key)) continue;
+    const style = name.slice(key.length); // Arial: arial.ttf, arialbd.ttf; Avenir: AvenirNextLTPro-Regular.ttf, -Bold.ttf
+    const w = { '': '400', regular: '400', roman: '400', book: '400', bold: '700', bd: '700', italic: '400i', i: '400i', bolditalic: '700i', bi: '700i' }[style];
+    if (w) out[w] ??= path.join(d, f);
+  }
+  const order = ['400', '700', '400i', '700i']; // a face that repeats an earlier file is a substitute, not the real face
+  order.forEach((w, i) => { if (order.slice(0, i).some((k) => out[w] && out[k] === out[w])) delete out[w]; });
+  return out[400] ? out : null;
+}
 function mode(values) {
   const c = new Map();
   for (const [v, n] of values) c.set(v, (c.get(v) ?? 0) + n);
@@ -846,11 +903,14 @@ function dump(file, obj) {
   fs.writeFileSync(file, doc.toString({ lineWidth: 0 }));
 }
 
-export async function importPptx(pptxPath, deckDir, { pin = true } = {}) {
+export async function importPptx(pptxPath, deckDir, { pin = true, pdf } = {}) {
   const imp = new Importer(pptxPath, deckDir);
   imp.pptx = path.resolve(pptxPath);
+  if (pdf && !fs.existsSync(pdf)) throw new Error(`${pdf}: no such PDF`);
+  imp.ref = pdf && path.resolve(pdf);
   fs.mkdirSync(path.join(deckDir, 'pages'), { recursive: true });
   const { slides, th } = imp.run();
+  await imp.refitText();
   await imp.growTables();
   const pinNote = loRender(imp, slides, pin);
   // text roles from the most common sizes, weighted by characters
@@ -862,10 +922,22 @@ export async function importPptx(pptxPath, deckDir, { pin = true } = {}) {
   const below = mode(all.filter(([s]) => s < body)) ?? Math.round(body * 0.75), mid = mode(all.filter(([s]) => s > body && s < titleSize)) ?? Math.round((body + titleSize) / 2);
   const fonts = { heading: { family: th.major ?? th.minor }, ...(th.minor !== th.major ? { body: { family: th.minor } } : {}) };
   const bf = fonts.body ? 'body' : 'heading';
+  const embedded = [], notFound = [];
+  for (const f of Object.values(fonts)) {
+    const found = f.family && fontFiles(f.family);
+    if (!found) { notFound.push(f.family); continue; }
+    f.files = {};
+    for (const [w, file] of Object.entries(found)) {
+      fs.mkdirSync(path.join(deckDir, 'assets', 'fonts'), { recursive: true });
+      fs.copyFileSync(file, path.join(deckDir, 'assets', 'fonts', path.basename(file)));
+      f.files[w] = `assets/fonts/${path.basename(file)}`;
+    }
+    embedded.push(f.family);
+  }
   const role = (font, size, weight, lineHeight, color, extra = {}) => ({ font, size, weight, lineHeight, color, ...extra });
   dump(path.join(deckDir, 'theme.yaml'), {
     stage: { width: imp.W, height: imp.H },
-    // font files can't be extracted from a PPTX: add files under assets/fonts/ or rely on a local install
+    // font files can't be extracted from a PPTX: files are copied from this machine's installed fonts when found
     fonts,
     colors: imp.colors,
     text: {
@@ -892,25 +964,30 @@ export async function importPptx(pptxPath, deckDir, { pin = true } = {}) {
   const installed = fcFonts();
   const families = [...imp.fonts.keys()];
   return {
-    slides: slides.length, hidden: slides.filter((s) => s.hidden).map((s) => s.num), fonts: families,
+    slides: slides.length, hidden: slides.filter((s) => s.hidden).map((s) => s.num), fonts: families, embedded, notFound, ref: !!imp.ref,
     missingFonts: installed ? families.filter((f) => !installed.has(f.toLowerCase())) : null,
     pin: pinNote, pictures: imp.pictures, skipped: imp.skipped, dropped: imp.dropped, effects: imp.effects,
   };
 }
 
 export async function cli(args) {
-  const pin = !args.includes('--no-pin');
-  const [file, dir] = args.filter((a) => !a.startsWith('--'));
-  if (!file || !dir) { console.error('usage: prezzy import-pptx <file.pptx> <deckDir> [--no-pin]'); process.exitCode = 1; return; }
-  const r = await importPptx(file, dir, { pin });
+  const pin = !args.includes('--no-pin'), i = args.indexOf('--pdf');
+  const pdf = i >= 0 ? args[i + 1] : undefined;
+  const [file, dir] = args.filter((a, j) => !a.startsWith('--') && (i < 0 || j !== i + 1));
+  if (!file || !dir || (i >= 0 && !pdf)) { console.error('usage: prezzy import-pptx <file.pptx> <deckDir> [--pdf <PowerPoint export.pdf>] [--no-pin]'); process.exitCode = 1; return; }
+  const r = await importPptx(file, dir, { pin, pdf });
   const out = [`Imported ${r.slides} slides into ${dir}`];
   if (r.hidden.length) out.push(`Hidden slides (kept, marked hidden: true): ${r.hidden.join(', ')}`);
-  out.push(`Fonts used: ${r.fonts.join(', ') || 'none'}. Font files are not in a PPTX: add them under assets/fonts/ or install them locally`);
+  out.push(`Fonts used: ${r.fonts.join(', ') || 'none'}`);
+  if (r.embedded.length) out.push(`Embedded from this machine's installed fonts (confirm the font license allows embedding): ${r.embedded.join(', ')}`);
+  for (const f of r.fonts.filter((x) => !r.embedded.includes(x))) out.push(r.notFound.includes(f) || r.missingFonts?.includes(f)
+    ? `Font ${f} is not installed here and not embedded; the deck will show a fallback font until you add its files`
+    : `Font ${f} is not embedded (the theme holds two families); machines without it show a fallback font`);
   if (r.missingFonts?.length) out.push(`Not installed here (LibreOffice substitutes them, so pinned line breaks may drift): ${r.missingFonts.join(', ')}`);
   out.push(`Line pinning: ${r.pin}`);
   if (r.dropped) out.push(`Dropped ${r.dropped} hidden or off-canvas shapes`);
   if (r.effects) out.push(`Shadows, glows and other effects not imported on ${r.effects} shapes`);
-  for (const s of r.pictures) out.push(`Came in as a picture (cropped from the LibreOffice render): ${s}`);
+  for (const s of r.pictures) out.push(`Came in as a picture (cropped from the ${r.ref ? 'PowerPoint PDF' : 'LibreOffice render'}): ${s}`);
   for (const s of r.skipped) out.push(`Skipped: ${s}`);
   console.log(out.join('\n'));
 }

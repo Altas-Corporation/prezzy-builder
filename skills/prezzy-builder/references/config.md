@@ -39,7 +39,7 @@ settings:
 
 ```yaml
 stage: { width: 1920, height: 1080 }
-fonts:                     # at most 2 families
+fonts:                     # at most 2 families; files keyed by weight, 400i and 700i for italics
   sans: { family: Inter, files: { 400: assets/fonts/Inter-400.woff2, 600: assets/fonts/Inter-600.woff2 } }
 colors:                    # pages refer to these names, never to hex values
   bg: '#FFFFFF'
@@ -124,6 +124,7 @@ Imported text can carry mixed formatting that one role can't express. It uses `p
   paragraphs:
     - align: left
       bullet: '•'                # optional
+      bulletFont: Arial          # optional, with bulletSize in px: the bullet's own font and size
       bulletImage: { src: assets/check.png, size: 24 }    # optional picture bullet, height in px
       indent: 0                  # px, left edge of the text
       firstLine: -24             # px, optional; negative hangs the bullet left of the text
@@ -137,7 +138,7 @@ Imported text can carry mixed formatting that one role can't express. It uses `p
 Imported shapes can also carry:
 
 - `fill` as a CSS gradient string (`linear-gradient(...)`)
-- `stroke: { color, width, dash }` on `rect`, `ellipse`, and `path`
+- `stroke: { color, width, dash }` on `rect`, `ellipse`, and `path`, and `dash` on `line`: dash and gap lengths in px
 - `film: { src, holds }` with `x, y, w, h`: an embedded video at that box
 - `crop: [left, top, right, bottom]` on `image`: the fractions of the source cut away, so the remaining region fills the box
 

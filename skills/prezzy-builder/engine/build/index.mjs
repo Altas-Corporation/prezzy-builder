@@ -20,7 +20,7 @@ export async function build(deckDir, { pdf = false } = {}) {
   deckDir = path.resolve(deckDir);
   const r = check(deckDir), errors = [];
   const fontFaces = Object.values(r.theme.fonts).flatMap((f) => Object.entries(f.files || {}).map(([w, file]) =>
-    `@font-face{font-family:"${f.family}";font-weight:${w};font-style:normal;font-display:block;src:url(${dataUri(path.join(deckDir, file))})}`)).join('\n');
+    `@font-face{font-family:"${f.family}";font-weight:${parseInt(w)};font-style:${/i$/.test(w) ? 'italic' : 'normal'};font-display:block;src:url(${dataUri(path.join(deckDir, file))})}`)).join('\n');
 
   const media = [];
   for (const p of r.pages) for (const e of p.els) if (e.kind === 'video') {

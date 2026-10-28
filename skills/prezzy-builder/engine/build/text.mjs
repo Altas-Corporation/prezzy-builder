@@ -10,7 +10,8 @@ export async function pinText(els, fontFaces, errors) {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
-    await page.setContent(`<!doctype html><style>${fontFaces}</style><body></body>`);
+    // geometricPrecision: embedded fonts measure with unrounded advances, as installed ones do (italics ran ~2% wide otherwise)
+    await page.setContent(`<!doctype html><style>${fontFaces}body{text-rendering:geometricPrecision}</style><body></body>`);
     const blocks = els.map((e) => ({
       paras: e.paras.map((p) => ({ ...p, width: e.w - e.inset[0] - e.inset[2] - textLeft(p), textIndent: offsets(p).first - textLeft(p) })),
       pinned: !!e.pinned, hard: !!e.pptx,
@@ -104,7 +105,7 @@ function layout(e, res, errors) {
       const size = Math.max(0, ...segs.map((s) => p.runs[s.run]?.size || 0)) || p.runs[0]?.size || 0;
       const h = size * p.lineHeight;
       const o = offsets(p);
-      out.push({ y, h, align: p.align, left: li === 0 ? o.first : o.left, bullet: li === 0 ? p.bullet : null, bulletImage: li === 0 ? p.bulletImage : null, indent: o.bullet, segs: segs.map((s) => ({ ...p.runs[s.run], text: s.text })) });
+      out.push({ y, h, align: p.align, left: li === 0 ? o.first : o.left, bullet: li === 0 ? p.bullet : null, bulletFont: p.bulletFont, bulletSize: p.bulletSize, bulletImage: li === 0 ? p.bulletImage : null, indent: o.bullet, segs: segs.map((s) => ({ ...p.runs[s.run], text: s.text })) });
       y += h;
     });
   });

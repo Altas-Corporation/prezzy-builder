@@ -65,6 +65,12 @@ for t, b, i, col in (("Mixed ", False, False, "222222"), ("bold ", True, False, 
                      ("runs in one paragraph that is long enough to wrap", False, False, "222222")):
     r = p.add_run(); r.text = t; r.font.size = Pt(20); r.font.bold = b; r.font.italic = i
     r.font.color.rgb = RGBColor.from_string(col)
+c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(0.6), Inches(7.0), Inches(6.0), Inches(7.0))  # dashed rule
+c.line.color.rgb = RGBColor(0x80, 0x80, 0x80); c.line.width = Pt(1)
+c.line._get_or_add_ln().append(c.line._get_or_add_ln().makeelement("{http://schemas.openxmlformats.org/drawingml/2006/main}prstDash", {"val": "sysDash"}))
+d = box(s, MSO_SHAPE.RECTANGLE, 9.8, 0.4, 2.8, 0.8, "FFFFFF")  # dashed outline
+d.line.color.rgb = RGBColor(0xC0, 0x00, 0x00); d.line.width = Pt(1.5)
+d.line._get_or_add_ln().append(d.line._get_or_add_ln().makeelement("{http://schemas.openxmlformats.org/drawingml/2006/main}prstDash", {"val": "dash"}))
 
 # 3. groups: non-uniform scale with a 90-degree child, and a nested rotated group
 s = prs.slides.add_slide(TITLE_ONLY)
@@ -167,6 +173,18 @@ for t, bef, aft, ln in (("Twelve points before", "spcPts:1200", None, None), ("H
         p._p.get_or_add_endParaRPr().set("sz", "3600")  # an empty line at 36 pt
     xml = "".join(f'<a:{tag}><a:{v.split(":")[0]} val="{v.split(":")[1]}"/></a:{tag}>' for tag, v in (("lnSpc", ln), ("spcBef", bef), ("spcAft", aft)) if v)
     if xml: ppr(p, xml)
+p = tf.add_paragraph(); r = p.add_run(); r.text = "Small bullet in its own font"; r.font.size = Pt(20)
+ppr(p, '<a:buSzPct val="80000"/><a:buFont typeface="Arial"/><a:buChar char="&#8226;"/>').set("marL", "228600")
+p._p.pPr.set("indent", "-228600")
+# shrink-on-overflow saved by another tool at 90%, off PowerPoint's steps: PowerPoint refits it, here to 100% since it fits
+tb = s.shapes.add_textbox(Inches(7.0), Inches(0.3), Inches(5.6), Inches(0.8))
+tb.text_frame.text = "Short refit title"; tb.text_frame.paragraphs[0].runs[0].font.size = Pt(24)
+bp = tb.text_frame._txBody.bodyPr; bp.set("wrap", "square")
+for el in list(bp): bp.remove(el)
+bp.append(bp.makeelement(A + "normAutofit", {"fontScale": "90000"}))
+# a digit in a circle beside a numbered line, on its baseline: each box keeps its own words when pinned
+dot = box(s, MSO_SHAPE.OVAL, 0.1, 1.62, 0.4, 0.4, "1F4E79", text="1")
+dot.text_frame.paragraphs[0].runs[0].font.size = Pt(16)
 
 # 8. a native table (fills, borders, merges, margins, anchoring, a row that must grow, a picture-bullet status glyph), a pie and a chart
 s = prs.slides.add_slide(TITLE_ONLY)
@@ -207,5 +225,9 @@ from pptx.chart.data import CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE
 cd = CategoryChartData(); cd.categories = ["Q1", "Q2", "Q3"]; cd.add_series("Series 1", (10, 20, 30))
 s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(8.4), Inches(2.6), Inches(4.4), Inches(3.6), cd)
+# theme fonts: one installed on most Linux machines, so the importer can embed its files
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+th = prs.slide_master.part.part_related_by(RT.THEME)
+th._blob = th.blob.replace(b'typeface="Calibri Light"', b'typeface="DejaVu Sans"').replace(b'typeface="Calibri"', b'typeface="DejaVu Sans"')
 prs.save(OUT)
 print(OUT)

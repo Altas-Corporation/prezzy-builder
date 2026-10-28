@@ -122,7 +122,7 @@ function color(name, ctx, where, raw) {
   return undefined;
 }
 const fontOf = (ctx, key) => (ctx.theme.fonts[key] ? ctx.theme.fonts[key].family : key);
-const boldOf = (ctx, key) => Math.max(...Object.keys(ctx.theme.fonts[key]?.files || { 600: 1 }).map(Number));
+const boldOf = (ctx, key) => Math.max(...Object.keys(ctx.theme.fonts[key]?.files || { 600: 1 }).map((w) => parseInt(w))); // 700i is 700 italic
 
 // role text -> paragraphs of runs; **bold** is the only markup
 function roleText(text, roleName, ctx, where, opts = {}) {
@@ -308,7 +308,7 @@ function userEl(e, i, ctx) {
           if (b && !fs.existsSync(f)) ctx.errors.push(`${where}: bullet image ${b.src} not found`);
           return b && fs.existsSync(f) ? { size: b.size, src: dataUri(f) } : undefined; };
         const paras = e.paragraphs.map((p) => ({
-          align: p.align || 'left', bullet: p.bullet, bulletImage: bulletImg(p.bulletImage), indent: p.indent || 0, firstLine: p.firstLine, spaceBefore: p.spaceBefore || 0, lineHeight: p.lineHeight || 1.2,
+          align: p.align || 'left', bullet: p.bullet, bulletFont: p.bulletFont, bulletSize: p.bulletSize, bulletImage: bulletImg(p.bulletImage), indent: p.indent || 0, firstLine: p.firstLine, spaceBefore: p.spaceBefore || 0, lineHeight: p.lineHeight || 1.2,
           runs: (p.runs || []).map((r) => ({ text: String(r.text ?? ''), size: r.size || 32, font: fontOf(ctx, r.font || Object.keys(ctx.theme.fonts)[0]), weight: r.weight || 400, italic: !!r.italic, color: color(r.color || 'ink', ctx, where, true), ls: 0, underline: !!r.underline, baseline: r.baseline })),
         }));
         return { kind: 'text', ...base, ...box, paras, pptx: true, pinned: e.lines, valign: e.valign || 'top', inset: e.inset || [0, 0, 0, 0] };
@@ -326,7 +326,11 @@ function userEl(e, i, ctx) {
       if (!Array.isArray(e.from) || !Array.isArray(e.to)) { ctx.errors.push(`${where}: line needs from: [x, y] and to: [x, y]`); return null; }
       const [x1, y1] = e.from, [x2, y2] = e.to, len = Math.hypot(x2 - x1, y2 - y1), sw = e.stroke ?? 2;
       const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
-      return { kind: 'rect', ...base, x: (x1 + x2) / 2 - len / 2, y: (y1 + y2) / 2 - sw / 2, w: len, h: sw, rotate: ang + (e.rotate || 0), fill: color(e.color || 'ink', ctx, where, raw) };
+      const c = color(e.color || 'ink', ctx, where, raw), dash = e.dash && (Array.isArray(e.dash) ? e.dash : /\d/.test(e.dash) ? String(e.dash).split(/[\s,]+/).map(Number) : [sw * 3, sw * 2]);
+      // a dashed line is the same thin rect, painted with its dash pattern along its length
+      let at = 0;
+      const fill = dash ? `repeating-linear-gradient(90deg, ${dash.map((v, i) => `${i % 2 ? 'transparent' : c} ${at}px ${(at += v)}px`).join(', ')})` : c;
+      return { kind: 'rect', ...base, x: (x1 + x2) / 2 - len / 2, y: (y1 + y2) / 2 - sw / 2, w: len, h: sw, rotate: ang + (e.rotate || 0), fill };
     }
     case 'image': {
       const f = path.join(ctx.deckDir, String(e.src));
