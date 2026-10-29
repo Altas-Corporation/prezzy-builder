@@ -61,7 +61,7 @@ To present, open `dist/deck.html`:
 
 ## Examples
 
-- [Fernhill Bikes](examples/fernhill-bikes): a board deck asking a fictional bike rental company's board to approve a second depot, using every transition type, five layouts, and an animation
+- [Fernhill Bikes](examples/fernhill-bikes): a board deck asking a fictional bike rental company's board to approve a second depot, using every transition type, six layouts, and an animation, built in one shot from one prompt
 - [Northwall's next gym](examples/northwall-next-gym): a short animation that rebuilds the web pages a research agent read, then turns its table into a shortlist of towns
 
 ## License

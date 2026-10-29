@@ -1,0 +1,14 @@
+layout: framework
+eyebrow: Decision
+title: Approve the Riverside lease and 180 bikes today so the depot opens by March 2027
+boxes:
+  - heading: Today
+    body: ["The board approves the three-year lease, $8,000 a month", "The board approves 180 new bikes, $93,600"]
+  - heading: November
+    body: [We sign the Riverside lease, We order the 180 bikes]
+  - heading: February
+    body: [The bikes arrive, The depot staff start]
+  - heading: March 2027
+    body: [Riverside opens, "Riverside is ready for the spring rise"]
+footnote: "November and February dates are our plan to meet the March opening. Sources: agent lease quote, September 2026; 180 bikes at $520 each."
+transition: fade

@@ -1,0 +1,15 @@
+layout: chart-takeaway
+eyebrow: Riverside
+title: At full use, Riverside pays back the 180 new bikes in about 14 months
+chart:
+  type: line
+  data: data/payback.csv
+  x: month
+  y: cash
+  highlight: "14"
+  format: "$,"
+  title: Cash left after lease and running costs, total by month over the three-year lease
+  ref: { value: 93600, label: "Cost of 180 new bikes, $93,600" }
+takeaway: "Each month 1,600 rentals at $14 bring in $22,400, and the lease and running costs take $15,700"
+footnote: "Sources: agent lease quote, $8,000 a month; our estimates of 1,600 rentals a month at full use, $14 a rental, and $7,700 a month in staff and repairs; 180 bikes at $520 each."
+transition: { zoom: in, at: [520, 477] }

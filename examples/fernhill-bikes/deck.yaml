@@ -1,30 +1,52 @@
-title: Fernhill Bikes second depot decision
-goal: Approve a second depot at Riverside, open by March 2027, because the main depot refused 1,900 rentals in August and cannot hand out more
-audience: Board of five, 30 minutes, presented live
+title: Fernhill Bikes, a second depot at Riverside
+goal: The board approves a three-year lease at Riverside and 180 new bikes, so a second depot opens by March 2027, before the spring rise
+audience: >
+  Fernhill's five-member board at the October 2026 meeting, presented live in 30 minutes.
+  They know the business well but have not seen these numbers. Density: a decision
+  presented live, so one exhibit per page plus at most a short takeaway or a small table.
 narrative: >
-  Rentals tripled between January and July, then stopped at the 3,500 a month
-  the main depot can hand out. In August it refused 1,900 rentals and ran out of
-  bikes on most summer weekends, so the question is how to serve those riders
-  before the spring rise. The current depot has no more to give: moving idle
-  bikes already lifted rentals 34%, its yard is full, and every bike is out by
-  9:10 on Saturdays. Of three sites for a second depot, Riverside costs the least
-  lease per rental. We ask the board to approve its lease and 180 new bikes so
-  it opens in March; it pays back the bikes in 14 months.
+  Rentals tripled from January to July, then stopped growing at 3,500 a month, which is all
+  the main depot can hand out. Since then we have turned riders away: 1,900 rentals in August
+  alone. We have already got what we can out of the main depot. Moving 148 idle bikes to the
+  busiest stations in April lifted rentals there by a third, but no idle bikes are left: on a
+  summer Saturday every bike is out of the yard by 9:10. So growth needs a second depot. Of
+  the three sites we priced, Riverside has the lowest lease per rental and the most of our
+  rides starting nearby, and at full use it pays back its 180 bikes in about 14 months. We
+  ask the board to approve the lease and the bikes today so Riverside opens by March 2027.
+
+# Decisions made on the user's behalf (the user was away; recommended answers chosen):
+# - Path: net new, from notes and data
+# - Goal and audience: taken from the request as written above
+# - Nothing is banned from the pages; the deck holds no names beyond Fernhill and the three sites
+# - Sources: the five attached files; every figure is footnoted to one of them
+# - If the deck travels: nothing on it is a problem; site figures are labeled as agent quotes and estimates
+# - Narrative: problem, proof we cannot fix it in place, the fix, the ask (chosen over
+#   "claim, three proofs, ask" because the board must first accept that the main depot is maxed out)
+# - Storyline: 8 pages (cover plus 7), as below
+# - Next-step dates on the closing page (lease signed in November, bikes and staff by February)
+#   are proposed by us to meet the March 2027 opening; the presenter should confirm them
+# - Film storyboard (04-idle-move):
+#   Scene 1: the 400 bikes of the fleet appear as 400 dots, so the board sees the whole fleet
+#   Scene 2: 148 of them turn blue and the counter reads 148, the bikes that sat idle at quiet stations
+#   Scene 3: weekly rentals at the three busiest stations for the four weeks before the move, about 250
+#   Scene 4: a line marks the April 6 move and the four weeks after rise to about 335, up 34%
 storyline:
   - page: 01-cover
-    takeaway: Fernhill Bikes needs a second depot at Riverside, open by March 2027
-  - page: 02-rentals
-    takeaway: Rentals tripled to 3,500 a month by July, then stopped at the main depot's limit
-  - page: 03-turned-away
-    takeaway: The main depot refused 1,900 rentals in August, more than half its monthly limit
-  - page: 04-fleet
-    takeaway: Moving idle bikes to busy stations already raised weekly rentals 34% this spring
+    takeaway: Open a second depot at Riverside by March 2027 to serve the riders we now turn away
+  - page: 02-demand
+    takeaway: Rentals tripled by July, then stopped at 3,500 a month, the main depot's limit
+  - page: 03-refusals
+    takeaway: In August we turned away 1,900 rentals, more than half as many as we handed out
+  - page: 04-idle-move
+    takeaway: Moving 148 idle bikes to the three busiest stations raised their rentals by a third
   - page: 05-yard
-    takeaway: The main depot cannot add rentals because its yard is full and every bike is out by 9:10
+    takeaway: No idle bikes are left to move; on a summer Saturday all 400 are out of the yard by 9:10
   - page: 06-sites
-    takeaway: Riverside's lease costs $5 a rental, half the next-best site
-  - page: 07-ask
-    takeaway: Approve the Riverside depot, which pays back its bikes in 14 months
+    takeaway: Riverside has the lowest lease per rental and the most of our rides starting nearby
+  - page: 07-payback
+    takeaway: At full use, Riverside pays back the 180 new bikes in about 14 months
+  - page: 08-decision
+    takeaway: Approve the Riverside lease and 180 bikes today so the depot opens by March 2027
 settings:
   transitions: auto
   pageNumbers: true

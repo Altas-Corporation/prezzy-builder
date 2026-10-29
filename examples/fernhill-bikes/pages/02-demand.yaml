@@ -1,0 +1,14 @@
+layout: chart-takeaway
+eyebrow: Demand
+title: Rentals tripled by July, then stopped at 3,500 a month, the main depot's limit
+chart:
+  type: line
+  data: data/rentals.csv
+  x: month
+  y: rentals
+  highlight: Jul
+  title: Rentals handed out a month, 2026
+  ref: { value: 3500, label: Most the main depot can hand out }
+takeaway: ["January to July: 1,180 to 3,500 rentals a month", "July to September: 3,460 to 3,500"]
+footnote: "Source: booking system, rentals handed out, January to September 2026. The limit is the most the main depot has handed out in a month."
+transition: { carry: [rule, bar] }

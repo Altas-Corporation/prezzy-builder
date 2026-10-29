@@ -1,0 +1,13 @@
+layout: title-body
+eyebrow: Demand
+title: In August we turned away 1,900 rentals, more than half as many as we handed out
+body:
+  type: bar
+  data: data/refusals.csv
+  x: month
+  y: refused
+  highlight: Aug
+  tone: loss
+  title: Rentals turned away a month, 2026
+  table: { At the counter: At the counter, Online: Online, Handed out: Handed out }
+footnote: "Sources: counter log for refusals at the counter; booking system for online refusals and rentals handed out. No rentals were turned away from January to April."

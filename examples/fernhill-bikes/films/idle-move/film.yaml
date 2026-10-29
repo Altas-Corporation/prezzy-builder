@@ -1,0 +1,31 @@
+seed: 7
+fps: 60
+background: bg
+scenes:
+  - id: fleet
+    duration: 3
+    items:
+      - { id: fleet-dots, type: dots, n: 400, total: 400, area: [0, 20, 980, 506], color: muted, in: 0, dur: 0.8, out: 7 }
+      - { type: text, role: number, text: "400", color: ink, at: [1100, 150], in: 0 }
+      - { type: text, role: body, text: bikes in our fleet, at: [1100, 300], width: 560, in: 0 }
+  - id: idle
+    duration: 4
+    items:
+      - { id: idle-dots, type: dots, start: 252, n: 148, total: 400, area: [0, 20, 980, 506], color: accent, in: 0.3, dur: 1.2 }
+      - { type: counter, from: 0, to: 148, format: ",", role: number, at: [1100, 150], in: 0.3, dur: 1.2 }
+      - { type: text, role: body, text: "sat idle all day at quiet stations, average spring weekday", at: [1100, 300], width: 560, in: 0.3 }
+  - id: before
+    duration: 4
+    items:
+      - { type: text, role: label, text: "Rentals a week at the three busiest stations, 2026", at: [0, 0], keep: true, in: 0.3 }
+      - { type: bar, values: [240, 250, 247, 263], labels: [Mar 9, Mar 16, Mar 23, Mar 30], area: [0, 110, 520, 436], max: 352, format: ",", color: muted, keep: true, in: 0.3, dur: 1.2 }
+      - { type: counter, from: 0, to: 250, format: ",", role: number, color: ink, at: [1240, 150], in: 0.3, dur: 1.2 }
+      - { type: text, role: body, text: rentals a week on average before the move, at: [1240, 300], width: 440, in: 0.3 }
+  - id: after
+    duration: 5
+    items:
+      - { type: line, from: [570, 50], to: [570, 530], color: ink, stroke: 3, in: 0.2, dur: 0.6 }
+      - { type: text, role: label, text: "Idle bikes moved, April 6", at: [585, 50], color: ink, in: 0.4 }
+      - { type: bar, values: [316, 331, 341, 352], labels: [Apr 6, Apr 13, Apr 20, Apr 27], area: [620, 110, 520, 436], max: 352, format: ",", color: accent, in: 0.8, dur: 1.2 }
+      - { type: counter, from: 250, to: 335, format: ",", role: number, at: [1240, 150], in: 1.2, dur: 1.2 }
+      - { type: text, role: body, text: "rentals a week on average after the move, up 34%", at: [1240, 300], width: 440, in: 1.2 }

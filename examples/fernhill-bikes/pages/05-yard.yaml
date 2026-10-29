@@ -1,6 +1,13 @@
-layout: title-body
-eyebrow: Current depot
-title: The main depot sells out of bikes by 9:10 on Saturdays and has no room for more
-body: { type: line, data: data/yard.csv, x: time, y: bikes, highlight: '9:10', format: ',', title: 'Bikes ready to rent at the main depot, average Saturday', ref: { value: 400, label: 'Yard capacity: 400' }, band: { from: '9:10', label: Sold out } }
-footnote: 'Source: Fernhill counter log, average Saturday, June to September 2026. The depot opens at 7:00'
-transition: cut
+layout: chart-takeaway
+eyebrow: What we already tried
+title: No idle bikes are left to move; on a summer Saturday all 400 are out of the yard by 9:10
+chart:
+  type: line
+  data: data/saturday-yard.csv
+  x: time
+  y: bikes_in_yard
+  highlight: "9:10"
+  title: Bikes left in the main depot's yard, average Saturday
+  band: { from: "9:10", to: "12:00", label: Yard empty }
+takeaway: The yard holds 400 bikes, and they run out 2 hours 10 minutes after the depot opens at 7:00
+footnote: "Source: counter log, average Saturday, June to September 2026."

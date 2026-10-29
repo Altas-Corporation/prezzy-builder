@@ -1,4 +1,4 @@
-site,lease_per_rental,rides_nearby
-Riverside,5,4 in 10
-Central station,10,2 in 10
-North park,13,1 in 10
+site,lease_per_rental,share_nearby,Monthly lease,Expected rentals a month
+Riverside,5.0,0.4,"$8,000","1,600"
+Central station,10.0,0.2,"$11,000","1,100"
+North park,13.0,0.1,"$6,500",500

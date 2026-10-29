@@ -10,19 +10,19 @@ import { chromium } from 'playwright';
 import { build } from '../build/index.mjs';
 
 const EXAMPLE = fileURLToPath(new URL('../../../../examples/fernhill-bikes/', import.meta.url));
-const hasFilm = fs.existsSync(path.join(EXAMPLE, 'films/fleet/film.yaml')) && fs.existsSync(fileURLToPath(new URL('../film/render.mjs', import.meta.url)));
+const hasFilm = fs.existsSync(path.join(EXAMPLE, 'films/idle-move/film.yaml')) && fs.existsSync(fileURLToPath(new URL('../film/render.mjs', import.meta.url)));
 
 test('example deck builds, clicks through cleanly, and rebuilds identically', { timeout: 600_000 }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prezzy-smoke-'));
   fs.cpSync(EXAMPLE, dir, { recursive: true, filter: (f) => !f.includes(`${path.sep}dist`) });
   if (!hasFilm) {
     const deckFile = path.join(dir, 'deck.yaml');
-    fs.writeFileSync(deckFile, fs.readFileSync(deckFile, 'utf8').replace(/(- page: 04-fleet\n\s+takeaway: [^\n]+)/, '$1\n    hidden: true'));
+    fs.writeFileSync(deckFile, fs.readFileSync(deckFile, 'utf8').replace(/(- page: 04-idle-move\n\s+takeaway: [^\n]+)/, '$1\n    hidden: true'));
   }
   const sha = () => crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, 'dist/deck.html'))).digest('hex');
 
   const r = await build(dir);
-  assert.equal(r.pages, hasFilm ? 7 : 6);
+  assert.equal(r.pages, hasFilm ? 8 : 7);
   const first = sha();
 
   const browser = await chromium.launch();
