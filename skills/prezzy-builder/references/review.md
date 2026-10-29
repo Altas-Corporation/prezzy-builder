@@ -18,7 +18,7 @@ Judge the rendered output, never the YAML. Most defects that matter (overlapping
 - **Hierarchy.** The title reads first, then headings, then body. Nothing competes with the title
 - **One idea.** The page proves its title and nothing else
 - **No collisions.** Nothing overlaps, touches, or is cut off. Every pair of elements has at least a gutter between them
-- **Empty space.** Space shows grouping: tight inside a group, wider between groups. A supporting element sits clear of what it supports and centered on it. No corner is left empty by accident
+- **Empty space.** Space shows grouping: tight inside a group, wider between groups. A supporting element sits clear of what it supports and centered on it. No corner is left empty by accident. If a layout leaves a band empty because the content is short, the layout is wrong for that content: pick another layout, or merge the page into its neighbor
 - **Copy.** Plain words, no abbreviations, numbers with sources, US spelling
 - **Parallel lines.** Every list on the page measures the same thing in the same grammar
 - **The two-second test.** Scan the page for two seconds. If its point, the meaning of each number, or how the numbers relate isn't clear, redesign it with `exhibits.md`; don't add words

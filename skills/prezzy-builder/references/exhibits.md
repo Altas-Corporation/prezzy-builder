@@ -22,7 +22,7 @@ When words explain something the chart could show, draw it instead.
 | A limit, a target, or an investment to recover | A dashed reference line labeled with what it is (`ref`) | A bare number at the end of a line |
 | A stretch of time when something was true, such as sold out or closed | A shaded band labeled with the state (`band`) | A sentence beside the chart |
 | Parts that add up to a whole | One bar to scale, with the total over a bracket | Separate big numbers the reader must add |
-| A loss, a shortfall, or a risk | The theme's `loss` colors | The accent, which reads as good news |
+| A loss, a shortfall, or a risk | The theme's `loss` colors (`tone: loss` on a chart) | The accent, which reads as good news |
 | Supporting facts about each item in a chart | A table row under the chart, aligned with each bar (`table`) | A paragraph beside the chart |
 
 ## Every number carries its meaning
