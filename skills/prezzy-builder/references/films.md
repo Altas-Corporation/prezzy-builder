@@ -10,6 +10,7 @@ Write the storyboard and get it approved. One line per scene:
 
 - **Every scene answers "why am I seeing this?"** Cut any scene that doesn't move the page's takeaway
 - **One idea per scene.** The main point gets the most time
+- **Mute what a filter removes; don't delete it.** When a step rules items out, fade them to a faint tint and keep them in place, so the survivors read against the whole. The survivors take the accent
 - **Literal visuals.** Dots are orders, bars are weeks. No icons, cartoons, or decoration
 - **A full-page film captions every scene.** The `film` layout has no page title, so each scene carries one caption, in the same place and role, stating that scene's one fact. Under a page title, the title does that job
 - **Captions state one fact the audience needs.** "It asks three questions before writing anything," not "It asks a few questions to pin down the story." Never list features in a caption
@@ -78,9 +79,11 @@ When the item types can't express a scene, such as a replica of a product screen
   - { id: dashboard, duration: 6, module: scenes/dashboard.js }
 ```
 
-The module exports `draw(ctx, t, api)`, and optionally `setup(api)`, which runs once before frame 0. `t` is seconds from the scene's start. `api` holds `width`, `height`, `duration`, `scene` (the scene id), `sceneIndex` (0-based), `filmTime` (seconds from the film's start for this frame), `seg`, `hold`, `ease`, `rng` (seeded), `colors`, `roles`, and `text(ctx, str, role, x, y, { align, color })`.
+The module exports `draw(ctx, t, api)`, and optionally `setup(api)`, which runs once before frame 0. `t` is seconds from the scene's start. `api` holds `width`, `height`, `duration`, `scene` (the scene id), `sceneIndex` (0-based), `filmTime` (seconds from the film's start for this frame), `scenes` (every scene's `{ id, start, end }` in film seconds), `data`, `seg`, `hold`, `ease`, `rng` (seeded), `colors`, `roles`, and `text(ctx, str, role, x, y, { align, color })`.
 
 A module fades in and out with its scene, except the first scene's, which is on screen from frame 0. Consecutive scenes on the same module file are one continuous drawing: no fade between them, so each click lands at full brightness. Use `api.scene` or `api.filmTime` to tell those scenes apart, and read `api` inside `draw`, since `setup` runs once per scene.
+
+A module cannot read files while it draws. List the data it needs at the top of `film.yaml`, such as `data: [../../data/orders.csv]` (paths from the film folder), and read it from `api.data` by file name: a CSV arrives as rows of strings, JSON parsed, anything else as text. Never paste data into the module.
 
 `draw` must give the same frame for the same `t`. It must not read the clock (`Date.now`, `performance.now`), schedule (`requestAnimationFrame`, `setTimeout`), or use CSS or library animations. Compute layout in `setup`, and use `api.rng`, never `Math.random`.
 

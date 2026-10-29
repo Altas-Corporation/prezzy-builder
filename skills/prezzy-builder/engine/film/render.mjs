@@ -11,6 +11,8 @@
 //   duration                 the scene's duration in seconds
 //   scene, sceneIndex        the scene's id and its 0-based index in the film
 //   filmTime                 seconds from film start for the frame being drawn (m.start + t)
+//   scenes                   every scene's { id, start, end } in film seconds
+//   data                     files named in the film's `data:` list, by file name: a CSV as rows of strings, JSON parsed, else text
 //   seg(t, a, b, ease?)      0 before a, 1 after b, eased in between (default ease: sine in-out)
 //   hold(t, a, b, c, d)      rises over a..b, holds, falls over c..d
 //   ease                     { sine, cubic, linear } easing functions on 0..1
@@ -73,6 +75,13 @@ export function loadFilm(filmDir, { width, height, theme, deckDir }) {
   });
 
   const camera = scenes.flatMap((sc) => (sc.raw.camera || []).map((m) => ({ t0: sc.start + m.at, t1: sc.start + m.at + (m.dur ?? 1.5), to: m.to })));
+  // data files are read here, at build time, because a module runs in a page that cannot read files
+  const data = Object.fromEntries([].concat(film.data ?? []).map((rel) => {
+    const p = join(filmDir, rel);
+    if (!existsSync(p)) fail(`data file ${rel} not found`);
+    const txt = readFileSync(p, "utf8"), ext = extname(p).toLowerCase();
+    return [basename(p), ext === ".csv" ? d3.csvParse(txt) : ext === ".json" ? JSON.parse(txt) : txt];
+  }));
   const modules = scenes.filter((sc) => sc.raw.module).map((sc) => {
     const file = join(filmDir, sc.raw.module);
     if (!existsSync(file)) fail(`module ${sc.raw.module} not found`);
@@ -85,7 +94,7 @@ export function loadFilm(filmDir, { width, height, theme, deckDir }) {
     width, height, duration, holds, fps: film.fps ?? 60, seed: film.seed ?? 1,
     bg: col(film.background, "bg"),
     scenes: scenes.map(({ id, start, end }) => ({ id, start, end })),
-    items, camera, modules, colors, roles: theme.text,
+    items, camera, modules, data, colors, roles: theme.text,
     fonts: fontFaces(theme, deckDir),
   };
 }
@@ -344,7 +353,7 @@ async function setup() {
   for (const m of F.modules) {
     const mod = await import("data:text/javascript;base64," + btoa(unescape(encodeURIComponent(m.src))));
     const text = (c, str, r, x, y, o = {}) => textLine(str, r, x, y, o); // c is the same canvas context render uses
-    m.api = { width: W, height: H, duration: m.duration, scene: m.id, sceneIndex: m.index, filmTime: m.start, seg, hold, ease, rng: mulberry32(F.seed * 1000 + m.index), colors: F.colors, roles: F.roles, text };
+    m.api = { width: W, height: H, duration: m.duration, scene: m.id, sceneIndex: m.index, filmTime: m.start, scenes: F.scenes, data: F.data, seg, hold, ease, rng: mulberry32(F.seed * 1000 + m.index), colors: F.colors, roles: F.roles, text };
     if (mod.setup) await mod.setup(m.api);
     m.draw = mod.draw;
   }
@@ -454,8 +463,9 @@ async function encode(spec, mp4, poster) {
   });
 }
 
-function hashFilm(filmDir, opts) {
+function hashFilm(filmDir, opts, spec) {
   const h = createHash("sha256");
+  h.update(JSON.stringify(spec.data)); // data files can sit outside the film folder
   h.update(readFileSync(fileURLToPath(import.meta.url)));
   h.update(JSON.stringify([opts.width, opts.height, opts.theme]));
   const walk = (d) => readdirSync(d).sort().forEach((f) => {
@@ -472,7 +482,7 @@ export async function renderFilm(filmDir, { width, height, theme, deckDir }) {
   const spec = loadFilm(filmDir, opts);
   const cache = join(deckDir || filmDir, ".cache", "films");
   mkdirSync(cache, { recursive: true });
-  const key = `${basename(filmDir)}-${width}x${height}-${hashFilm(filmDir, opts)}`;
+  const key = `${basename(filmDir)}-${width}x${height}-${hashFilm(filmDir, opts, spec)}`;
   const mp4 = join(cache, key + ".mp4"), poster = join(cache, key + ".png");
   if (!existsSync(mp4) || !existsSync(poster)) await encode(spec, mp4, poster);
   return { mp4, holds: spec.holds, poster, duration: spec.duration };
