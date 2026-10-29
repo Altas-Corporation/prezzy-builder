@@ -66,11 +66,13 @@ Coordinates are pixels inside the film's frame, from its top-left corner. The fr
 | `path` | `d` (SVG path data in film pixels), `fill`, `stroke`, `strokeWidth`, `opacity`. For angled blocks, roads, pins, and arrows |
 | `line` | `from`, `to`, `color`, `stroke`. Draws itself over `dur` |
 | `image` | `src` (relative to the film folder), `area`, `fit` |
-| `map` | `geo` (`us-states`, `us-counties`, `world`, or a `.geojson` or TopoJSON file relative to the film folder), `area`, `projection` (d3 name; default `albersUsa` for `us-*`, `equalEarth` for `world`), `fill` (default `line`), `stroke` (border color, default `bg`), `highlight` (`{ region name or id: color }`), `only` (names to draw; the map zooms to them). Fades in over `dur` |
+| `map` | `geo` (`us-states`, `us-counties`, `world`, or a `.geojson` or TopoJSON file relative to the film folder), `area`, `projection` (d3 name; default `albersUsa` for `us-*`, `equalEarth` otherwise), `fill` (default `line`), `stroke` (border color, default `bg`), `strokeWidth` (default 0.75), `highlight` (`{ region name or id: color }`), `only` (names or ids to draw; the map zooms to them), `fit` (a geo whose whole extent sets the projection, such as `us-states`), `r` (dot radius, default 6). Lines in a custom file draw as strokes in their fill color; points draw as dots ringed in `stroke`. Borders, lines, and dots keep their size on screen as the camera zooms. Fades in over `dur` |
 
 Every item also takes `id`, `in`, `out`, `dur`, `keep`, and `fixed: true`, which draws it outside the camera, for captions and footnotes.
 
 A custom map shape file needs no extra install: point `geo` at it.
+
+**Zooming between map levels.** Give every map layer the same `area` and the same `fit`, such as `fit: us-states`; they then share one projection, so states, counties, and a custom file of roads and sites line up exactly, and the camera moves between levels as one continuous zoom. Fade out the layers the next view doesn't need before the camera moves, so the zoom frames whole shapes and nothing slides under a caption. A label on the map is `fixed` text placed at the view it belongs to, shown only while the camera is still. A camera move with `at: 0` and `dur: 0` sets the opening frame.
 
 ## Bespoke scenes
 

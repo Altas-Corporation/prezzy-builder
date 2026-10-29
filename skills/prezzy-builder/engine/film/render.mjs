@@ -99,7 +99,7 @@ export function loadFilm(filmDir, { width, height, theme, deckDir }) {
   };
 }
 
-const ITEM_KEYS = new Set('id type in out dur keep fixed text role at align color width from to format area fill radius opacity stroke src fit n total start r values labels highlight highlightColor max min geo projection only d strokeWidth'.split(' '));
+const ITEM_KEYS = new Set('id type in out dur keep fixed text role at align color width from to format area fill radius opacity stroke src fit n total start r values labels highlight highlightColor max min geo projection only fit d strokeWidth'.split(' '));
 
 function layoutItem(it, { col, roleOf, fail, filmDir, width, height }) {
   const need = (k) => { if (it[k] == null) fail(`${it.type} item ${it.id} needs \`${k}\``); return it[k]; };
@@ -160,32 +160,44 @@ function layoutItem(it, { col, roleOf, fail, filmDir, width, height }) {
     case "map": {
       // all projection and path math happens here; the page only fills and strokes the baked SVG path strings
       const [x, y, w, h] = need("area"), geo = need("geo");
-      const builtIn = { "us-states": ["us-atlas/states-10m.json", "states"], "us-counties": ["us-atlas/counties-10m.json", "counties"], world: ["world-atlas/countries-50m.json", "countries"] }[geo];
-      const file = builtIn ? require.resolve(builtIn[0]) : join(filmDir, geo);
-      if (!existsSync(file)) fail(`map ${it.id}: geo file ${geo} not found`);
-      const data = JSON.parse(readFileSync(file, "utf8"));
-      const fc = data.type === "Topology" ? feature(data, data.objects[builtIn?.[1] ?? Object.keys(data.objects)[0]]) : data;
-      // d3 wants clockwise outer rings; RFC 7946 files wind the other way and would fill the whole globe
-      if (!builtIn) for (const f of fc.features) if (f.geometry && d3.geoArea(f) > 2 * Math.PI) (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach((p) => p.forEach((r) => r.reverse()));
+      const fc = loadGeo(geo, filmDir, (m) => fail(`map ${it.id}: ${m}`));
       const names = (f) => [f.properties?.name, f.id].filter((v) => v != null).map(String);
       const keys = new Set([...(it.only || []), ...Object.keys(it.highlight || {})].map(String));
       for (const k of keys) if (!fc.features.some((f) => names(f).includes(k))) fail(`map ${it.id}: no region named "${k}" in ${geo}`);
       const only = it.only && new Set(it.only.map(String));
       const feats = fc.features.filter((f) => !only || names(f).some((n) => only.has(n)));
-      const pname = it.projection || (geo.startsWith("us-") ? "albersUsa" : "equalEarth");
+      const pname = it.projection || (String(it.fit ?? geo).startsWith("us-") ? "albersUsa" : "equalEarth");
       const make = d3["geo" + pname[0].toUpperCase() + pname.slice(1)];
       if (typeof make !== "function") fail(`map ${it.id}: unknown projection "${pname}"`);
-      const path = d3.geoPath(make().fitExtent([[x, y], [x + w, y + h]], { type: "FeatureCollection", features: feats })).digits(1);
+      // `fit` sets the projection from another geo's extent, so maps that share `area` and `fit` line up exactly
+      const proj = make().fitExtent([[x, y], [x + w, y + h]], it.fit ? loadGeo(it.fit, filmDir, (m) => fail(`map ${it.id}: fit: ${m}`)) : { type: "FeatureCollection", features: feats });
+      const path = d3.geoPath(proj).digits(1);
       const hi = Object.entries(it.highlight || {}).map(([k, c]) => [String(k), col(c)]);
       const fill = col(it.fill, "line");
       return {
-        stroke: col(it.stroke, "bg"),
-        regions: feats.map((f) => ({ d: path(f), fill: hi.find(([k]) => names(f).includes(k))?.[1] ?? fill })).filter((r) => r.d),
+        stroke: col(it.stroke, "bg"), strokeWidth: it.strokeWidth ?? 0.75, r: it.r ?? 6,
+        // lines draw as strokes in their fill color; points draw as dots of radius `r`
+        regions: feats.map((f) => {
+          const g = f.geometry?.type, color = hi.find(([k]) => names(f).includes(k))?.[1] ?? fill;
+          if (/Point/.test(g)) return { pts: (g === "Point" ? [f.geometry.coordinates] : f.geometry.coordinates).map(proj).filter(Boolean), fill: color };
+          return { d: path(f), fill: color, line: /LineString/.test(g) };
+        }).filter((r) => r.d || r.pts?.length),
       };
     }
     default:
       return fail(`unknown item type "${it.type}"`);
   }
+}
+
+function loadGeo(geo, filmDir, fail) {
+  const builtIn = { "us-states": ["us-atlas/states-10m.json", "states"], "us-counties": ["us-atlas/counties-10m.json", "counties"], world: ["world-atlas/countries-50m.json", "countries"] }[geo];
+  const file = builtIn ? require.resolve(builtIn[0]) : join(filmDir, geo);
+  if (!existsSync(file)) fail(`geo file ${geo} not found`);
+  const data = JSON.parse(readFileSync(file, "utf8"));
+  const fc = data.type === "Topology" ? feature(data, data.objects[builtIn?.[1] ?? Object.keys(data.objects)[0]]) : data;
+  // d3 wants clockwise outer rings; RFC 7946 files wind the other way and would fill the whole globe
+  if (!builtIn) for (const f of fc.features) if (/Polygon/.test(f.geometry?.type) && d3.geoArea(f) > 2 * Math.PI) (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach((p) => p.forEach((r) => r.reverse()));
+  return fc;
 }
 
 function fontFaces(theme, deckDir) {
@@ -241,7 +253,7 @@ const alphaOf = (it, t) => fadeIn(it, t) * (1 - seg(t, it.tOut, it.tOut + FADE))
 function cameraAt(t) {
   let c = [W / 2, H / 2, 1];
   for (const m of F.camera) {
-    if (t <= m.t0) break;
+    if (t < m.t0) break; // a move with dur 0 at 0 sets the opening frame
     const p = seg(t, m.t0, m.t1);
     const [x1, y1, s1] = m.to;
     // scale moves geometrically so the zoom speed feels even; center moves with the same ease
@@ -300,8 +312,13 @@ const DRAW = {
   },
   map(it, t, a) {
     ctx.globalAlpha = a * seg(t, it.t0, it.t0 + it.dur);
-    ctx.strokeStyle = it.stroke; ctx.lineWidth = 0.75; ctx.lineJoin = "round";
-    for (const r of it.regions) { ctx.fillStyle = r.fill; ctx.fill(r.p); ctx.stroke(r.p); }
+    const k = ctx.getTransform().a; // camera scale: borders, lines, and dots keep their size on screen as the camera zooms
+    ctx.lineWidth = it.strokeWidth / k; ctx.lineJoin = ctx.lineCap = "round";
+    for (const r of it.regions) {
+      if (r.pts) for (const [x, y] of r.pts) { ctx.beginPath(); ctx.arc(x, y, it.r / k, 0, Math.PI * 2); ctx.fillStyle = r.fill; ctx.fill(); ctx.strokeStyle = it.stroke; ctx.stroke(); }
+      else if (r.line) { ctx.strokeStyle = r.fill; ctx.stroke(r.p); }
+      else { ctx.fillStyle = r.fill; ctx.fill(r.p); ctx.strokeStyle = it.stroke; ctx.stroke(r.p); }
+    }
   },
   "line-chart"(it, t) {
     const pts = it.pts, k = seg(t, it.t0, it.t0 + it.dur, ease.linear) * (pts.length - 1);
@@ -339,7 +356,7 @@ function render(t) {
 async function setup() {
   for (const f of F.fonts) { const ff = new FontFace(f.family, "url(" + f.src + ")", { weight: f.weight, style: f.style }); await ff.load(); document.fonts.add(ff); }
   for (const it of F.items) {
-    if (it.type === "map") for (const r of it.regions) r.p = new Path2D(r.d);
+    if (it.type === "map") for (const r of it.regions) if (r.d) r.p = new Path2D(r.d);
     if (it.type === "text") it.lines = it.text.split("\n").flatMap((l) => wrap(l, it.role, it.width));
     if (it.type === "counter" || (it.type === "bar" && it.format)) {
       const f = d3.format(it.format), whole = Number.isInteger(it.to ?? 0) && Number.isInteger(it.from ?? 0) && !/[.%]/.test(it.format);
