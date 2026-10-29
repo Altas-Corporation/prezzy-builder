@@ -41,6 +41,7 @@ Start a new deck folder with `prezzy new <folder>`, then fill `deck.yaml`; `chec
 - Each title is the page's conclusion in one sentence, with the number that proves it. Read alone, in order, the titles make the whole argument
 - Points at one level are the same kind of thing, with no overlaps and no gaps
 - Everything on a page proves its title, and a reader gets the point in a two-second scan (`references/exhibits.md`). Ask "so what?" of every line, and cut what has no answer
+- Choose how much each page holds from how the deck is used: a backdrop to a talk, a decision presented live, or a report sent to read (`references/exhibits.md`)
 - Say each thing once, and close on the decision or next steps, never a recap
 - Every number has a source, and the numbers reconcile across pages
 

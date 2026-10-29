@@ -27,9 +27,9 @@ When words explain something the chart could show, draw it instead.
 
 ## Every number carries its meaning
 
-- A number on a chart says what it is beside it. "$93,600" alone is a puzzle; a dashed line labeled "Cost of 180 bikes", meeting the cash line, is an answer
-- A chart title names the measure and the unit, such as "Bikes ready to rent at the main depot, average Saturday"
-- Name a concept in plain terms the first time it appears on a page. "The depot's limit" leaves the reader asking: a limit of what?
+- A number on a chart says what it is beside it. "$240,000" alone is a puzzle; a dashed line labeled "Cost of the packing line", meeting the cash line, is an answer
+- A chart title names the measure and the unit, such as "Orders packed per hour at the main warehouse, average Monday"
+- Name a concept in plain terms the first time it appears on a page. "The site's limit" leaves the reader asking: a limit of what?
 - Use the same name for the same thing on every page
 
 ## Supporting detail goes in a table
@@ -42,3 +42,23 @@ When a page adds facts that support its point without being the point, put them 
 - Related things sit close; separate groups get clearly more space between them than inside them
 - A supporting element sits clear of what it supports and lines up with it: a takeaway beside a chart is centered on the chart
 - Empty space is deliberate, such as margins or the room around a key number. Never leave a blank quadrant beside a crowded one
+
+## Density
+
+Choose how much each page holds from how the deck will be used. Settle it with the goal and audience, then hold it across the deck.
+
+| The deck is | Each page holds |
+|---|---|
+| A backdrop to a talk | One number, one picture, or one simple chart. The speaker says the rest |
+| A decision presented live | One exhibit, plus at most a short takeaway or a small table |
+| A report sent to read | Summary pages up front, then detail pages with two exhibits, a table, or a page of findings |
+
+The two-second test holds at every density. A dense page still makes one point, its title, and everything else is evidence beneath it. The reader finds the evidence that proves the title first, and the detail after it.
+
+Building blocks for dense pages:
+
+- **Two exhibits for one title:** `two-column` with a chart in each slot. Each chart has its own title, and charts that compare use the same measure and scale
+- **A chart with its supporting facts:** a bar chart's `table` rows
+- **Findings in words:** `title-body` bullets, each a full claim with its number, at most six; or `framework` boxes for two to four parallel points
+- **A summary page:** bullets that state each later section's conclusion, in order, so a reader who stops there has the whole argument
+- **An appendix page:** the same rules, with method and sources in the footnote

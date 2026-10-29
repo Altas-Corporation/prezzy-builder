@@ -69,7 +69,7 @@ Ask it of every page, chart, caption, and line. If the answer isn't already on t
 - **Specific and quantified.** "Cut delivery time from 9 days to 4," not "improved efficiency"
 - **Plain words.** No jargon, slogans, wordplay, or superlatives. Confidence comes from evidence, not adjectives
 - **One name for each thing,** used the same way on every page
-- **Parallel lines.** Lines in one list answer the same question with the same measure and the same grammar: "four in ten rides start near it" beside "one in ten rides start near it", never beside "1,000 feet from the main depot". This holds at every level: titles, list items, labels, and captions
+- **Parallel lines.** Lines in one list answer the same question with the same measure and the same grammar: "four in ten orders ship next day" beside "one in ten orders ship next day", never beside "12 miles from the port". This holds at every level: titles, list items, labels, and captions
 - **Say each thing once.** A page that repeats an earlier one is cut or rebuilt
 - **Close on the decision or the next steps,** with owners and dates where known. Never close on a recap or a thank-you page
 

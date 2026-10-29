@@ -16,7 +16,7 @@ Settle these, then fill `goal` and `audience`:
 |---|---|
 | What should the audience do or believe afterward? | It becomes `goal`, one sentence that every page must serve |
 | Who is in the room, and what do they already know? | It sets the level of detail |
-| Presented live or sent to read? How long? | A sent deck must read without a speaker |
+| Presented live or sent to read? How long? | It sets how much each page holds (`exhibits.md`). A sent deck must read without a speaker |
 | What must not appear? (confidential names, figures, logos) | Late bans caused the costliest rework on earlier decks |
 | What are the sources for the numbers? | Every figure on a page needs one |
 

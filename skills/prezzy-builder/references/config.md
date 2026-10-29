@@ -17,14 +17,14 @@ my-deck/
 ## deck.yaml
 
 ```yaml
-title: Fernhill Bikes Q3 review
+title: Q3 warehouse review
 goal: Win approval for the second warehouse      # one sentence
 audience: Board, 40 minutes, presented live
 narrative: >                                       # one paragraph, the argument end to end
   Demand outgrew the first warehouse in May...
 storyline:                                         # page order; one takeaway each
   - page: 01-cover
-    takeaway: Fernhill Bikes Q3 review
+    takeaway: We need a second warehouse by spring
   - page: 02-demand
     takeaway: Orders doubled while capacity stayed flat
   - page: 03-old-plan

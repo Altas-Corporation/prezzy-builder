@@ -6,11 +6,11 @@ A film is a silent data animation built from `films/<name>/film.yaml`. The build
 
 Write the storyboard and get it approved. One line per scene:
 
-> Scene 2: the 148 idle bikes turn orange and the counter stops at 148, so the viewer sees how much of the fleet sits unused.
+> Scene 2: the 148 late orders turn the accent color and the counter stops at 148, so the viewer sees how many orders missed their day.
 
 - **Every scene answers "why am I seeing this?"** Cut any scene that doesn't move the page's takeaway
 - **One idea per scene.** The main point gets the most time
-- **Literal visuals.** Dots are bikes, bars are weeks. No icons, cartoons, or decoration
+- **Literal visuals.** Dots are orders, bars are weeks. No icons, cartoons, or decoration
 - **Captions state one fact the audience needs.** "It asks three questions before writing anything," not "It asks a few questions to pin down the story." Never list features in a caption
 - **Mock content tells the same story.** A mock slide, chat, or screen inside a film carries real claims that connect to the film's point, not filler such as "Sales are up"
 - **Rebuild product screens natively.** Never paste a screenshot into a film; recreate it in the theme with a `module` scene
@@ -25,12 +25,12 @@ seed: 7                      # fixes every random choice
 fps: 60
 background: bg               # theme color name; match the page so the frame's edge disappears
 scenes:
-  - id: fleet
+  - id: orders
     duration: 3.8            # seconds
     items:
-      - { type: text, role: title, text: Our fleet has 400 bikes, at: [80, 60], in: 0.2 }
-      - { type: dots, n: 400, total: 400, area: [80, 180, 1000, 420], color: muted, in: 0.6, dur: 1.5 }
-  - id: idle
+      - { type: text, role: title, text: We shipped 400 orders this week, at: [80, 60], in: 0 }
+      - { type: dots, n: 400, total: 400, area: [80, 180, 1000, 420], color: muted, in: 0, dur: 1.5 }
+  - id: late
     duration: 4.2
     camera: [{ at: 0.5, to: [800, 400, 1.15], dur: 1.5 }]
     items:
