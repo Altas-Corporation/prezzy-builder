@@ -14,7 +14,9 @@ export function chartSvg(spec, csv, box, theme) {
   const C = theme.colors, L = theme.text.label, fam = theme.fonts[L.font].family;
   const fmt = d3.format(spec.format || ',');
   const hl = spec.highlight == null ? null : String(spec.highlight);
-  const { w: W, h: H } = box;
+  // a chart title names what is measured and its unit, top left, above the plot
+  const head = spec.title ? Math.round(L.size * 2.4) : 0;
+  const W = box.w, H = box.h - head;
   const text = (x, y, s, { anchor = 'middle', fill = C[L.color], weight = L.weight, base = 'auto' } = {}) =>
     `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}" dominant-baseline="${base}" fill="${fill}" font-weight="${weight}">${esc(s)}</text>`;
   const rest = C.muted, restOp = 0.35, bold = 600;
@@ -46,16 +48,25 @@ export function chartSvg(spec, csv, box, theme) {
     });
     out.push(`<line x1="0" x2="${W - right}" y1="${r1(H - bottom)}" y2="${r1(H - bottom)}" stroke="${C.ink}" stroke-width="2"/>`);
   } else if (spec.type === 'line') {
-    const right = 120, top = L.size * 2, bottom = L.size * 2;
-    const x = d3.scalePoint(rows.map((r) => r[spec.x]), [0, W - right]);
-    const k = ys[0], y = d3.scaleLinear([0, d3.max(rows, (r) => r[k])], [H - bottom, top]);
+    const right = 120, top = L.size * 2, bottom = L.size * 2, left = L.size * 3;
+    const x = d3.scalePoint(rows.map((r) => r[spec.x]), [left, W - right]);
+    const k = ys[0], y = d3.scaleLinear([0, Math.max(d3.max(rows, (r) => r[k]), spec.ref?.value ?? 0)], [H - bottom, top]).nice(4);
     const line = d3.line((r) => x(r[spec.x]), (r) => y(r[k]));
-    out.push(`<line x1="0" x2="${W - right}" y1="${r1(H - bottom)}" y2="${r1(H - bottom)}" stroke="${C.line}" stroke-width="2"/>`);
+    // light gridlines with their values, so every point reads against a scale
+    y.ticks(4).forEach((t) => {
+      if (t) out.push(`<line x1="${left}" x2="${W - right}" y1="${r1(y(t))}" y2="${r1(y(t))}" stroke="${C.line}" stroke-width="1"/>`);
+      out.push(text(left - 16, y(t), fmt(t), { anchor: 'end', base: 'central' }));
+    });
+    out.push(`<line x1="${left}" x2="${W - right}" y1="${r1(H - bottom)}" y2="${r1(H - bottom)}" stroke="${C.ink}" stroke-width="2"/>`);
+    if (spec.ref) {
+      out.push(`<line x1="${left}" x2="${W - right}" y1="${r1(y(spec.ref.value))}" y2="${r1(y(spec.ref.value))}" stroke="${C.muted}" stroke-width="2" stroke-dasharray="10 8"/>`);
+      if (spec.ref.label) out.push(text(W - right, y(spec.ref.value) - 14, spec.ref.label, { anchor: 'end', fill: C.muted }));
+    }
     out.push(`<path d="${line(rows).replace(/(\d+\.\d{2})\d+/g, '$1')}" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`);
     const every = Math.ceil(rows.length / 12);
     rows.forEach((r, i) => {
       const on = hl === String(r[spec.x]), last = i === rows.length - 1;
-      if (i % every === 0 || on || last) out.push(text(x(r[spec.x]), H - bottom + L.size * 1.4, r[spec.x], { fill: on ? C.ink : C[L.color], weight: on ? bold : L.weight }));
+      if (i % every === 0 || on || last) out.push(text(x(r[spec.x]), H - bottom + L.size * 1.8, r[spec.x], { fill: on ? C.ink : C[L.color], weight: on ? bold : L.weight }));
       if (on || last) {
         out.push(`<circle cx="${r1(x(r[spec.x]))}" cy="${r1(y(r[k]))}" r="9" fill="${on ? C.accent : C.ink}"/>`);
         out.push(text(x(r[spec.x]) + (last ? 20 : 0), y(r[k]) - (last ? 0 : 22), fmt(r[k]), { anchor: last ? 'start' : 'middle', base: last ? 'central' : 'auto', fill: on ? C.accent : C.ink, weight: bold }));
@@ -74,5 +85,6 @@ export function chartSvg(spec, csv, box, theme) {
       out.push(text(x(r[k]) + 22, cy, fmt(r[k]), { anchor: 'start', base: 'central', fill: on ? C.accent : C[L.color], weight: on ? bold : L.weight }));
     });
   }
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${esc(fam)}" font-size="${L.size}" overflow="visible">${out.join('')}</svg>`;
+  const title = spec.title ? text(0, L.size * 1.2, spec.title, { anchor: 'start', fill: C.ink, weight: bold }) : '';
+  return `<svg width="${W}" height="${box.h}" viewBox="0 0 ${W} ${box.h}" font-family="${esc(fam)}" font-size="${L.size}" overflow="visible">${title}<g transform="translate(0,${head})">${out.join('')}</g></svg>`;
 }

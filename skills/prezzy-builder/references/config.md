@@ -87,7 +87,7 @@ transition: { zoom: in, at: chart }
 |---|---|---|
 | Text | `title: Orders doubled` | The slot's text role. `**bold**` is the only inline markup |
 | Bullets | `body: [First point, Second point]` | Body text, one bullet per item |
-| Chart | `chart: { type: bar \| line \| dots \| stack, data, x, y, highlight, format }` | SVG built once with d3 at build time |
+| Chart | `chart: { type: bar \| line \| dots \| stack, data, x, y, highlight, format, title, ref }` | SVG built once with d3 at build time. `title` names what is measured and its unit, top left. `ref: { value, label }` draws a dashed line, such as a capacity or a target, on a line chart |
 | Image | `image: { src: assets/site.png, fit: cover \| contain }` | The image, clipped to the slot |
 | Film | `film: { src: films/missed-call }` | A film built from config, rendered to MP4 at the slot's exact size |
 | Video | `film: { src: media/demo.mp4, holds: [6.75, 13.6] }` | An existing video, stepped by click |

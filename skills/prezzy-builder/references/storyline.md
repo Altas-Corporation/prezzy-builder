@@ -56,6 +56,7 @@ The governing thought sits on top. Below it sit the few key points that together
 - **Make every relationship visible.** When numbers add up, show the total over its parts. When one number is part of another, draw it inside the other. Never leave the reader guessing whether two numbers add up or one contains the other
 - **Everything on the page proves the title.** An element that supports a different point belongs on another page, or nowhere
 - **One chart, one point.** Highlight the data the title is about and mute the rest. The chart's label says what is measured and in what unit; the title says what it means
+- **Make every chart a finished exhibit.** Give it a chart title (`title`) naming the measure and unit, an axis or value labels so every point reads against a scale, and a reference line (`ref`) for any limit or target the title mentions. Never hand-place a label the chart should draw
 - **Source every number in the footnote,** and make the numbers agree across pages
 
 ## 7. Ask "so what?" of everything
@@ -67,6 +68,7 @@ Ask it of every page, chart, caption, and line. If the answer isn't already on t
 - **Specific and quantified.** "Cut delivery time from 9 days to 4," not "improved efficiency"
 - **Plain words.** No jargon, slogans, wordplay, or superlatives. Confidence comes from evidence, not adjectives
 - **One name for each thing,** used the same way on every page
+- **Parallel lines.** Lines in one list answer the same question with the same measure and the same grammar: "four in ten rides start near it" beside "one in ten rides start near it", never beside "1,000 feet from the main depot". This holds at every level: titles, list items, labels, and captions
 - **Say each thing once.** A page that repeats an earlier one is cut or rebuilt
 - **Close on the decision or the next steps,** with owners and dates where known. Never close on a recap or a thank-you page
 
