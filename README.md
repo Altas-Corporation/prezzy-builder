@@ -69,4 +69,4 @@ To present, open `dist/deck.html`:
 
 ## License
 
-MIT
+MIT. See [`LICENSE`](LICENSE).
