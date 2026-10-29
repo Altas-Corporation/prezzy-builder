@@ -57,6 +57,10 @@ Start a new deck folder with `prezzy new <folder>`, then fill `deck.yaml`; `chec
 
 **Look**
 
+- Nothing overlaps, touches, or is cut off, on any page or in any film frame. Keep at least one grid gutter between any two elements
+- Space shows grouping. Related things sit close; separate groups get clearly more space between them than inside them
+- A supporting element sits clear of what it supports and lines up with it: a takeaway beside a chart is centered on the chart, a label sits under its bar
+- Balance the page. Content fills the body area; empty space is deliberate, such as margins or the room around a key number, never a blank quadrant beside a crowded one
 - Text uses the theme's roles only. Each role has one job: titles summarize, headings label a group, body explains, labels name, footnotes cite
 - Everything sits on the grid. Free positions are for imports and for requests no layout can meet
 - Charts show one point: highlight the value the title is about and mute the rest

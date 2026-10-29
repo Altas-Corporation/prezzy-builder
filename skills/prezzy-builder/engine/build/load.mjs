@@ -193,7 +193,13 @@ function resolvePage(cfg, ctx) {
     case 'section': slot('title', G(1, 4, 10, 2), 'title'); eyebrowAbove(cfg, els, ctx, W); break;
     case 'title-body': slot('body', G(1, 3, 12, 5), 'body'); break;
     case 'two-column': slot('left', G(1, 3, 6, 5), 'body'); slot('right', G(7, 3, 6, 5), 'body'); break;
-    case 'chart-takeaway': slot('chart', G(1, 3, 8, 5), 'body'); slot('takeaway', G(9, 3, 4, 5), 'body'); break;
+    case 'chart-takeaway': {
+      // the takeaway sits half a column clear of the chart and centered on it, so it reads as the chart's conclusion
+      const t = G(9, 3, 4, 5), pad = Math.round(G.cw / 2);
+      slot('chart', G(1, 3, 8, 5), 'body');
+      slot('takeaway', { ...t, x: t.x + pad, w: t.w - pad }, 'body', { valign: 'middle' });
+      break;
+    }
     case 'image': slot('image', G(1, 3, 12, 5), 'body'); break;
     case 'title-film': slot('film', G(1, 3, 12, 5), 'body'); break;
     case 'film': slot('film', { x: 0, y: 0, w: ctx.theme.stage.width, h: ctx.theme.stage.height }, 'body'); break;

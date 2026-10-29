@@ -16,6 +16,7 @@ Write the storyboard and get it approved. One line per scene:
 - **Rebuild product screens natively.** Never paste a screenshot into a film; recreate it in the theme with a `module` scene
 - **Hold key numbers 2 s or more.** A viewer must read every number before it moves
 - **Use the full frame.** Fill areas completely, left to right
+- **Keep every frame clean, including mid-motion.** Nothing overlaps or is cut off. Text that scrolls or slides fades out at the edge of its area instead of being sliced. Captions and footnotes keep a clear zone that the camera never moves content into
 
 ## film.yaml
 

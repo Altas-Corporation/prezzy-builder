@@ -24,7 +24,7 @@ Slot text uses these roles: `title` and `eyebrow` as named, `heading` for box he
 | `section` | `eyebrow`, `title` [1,4,10,2] | Chapter breaks |
 | `title-body` | header, `body` [1,3,12,5], `footnote` | One argument in text |
 | `two-column` | header, `left` [1,3,6,5], `right` [7,3,6,5], `footnote` | Comparisons |
-| `chart-takeaway` | header, `chart` [1,3,8,5], `takeaway` [9,3,4,5], `footnote` | One chart, one point |
+| `chart-takeaway` | header, `chart` [1,3,8,5], `takeaway` [9,3,4,5], `footnote`. The takeaway sits half a column clear of the chart, centered on it | One chart, one point |
 | `big-number` | header, `numbers` (2 to 4 of `{ number, label }`, spread evenly over rows 3 to 6), `footnote` | Headline figures |
 | `framework` | header, `boxes` (2 to 4 of `{ heading, body, id }`, equal columns over rows 3 to 7), `footnote` | Pillars, steps, options |
 | `image` | header, `image` [1,3,12,5], `footnote` | A screenshot or photo |

@@ -17,7 +17,8 @@ Judge the rendered output, never the YAML. Most defects that matter (overlapping
 - **Alignment.** Edges that should line up do, across columns and across pages
 - **Hierarchy.** The title reads first, then headings, then body. Nothing competes with the title
 - **One idea.** The page proves its title and nothing else
-- **Empty space.** Space is even, with no corner left empty by accident
+- **No collisions.** Nothing overlaps, touches, or is cut off. Every pair of elements has at least a gutter between them
+- **Empty space.** Space shows grouping: tight inside a group, wider between groups. A supporting element sits clear of what it supports and centered on it. No corner is left empty by accident
 - **Copy.** Plain words, no abbreviations, numbers with sources, US spelling
 - **Parallel lines.** Every list on the page measures the same thing in the same grammar
 - **The one-second test.** Glance at the page for one second. If its point isn't clear, simplify to one visual
