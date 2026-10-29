@@ -6,10 +6,10 @@ Read this before writing a goal, a storyline, or any title.
 
 ## 1. Know the audience
 
-Before writing anything, settle three things about the people in the room:
+Before writing anything, read the audience in `deck.yaml` and keep it in mind on every page. The audience is everyone the deck must work for, not only who is in the room:
 
-- **What they already know.** Don't explain it. A board knows its own business; a sentence that restates it wastes their attention
-- **What they don't know.** This is what the deck is for. Explain it in their terms, not yours
+- **What they already know.** Don't repeat it. A board knows its own business; a sentence that restates it wastes their attention. Repeat something they know only with a purpose: to set common ground before an unfamiliar or complex topic, or to frame a new idea in terms they already use
+- **What they don't know.** This is what the deck is for. Think through every term, method, and number they will meet for the first time, and explain each in their terms, not yours
 - **What they must decide or do afterward.** Every page moves them toward it
 
 Then write every page so that this audience understands it without the presenter in the room. Write the way they talk: a board deck never says "the question for the board" or "key takeaway". It makes the point and lets the audience see it.

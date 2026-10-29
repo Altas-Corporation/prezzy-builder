@@ -10,17 +10,20 @@ Build the story before anything else, following `storyline.md`. A change to the 
 
 ## Stage 1: Goal and audience
 
-Settle these, then fill `goal` and `audience`:
+**Always settle the audience**, even when the request seems to answer it. The audience is everyone the deck must work for, not only who sits in the room: the people who will read it afterward, forward it, or act on it. Pin down:
 
-| Question | Why it matters |
-|---|---|
-| What should the audience do or believe afterward? | It becomes `goal`, one sentence that every page must serve |
-| Who is in the room, and what do they already know? | It sets the level of detail |
-| Presented live or sent to read? How long? | It sets how much each page holds (`exhibits.md`). A sent deck must read without a speaker |
-| What must not appear? (confidential names, figures, logos) | Late bans caused the costliest rework on earlier decks |
-| What are the sources for the numbers? | Every figure on a page needs one |
+- **Who they are:** their roles and what they are responsible for
+- **What they already know:** the business, the history, the terms they use every day
+- **What is new to them:** the facts, methods, and terms the deck must explain
+- **What they must decide or do afterward:** this becomes `goal`, one sentence that every page serves
 
-Ask once more: "If this deck travels beyond the room, is anything on it a problem?"
+Then ask only what the request and its materials leave open. Read them first and work out what you still need; never run a fixed list. Questions that are often open, depending on the request:
+
+- Presented live or sent to read, and how long? This sets how much each page holds (`exhibits.md`)
+- Where each number comes from, when the materials don't say
+- What must not appear, such as confidential names, figures, or logos, when the deck may travel
+
+Write the audience into `deck.yaml` as a short paragraph in `audience`: who they are, what they know, and what is new to them. Every later stage, and every agent that works on the deck, reads it and writes for it.
 
 ## Stage 2: Narrative
 

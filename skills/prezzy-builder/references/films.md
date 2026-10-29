@@ -14,7 +14,7 @@ Write the storyboard and get it approved. One line per scene:
 - **Dots sit at their data when the data is the point.** When a scene tests or compares items, place each dot by its values and draw each test as a line (`exhibits.md`)
 - **Literal visuals.** Dots are orders, bars are weeks. No icons, cartoons, or decoration
 - **A full-page film captions every scene.** The `film` layout has no page title, so each scene carries one caption stating its one fact. Put it where a page's title sits, in the `title` role, and keep it still with `fixed: true` while the camera moves. Give each caption an `out` half a second before its scene ends, so the next one never fades in over it. The scene's subject fills the area below it. Under a page title, the title does that job
-- **Captions state one fact the audience needs.** "It asks three questions before writing anything," not "It asks a few questions to pin down the story." Never list features in a caption
+- **Captions state one fact the audience needs.** "Orders ship two days faster from the new site," not "A new era of speed for our customers." Never list features in a caption
 - **Mock content tells the same story.** A mock slide, chat, or screen inside a film carries real claims that connect to the film's point, not filler such as "Sales are up"
 - **Rebuild product screens natively.** Never paste a screenshot into a film; recreate it in the theme with a `module` scene
 - **Hold key numbers 2 s or more.** A viewer must read every number before it moves

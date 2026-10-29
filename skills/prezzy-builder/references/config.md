@@ -19,7 +19,9 @@ my-deck/
 ```yaml
 title: Q3 warehouse review
 goal: Win approval for the second warehouse      # one sentence
-audience: Board, 40 minutes, presented live
+audience: >                                       # who they are, what they know, what is new to them
+  The board, presented live in 40 minutes. They know the business and last
+  year's plan; the demand data and the site options are new to them
 narrative: >                                       # one paragraph, the argument end to end
   Demand outgrew the first warehouse in May...
 storyline:                                         # page order; one takeaway each

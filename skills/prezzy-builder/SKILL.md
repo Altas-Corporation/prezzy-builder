@@ -35,7 +35,7 @@ Start a new deck folder with `prezzy new <folder>`, then fill `deck.yaml`; `chec
 
 **Story** (`references/storyline.md` teaches each rule; read it before writing any title)
 
-- Know the audience: what they already know, what they don't, and what they must decide. Write in their terms, never in the argument's labels ("the question for the board")
+- Know the audience, everyone the deck must work for: what they already know, what is new to them, and what they must decide. Never repeat what they know without a purpose, such as framing an unfamiliar topic. Write in their terms, never in the argument's labels ("the question for the board")
 - Lead with the answer: one governing thought in `goal`, stated early, then proved
 - Open with situation, complication, and question, then answer it
 - Each title is the page's conclusion in one sentence, with the number that proves it. Read alone, in order, the titles make the whole argument
