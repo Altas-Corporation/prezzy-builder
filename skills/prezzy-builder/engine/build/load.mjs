@@ -206,7 +206,9 @@ function resolvePage(cfg, ctx) {
     case 'big-number': {
       const list = cfg.numbers;
       if (!Array.isArray(list) || list.length < 2 || list.length > 4) { errors.push(W('numbers: needs 2 to 4 items of { number, label }')); break; }
-      const span = G.columns / list.length, nr = ctx.theme.text.number, top = G(1, 4).y;
+      const span = G.columns / list.length, nr = ctx.theme.text.number, lr = ctx.theme.text.label;
+      // the number and a two-line label sit centered in the body rows, so the block never leaves an empty band below it
+      const body = G(1, 3, 1, 5), block = Math.ceil(nr.size * nr.lineHeight) + 24 + Math.ceil(lr.size * lr.lineHeight) * 2, top = Math.round(body.y + (body.h - block) / 2);
       list.forEach((it, i) => {
         keysOf(it, ['number', 'label'], W(`numbers[${i + 1}]`), errors);
         const col = G(1 + i * span, 3, span, 4), w = Math.floor(span) * G.cw + (Math.floor(span) - 1) * G.gutter;

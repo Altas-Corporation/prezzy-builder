@@ -71,7 +71,7 @@ Ask it of every page, chart, caption, and line. If the answer isn't already on t
 - **One name for each thing,** used the same way on every page
 - **Parallel lines.** Lines in one list answer the same question with the same measure and the same grammar: "four in ten orders ship next day" beside "one in ten orders ship next day", never beside "12 miles from the port". This holds at every level: titles, list items, labels, and captions
 - **Say each thing once.** A page that repeats an earlier one is cut or rebuilt
-- **Close on the decision or the next steps,** with owners and dates where known. Never close on a recap or a thank-you page
+- **Close on the decision or the next steps,** with owners and dates where known. The closing page's title states the decision, and its body lists what happens next, each step with its date or owner. Its supporting evidence sits on earlier pages; don't restate those figures. Never close on a recap or a thank-you page
 
 ## 9. Check before anyone sees it
 
