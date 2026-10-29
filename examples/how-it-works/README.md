@@ -2,7 +2,7 @@
 
 ![The animation from page 3](how-it-works.gif)
 
-A 5-page presentation for non-technical leaders that explains what prezzy-builder does. A fresh agent with the prezzy-builder skill built it from the one prompt below, without seeing any earlier version, then took one round of feedback.
+A 5-page presentation for non-technical leaders that explains what prezzy-builder does. A fresh agent with the prezzy-builder skill built it from the one prompt below, without seeing any earlier version, then took the edits listed at the end.
 
 To view it, build it and open `dist/deck.html`:
 
@@ -37,6 +37,9 @@ No company names. Colors: white, navy #0F1E33, and one blue #0A5CB8 for the thin
 3. **One film.** Page 3 is a full-page film. [`film.yaml`](films/how-it-works/film.yaml) lists the five steps, which play straight through on one click. Each step carries a title that states one fact. No built-in film item can type text or move a continuous camera, so those motions live in one small custom scene, [`flow.js`](films/how-it-works/scenes/flow.js). The sample sales review inside the film makes real claims that answer the chat's question, and its figures reconcile.
 4. **Build and review.** The agent built the deck, read images of every page, transition, and film step, and revised until they looked finished.
 
-## One round of feedback
+## Edits after the first build
 
-The cover was a single line on a half-empty page. The user asked for it to preview the deck's promise, so the agent added the one-sentence request joined to the file it becomes.
+The deck above is not a one-shot result. After the blind build:
+
+- **The agent** added a cover graphic, the one-sentence request joined to the file it becomes, after the user found the cover half-empty
+- **Review edits** moved the film's footnote clear of the chat, made scrolled chat bubbles fade instead of being cut off, redrew the second sample slide as four regional lines, and centered the sample takeaways on their charts
