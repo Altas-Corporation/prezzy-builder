@@ -11,12 +11,13 @@ Write the storyboard and get it approved. One line per scene:
 - **Every scene answers "why am I seeing this?"** Cut any scene that doesn't move the page's takeaway
 - **One idea per scene.** The main point gets the most time
 - **Literal visuals.** Dots are orders, bars are weeks. No icons, cartoons, or decoration
+- **A full-page film captions every scene.** The `film` layout has no page title, so each scene carries one caption, in the same place and role, stating that scene's one fact. Under a page title, the title does that job
 - **Captions state one fact the audience needs.** "It asks three questions before writing anything," not "It asks a few questions to pin down the story." Never list features in a caption
 - **Mock content tells the same story.** A mock slide, chat, or screen inside a film carries real claims that connect to the film's point, not filler such as "Sales are up"
 - **Rebuild product screens natively.** Never paste a screenshot into a film; recreate it in the theme with a `module` scene
 - **Hold key numbers 2 s or more.** A viewer must read every number before it moves
-- **Use the full frame.** Fill areas completely, left to right
-- **Keep every frame clean, including mid-motion.** Nothing overlaps or is cut off. Text that scrolls or slides fades out at the edge of its area instead of being sliced. Captions and footnotes keep a clear zone that the camera never moves content into
+- **Use the full frame.** Size the subject to the frame at every hold. A narrow subject, such as a chat window, sits beside what it produces or the camera moves in on it; it is never a strip in a wide, empty frame
+- **Keep every frame clean, including mid-motion.** Nothing overlaps or is cut off, including a box's border: a zoom frames whole objects. Text that scrolls or slides fades out at the edge of its area instead of being sliced. Captions and footnotes keep a clear zone that the camera never moves content into
 
 ## film.yaml
 
@@ -43,7 +44,7 @@ Coordinates are pixels inside the film's frame, from its top-left corner. The fr
 ### Timing
 
 - **Scenes play back to back.** Item times count from the start of their scene
-- **Holds are automatic.** The film pauses at the end of every scene except the last. `hold: false` lets a scene run into the next without a click
+- **Holds are automatic.** The film pauses at the end of every scene except the last. `hold: false` lets a scene run into the next without a click. For a film that plays straight through, set it on every scene but the last
 - **Items fade.** An item fades in over 0.5 s at `in`, and out at `out`. Without `out`, it stays until the scene ends, then fades as the next scene starts
 - **Items at `in: 0` are on screen when the page arrives; use them so a film page never lands empty.** This applies to the first scene, and `in` defaults to 0. An item's own motion (`dur`) still runs from 0
 - **`keep: true`** keeps an item on screen, unchanged, until its own `out` or the end of the film

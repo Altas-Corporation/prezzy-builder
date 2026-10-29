@@ -32,4 +32,6 @@ Slot text uses these roles: `title` and `eyebrow` as named, `heading` for box he
 | `film` | `film` (the whole page) | A film that owns the whole page |
 | `free` | none: `elements` only | Imported PPTX pages, and pages no layout fits |
 
+For a header over your own drawing, use `title-body` with no `body` and place the drawing in `elements`.
+
 Every layout also accepts `elements` (see `config.md`).
