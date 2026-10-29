@@ -1,18 +1,23 @@
-title: Northwall Climbing, fifth gym shortlist
-goal: Leadership trusts the agent's shortlist and takes Alder Falls forward as the first town to visit for a fifth gym
-audience: Northwall leadership team, presented live in a few minutes; they know our four gyms, not how the agent worked
+title: Where Northwall should open its fifth gym
+goal: Trust the agent's shortlist and look first at Alder Falls, the strongest of the 9 towns that pass both tests
+audience: Northwall Climbing's leadership team. One full-page animation of about one minute that plays on open, no presenter needed
 narrative: >
-  Northwall runs four climbing gyms and wants a fifth. A town qualifies if it has 40,000
-  or more people and no climbing gym within 25 miles. For each of the 120 towns in our
-  region, a research agent found the nearest climbing gym in a search, confirmed the
-  gym's address on its own site, and read the population from the town's statistics
-  page, then wrote one row per town. 10 towns have 40,000 or more people; Bittern Ford
-  then fails the distance test, with a gym 8 miles away, leaving 9. Alder Falls is the
-  largest of the 9, with 61,200 people and the nearest gym 31 miles away, so it is the
-  first town to visit; Kestrel Bay and Marrow Hill come next.
+  Northwall runs four gyms and wants a fifth. A town qualifies with 40,000 or more people and no climbing
+  gym within 25 miles. For each of 120 towns in the region, a research agent searched for nearby gyms,
+  read the nearest gym's page for its address and the town's page for its population, and wrote one row
+  per town. Applying the people test leaves 10 towns; the distance test drops Bittern Ford, leaving 9.
+  Alder Falls is the strongest of the 9, with 61,200 people and its nearest gym 31 miles away; Kestrel
+  Bay and Marrow Hill come next.
+# Answers chosen on the user's behalf (user away during the build):
+# - Path: net new; the request already settles goal, audience, story order and look, so stages 1 to 3 are taken from it
+# - Density: a short film that must read without a speaker; one fact per caption
+# - "Strongest" means the most people among the towns that pass both tests (matches the user's order: Alder Falls, Kestrel Bay, Marrow Hill)
+# - "No climbing gym within 25 miles" counts any climbing gym, Northwall's own included (towns.csv nearest_gym)
+# - Towns that fail a test fade to a faint tint in place rather than vanish, so the survivors read against all 120
+# - Rebuilt pages use the user's three colors plus navy tints, not the gym's own orange
 storyline:
   - page: 01-film
-    takeaway: Of 120 towns, 9 pass both tests, and Alder Falls, with 61,200 people and the nearest gym 31 miles away, is the first town to visit
+    takeaway: Of 120 towns, 9 pass both tests and Alder Falls is the strongest
 settings:
-  transitions: auto
+  transitions: none
   pageNumbers: false

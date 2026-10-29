@@ -1,0 +1,77 @@
+seed: 7
+fps: 60
+background: bg
+data: [../../data/towns.csv]
+scenes:
+  - id: gyms
+    duration: 4.5
+    hold: false
+    module: scenes/story.js
+    items:
+      - { id: cap-gyms, type: text, role: title, text: "Where should we open our fifth gym?", at: [120, 96], width: 1680, fixed: true, in: 0, out: 4.0 }
+  - id: tests
+    duration: 4.5
+    hold: false
+    module: scenes/story.js
+    items:
+      - { id: cap-tests, type: text, role: title, text: "A town must pass two tests", at: [120, 96], width: 1680, fixed: true, in: 0, out: 4.0 }
+  - id: search
+    duration: 5.5
+    hold: false
+    module: scenes/story.js
+    items:
+      - { id: cap-search, type: text, role: title, text: "An agent searched for climbing gyms near each town", at: [120, 96], width: 1680, fixed: true, in: 0, out: 5.0 }
+  - id: gym-page
+    duration: 5
+    hold: false
+    module: scenes/story.js
+    items:
+      - { id: cap-gym-page, type: text, role: title, text: "It read the nearest gym's page for its address", at: [120, 96], width: 1680, fixed: true, in: 0, out: 4.5 }
+  - id: town-page
+    duration: 5
+    hold: false
+    module: scenes/story.js
+    items:
+      - { id: cap-town-page, type: text, role: title, text: "It read the town's page for its population", at: [120, 96], width: 1680, fixed: true, in: 0, out: 4.5 }
+  - id: first-row
+    duration: 5
+    hold: false
+    module: scenes/story.js
+    items:
+      - { id: cap-first-row, type: text, role: title, text: "It put the three values in the town's row", at: [120, 96], width: 1680, fixed: true, in: 0, out: 4.5 }
+      - { id: source, type: text, role: footnote, text: "Source: the research agent's table of 120 towns, built last month", at: [120, 1010], fixed: true, keep: true, in: 0 }
+  - id: fill
+    duration: 7.5
+    hold: false
+    module: scenes/story.js
+    items:
+      - { id: cap-fill, type: text, role: title, text: "It filled one row per town, 120 rows in all", at: [120, 96], width: 1680, fixed: true, in: 0, out: 7.0 }
+  - id: dots
+    duration: 4.5
+    hold: false
+    module: scenes/story.js
+    items:
+      - { id: cap-dots, type: text, role: title, text: "The 120 rows become 120 dots, one per town", at: [120, 96], width: 1680, fixed: true, in: 0, out: 4.0 }
+  - id: people-test
+    duration: 5
+    hold: false
+    module: scenes/story.js
+    items:
+      - { id: cap-people-test, type: text, role: title, text: "First test: 10 towns have 40,000 or more people", at: [120, 96], width: 1680, fixed: true, in: 0, out: 4.5 }
+  - id: distance-test
+    duration: 5
+    hold: false
+    module: scenes/story.js
+    items:
+      - { id: cap-distance-test, type: text, role: title, text: "Second test: Bittern Ford is 8 miles from a gym", at: [120, 96], width: 1680, fixed: true, in: 0, out: 4.5 }
+  - id: nine
+    duration: 5.5
+    hold: false
+    module: scenes/story.js
+    items:
+      - { id: cap-nine, type: text, role: title, text: "9 of the 120 towns pass both tests", at: [120, 96], width: 1680, fixed: true, in: 0, out: 5.0 }
+  - id: answer
+    duration: 6
+    module: scenes/story.js
+    items:
+      - { id: cap-answer, type: text, role: title, text: "Alder Falls is the strongest of the 9 towns", at: [120, 96], width: 1680, fixed: true, in: 0 }
