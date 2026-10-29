@@ -1,10 +1,7 @@
-layout: two-column
+layout: chart-takeaway
 eyebrow: Second depot
 title: Riverside's lease costs $5 a rental, half the next-best site
-left: { type: bar, data: data/sites.csv, x: site, y: lease_per_rental, highlight: Riverside, format: '$,', title: 'Lease cost per rental at full use' }
-right:
-  - '**Riverside:** four in ten rides start near it'
-  - '**Central station:** two in ten rides start near it'
-  - '**North park:** one in ten rides start near it'
+chart: { type: bar, data: data/sites.csv, x: site, y: lease_per_rental, highlight: Riverside, format: '$,', title: 'Lease cost per rental at full use' }
+takeaway: 'Riverside also sits where four in ten rides start, against two in ten at Central station and one in ten at North park.'
 footnote: 'Monthly lease over expected monthly rentals at full use: $8,000 over 1,600, $11,000 over 1,100, $6,500 over 500. Agent quotes, September 2026'
 transition: cut

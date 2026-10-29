@@ -26,7 +26,8 @@ const CAPTIONS = [ // [starts at T, text]
 ];
 // sample sales review: regional growth, $M (sums to 40.0; West + South = 26.0 = 65%)
 const REGIONS = [["West", 14.2], ["South", 11.8], ["East", 7.9], ["Central", 6.1]];
-const Q_WS = [5.8, 6.3, 6.7, 7.2], Q_EC = [4.9, 3.1, 2.8, 3.2]; // quarterly, sum to 26.0 and 14.0
+// quarterly growth by region, $M: each row sums to its total in REGIONS
+const Q_REGION = [["West", [3.0, 3.4, 3.7, 4.1], true], ["South", [2.8, 2.9, 3.0, 3.1], true], ["East", [2.6, 1.8, 1.6, 1.9], false], ["Central", [2.3, 1.3, 1.2, 1.3], false]];
 
 const CHAT = { x: 340, y: 316, w: 1240, h: 650 };
 const PANEL = { x: 760, y: 360, w: 1080, h: 560 };
@@ -69,7 +70,7 @@ function header(ctx, eyebrow, title, n) {
   text(ctx, eyebrow, "eyebrow", 150, 96);
   let y = 149;
   for (const l of balanced(ctx, title, "title", 1416)) { text(ctx, l, "title", 120, y); y += lh("title"); }
-  text(ctx, "Source: finance system, full year", "footnote", 120, 960);
+  text(ctx, "Source: finance system, full year", "footnote", 120, 1010); // footnote row: kept clear of everything the camera frames
 }
 function bars(ctx, data, box, hi, max) {
   const n = data.length, bw = box.w / n * 0.6, base = box.y + box.h - 40;
@@ -81,8 +82,8 @@ function bars(ctx, data, box, hi, max) {
   });
   ctx.fillStyle = C.ink; ctx.fillRect(box.x, base, box.w, 2);
 }
-function takeaway(ctx, s, y = 400) {
-  for (const l of wrap(ctx, s, "body", 544)) { text(ctx, l, "body", 1256, y); y += lh("body"); }
+function takeaway(ctx, s, y = 560) { // centered on the chart beside it
+  for (const l of balanced(ctx, s, "body", 544)) { text(ctx, l, "body", 1256, y); y += lh("body"); }
 }
 const SLIDES = [
   (ctx) => {
@@ -92,19 +93,21 @@ const SLIDES = [
     takeaway(ctx, "Together they added $26.0M of the $40.0M total");
   },
   (ctx) => {
-    header(ctx, "Sales review", "West and South grew more each quarter, from $5.8M to $7.2M", 2);
-    text(ctx, "Quarterly sales growth, $M", "label", 120, 324);
-    const box = { x: 170, y: 420, w: 760, h: 400 }, ys = (v) => box.y + box.h - box.h * (v - 2) / 6;
+    header(ctx, "Sales review", "Only West and South grew every quarter", 2);
+    text(ctx, "Sales growth by region and quarter, $M", "label", 120, 324);
+    const box = { x: 200, y: 420, w: 760, h: 400 }, ys = (v) => box.y + box.h - box.h * v / 4.5;
     const xs = (i) => box.x + i * box.w / 3;
-    for (const [vals, col, name, dy] of [[Q_EC, C.muted, "East and Central", 18], [Q_WS, C.accent, "West and South", -50]]) {
-      ctx.strokeStyle = col === C.accent ? C.accent : C.line; ctx.lineWidth = 6; ctx.lineJoin = ctx.lineCap = "round";
+    // light gridlines with their values, so each line reads against a scale
+    [1, 2, 3, 4].forEach((v) => { ctx.fillStyle = C.line; ctx.fillRect(box.x, ys(v), box.w, 1); text(ctx, "$" + v, "label", box.x - 24, ys(v) - 15, { align: "right" }); });
+    // muted lines first so the two that matter draw on top
+    for (const [name, vals, on] of [...Q_REGION].sort((a, b) => a[2] - b[2])) {
+      ctx.strokeStyle = on ? C.accent : C.line; ctx.lineWidth = on ? 6 : 5; ctx.lineJoin = ctx.lineCap = "round";
       ctx.beginPath(); vals.forEach((v, i) => (i ? ctx.lineTo(xs(i), ys(v)) : ctx.moveTo(xs(i), ys(v)))); ctx.stroke();
-      vals.forEach((v, i) => text(ctx, "$" + v.toFixed(1) + "M", "label", xs(i), ys(v) + dy, { align: "center", color: col }));
-      text(ctx, name, "label", xs(3) + 30, ys(vals[3]) - 15, { color: col });
+      text(ctx, `${name}  $${vals[3].toFixed(1)}M`, "label", xs(3) + 24, ys(vals[3]) - 15, { color: on ? C.accent : C.muted });
     }
-    ctx.fillStyle = C.ink; ctx.fillRect(120, box.y + box.h + 60, 1060, 2);
-    ["Q1", "Q2", "Q3", "Q4"].forEach((q, i) => text(ctx, q, "label", xs(i), box.y + box.h + 72, { align: "center", color: C.ink }));
-    takeaway(ctx, "East and Central slowed from $4.9M to $3.2M a quarter");
+    ctx.fillStyle = C.ink; ctx.fillRect(box.x, ys(0), box.w, 2);
+    ["Q1", "Q2", "Q3", "Q4"].forEach((q, i) => text(ctx, q, "label", xs(i), ys(0) + 12, { align: "center", color: C.ink }));
+    takeaway(ctx, "East and Central both fell after the first quarter");
   },
   (ctx) => {
     header(ctx, "Sales review", "East and Central added $14.0M, 35% of this year's growth", 3);
@@ -176,7 +179,9 @@ function chat(ctx, T) {
     if (p <= 0) return;
     const w = ctx.measureText(s).width + 48, you = who === "you";
     const b = { x: you ? B.x + B.w - 32 - w : B.x + 32, y: top + i * step - scroll + 10 * (1 - p), w, h: bh };
-    ctx.save(); ctx.globalAlpha *= p;
+    // a bubble fades as it nears either edge of the message area, so none is ever shown cut in half
+    const edge = Math.min(1, Math.max(0, (b.y - (B.y + 66)) / 24), Math.max(0, 1 + (inp.y - 20 - (b.y + bh)) / 24));
+    ctx.save(); ctx.globalAlpha *= p * edge;
     rrect(ctx, b, 20, you ? C.ink : C.line);
     text(ctx, s, "body", b.x + 24, b.y + 11.6, { color: you ? C.bg : C.ink });
     ctx.restore();
@@ -279,6 +284,6 @@ export function draw(ctx, t, api) {
     text(ctx, s, "title", 120, 149);
     ctx.restore();
   });
-  text(ctx, "Sample request and figures, for illustration", "footnote", 120, 960);
+  text(ctx, "Sample request and figures, for illustration", "footnote", 120, 1010); // footnote row: kept clear of everything the camera frames
   ctx.restore();
 }
