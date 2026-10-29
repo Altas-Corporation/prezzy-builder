@@ -12,6 +12,8 @@ node ../../skills/prezzy-builder/engine/cli.mjs build .
 
 ## The prompt
 
+Also in [`inputs/PROMPT.md`](inputs/PROMPT.md).
+
 ```text
 Make a 5-page presentation that shows a CEO and their leadership team how prezzy-builder works. They are not technical, and I'll present it live in about 5 minutes.
 

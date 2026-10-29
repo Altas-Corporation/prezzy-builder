@@ -1,6 +1,6 @@
 # Example: Fernhill Bikes
 
-An 8-page board deck for a fictional bike rental company, asking the board to approve a second depot. It is one-shot: a fresh agent with the prezzy-builder skill built it from the prompt below and the files in [`inputs/`](inputs), without seeing any earlier version or this folder, and nobody edited its files afterward. It uses all four transition types, six of the eleven layouts, and one animation, so it is also the reference to copy from. Every name and number in it is made up.
+An 8-page board deck for a fictional bike rental company, asking the board to approve a second depot. It is one-shot: a fresh agent with the prezzy-builder skill built it from the prompt below and the files in [`inputs/`](inputs), without seeing any earlier version or this folder. One file was edited by hand afterward, listed at the end. It uses all four transition types, six of the eleven layouts, and one animation, so it is also the reference to copy from. Every name and number in it is made up.
 
 To view it, build it and open `dist/deck.html`:
 
@@ -47,3 +47,7 @@ The agent built this deck with an earlier version of the skill. Two later engine
 
 - The decision page's timeline sits centered on the page
 - Only the refused rentals' bar is red, not the facts listed under it
+
+One edit was made by hand after the build, at the user's request:
+
+- The film's weekly rentals sit on one evenly spaced eight-week axis, with the move marked by a line between week 4 and week 5, in place of two separate charts (`films/idle-move/film.yaml`)

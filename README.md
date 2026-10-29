@@ -62,7 +62,8 @@ To present, open `dist/deck.html`:
 
 ## Examples
 
-- [Fernhill Bikes](examples/fernhill-bikes): a board deck asking a fictional bike rental company's board to approve a second depot, using every transition type, six layouts, and an animation, built in one shot from one prompt
+- [How prezzy-builder works](examples/how-it-works): the five-page explainer whose animation leads this page, built in one shot from one prompt
+- [Fernhill Bikes](examples/fernhill-bikes): a board deck asking a fictional bike rental company's board to approve a second depot, using every transition type, six layouts, and an animation, built in one shot from one prompt with one later edit
 - [Northwall's next gym](examples/northwall-next-gym): a one-minute film that rebuilds the web pages a research agent read, then turns its table into a shortlist of towns, built in one shot from one prompt
 - [Corlett's next 10 fast chargers](examples/corlett-next-chargers): a 72-second film with no slides, where one map zooms from the US into Arizona's counties and onto a highway to place 10 chargers, then pulls back out
 
