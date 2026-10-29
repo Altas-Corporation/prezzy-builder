@@ -2,7 +2,7 @@
 
 ![The animation from page 3](how-it-works.gif)
 
-A 5-page presentation for non-technical leaders that explains what prezzy-builder does. A fresh agent with the prezzy-builder skill built it from the one prompt below, without seeing any earlier version, then took the edits listed at the end.
+A 5-page presentation for non-technical leaders that explains what prezzy-builder does. It is one-shot: a fresh agent with the prezzy-builder skill built it from the one prompt below, without seeing any earlier version or this folder, and nobody edited it afterward.
 
 To view it, build it and open `dist/deck.html`:
 
@@ -32,14 +32,8 @@ No company names. Colors: white, navy #0F1E33, and one blue #0A5CB8 for the thin
 
 ## How the prompt became this deck
 
-1. **Story first.** Following the skill's storyline method, the agent wrote the goal, narrative, and one takeaway per page into [`deck.yaml`](deck.yaml) before building anything. Read in order, the page titles make the whole argument.
+1. **Story first.** Following the skill's storyline method, the agent wrote the goal, narrative, and one takeaway per page into [`deck.yaml`](deck.yaml) before building anything, with the answers it chose on the user's behalf noted beside them. Read in order, the page titles make the whole argument.
 2. **One settings file per page.** Each page in [`pages/`](pages) names a layout and fills its slots. The theme in [`theme.yaml`](theme.yaml) holds every color and text size, including the three colors from the prompt.
-3. **One film.** Page 3 is a full-page film. [`film.yaml`](films/how-it-works/film.yaml) lists the five steps, which play straight through on one click. Each step carries a title that states one fact. No built-in film item can type text or move a continuous camera, so those motions live in one small custom scene, [`flow.js`](films/how-it-works/scenes/flow.js). The sample sales review inside the film makes real claims that answer the chat's question, and its figures reconcile.
-4. **Build and review.** The agent built the deck, read images of every page, transition, and film step, and revised until they looked finished.
-
-## Edits after the first build
-
-The deck above is not a one-shot result. After the blind build:
-
-- **The agent** added a cover graphic, the one-sentence request joined to the file it becomes, after the user found the cover half-empty
-- **Review edits** moved the film's footnote clear of the chat, made scrolled chat bubbles fade instead of being cut off, redrew the second sample slide as four regional lines, and centered the sample takeaways on their charts
+3. **One film.** Page 3 is a full-page film. [`film.yaml`](films/flow/film.yaml) lists the five steps, which play straight through on one click. Each step has one caption, where a page title would sit. The chat, the settings, and the sample slides are drawn in one custom scene, [`flow.js`](films/flow/scenes/flow.js).
+4. **One set of sample figures.** The sample sales review reads its numbers from [`data/sales-growth.csv`](data/sales-growth.csv), so the chart on page 1, the slides in the film, and the settings on page 4 agree.
+5. **Build and review.** The agent built the deck, read images of every page, transition, and film step, and revised until they met the skill's rules.

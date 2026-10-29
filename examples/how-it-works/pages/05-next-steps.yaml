@@ -1,0 +1,22 @@
+layout: title-body
+eyebrow: Next steps
+title: Try it on one upcoming review; you approve the story and every number first
+transition: cut
+elements:
+  - { id: lh, text: You stay in control, role: heading, area: [1, 3, 6, 1] }
+  - { id: lc1, shape: rect, x: 120, y: 438, w: 828, h: 128, fill: bg, stroke: line, radius: 12, override: three equal cards over rows 4 to 7 }
+  - { id: l1, text: You approve the storyline before any page is built, role: body, valign: middle, x: 152, y: 438, w: 772, h: 128, override: inset in its card }
+  - { id: lc2, shape: rect, x: 120, y: 590, w: 828, h: 128, fill: bg, stroke: line, radius: 12, override: three equal cards over rows 4 to 7 }
+  - { id: l2, text: Every number cites a source you name, role: body, valign: middle, x: 152, y: 590, w: 772, h: 128, override: inset in its card }
+  - { id: lc3, shape: rect, x: 120, y: 742, w: 828, h: 128, fill: bg, stroke: line, radius: 12, override: three equal cards over rows 4 to 7 }
+  - { id: l3, text: No approved line is reworded without your say, role: body, valign: middle, x: 152, y: 742, w: 772, h: 128, override: inset in its card }
+  - { id: rh, text: Next steps, role: heading, color: accent, area: [7, 3, 6, 1] }
+  - { id: rc1, shape: rect, x: 972, y: 438, w: 828, h: 128, fill: bg, stroke: accent, radius: 12, override: three equal cards over rows 4 to 7 }
+  - { id: n1, text: "1", role: heading, color: accent, valign: middle, x: 1004, y: 438, w: 40, h: 128, override: step number inset in its card }
+  - { id: r1, text: Pick one leadership review in the next month, role: body, valign: middle, x: 1060, y: 438, w: 712, h: 128, override: inset in its card }
+  - { id: rc2, shape: rect, x: 972, y: 590, w: 828, h: 128, fill: bg, stroke: accent, radius: 12, override: three equal cards over rows 4 to 7 }
+  - { id: n2, text: "2", role: heading, color: accent, valign: middle, x: 1004, y: 590, w: 40, h: 128, override: step number inset in its card }
+  - { id: r2, text: Send the request and each number's source, role: body, valign: middle, x: 1060, y: 590, w: 712, h: 128, override: inset in its card }
+  - { id: rc3, shape: rect, x: 972, y: 742, w: 828, h: 128, fill: bg, stroke: accent, radius: 12, override: three equal cards over rows 4 to 7 }
+  - { id: n3, text: "3", role: heading, color: accent, valign: middle, x: 1004, y: 742, w: 40, h: 128, override: step number inset in its card }
+  - { id: r3, text: "Approve the story, then click through the file", role: body, valign: middle, x: 1060, y: 742, w: 712, h: 128, override: inset in its card }

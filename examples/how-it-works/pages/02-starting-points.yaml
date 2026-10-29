@@ -1,0 +1,20 @@
+layout: title-body
+eyebrow: Where it starts
+title: It can start from a PowerPoint file, a video, or nothing at all
+transition: cut
+elements:
+  - { id: c1, shape: rect, x: 120, y: 324, w: 970, h: 166, fill: bg, stroke: line, radius: 12, override: three equal cards over rows 3 to 7 }
+  - { id: c1-h, text: A PowerPoint file, role: heading, x: 160, y: 354, w: 890, h: 44, override: inset in its card }
+  - { id: c1-b, text: "Each slide is rebuilt to match the original, then tidied", role: body, x: 160, y: 408, w: 890, h: 45, override: inset in its card }
+  - { id: c2, shape: rect, x: 120, y: 514, w: 970, h: 166, fill: bg, stroke: line, radius: 12, override: three equal cards over rows 3 to 7 }
+  - { id: c2-h, text: A video, role: heading, x: 160, y: 544, w: 890, h: 44, override: inset in its card }
+  - { id: c2-b, text: "The video plays inside the file, one scene per click", role: body, x: 160, y: 598, w: 890, h: 45, override: inset in its card }
+  - { id: c3, shape: rect, x: 120, y: 704, w: 970, h: 166, fill: bg, stroke: line, radius: 12, override: three equal cards over rows 3 to 7 }
+  - { id: c3-h, text: Nothing at all, role: heading, x: 160, y: 734, w: 890, h: 44, override: inset in its card }
+  - { id: c3-b, text: "It asks about your audience, then drafts the story", role: body, x: 160, y: 788, w: 890, h: 45, override: inset in its card }
+  - { id: a1, shape: line, from: [1114, 407], to: [1326, 590], color: muted, stroke: 3, override: joins card 1 to the file }
+  - { id: a2, shape: line, from: [1114, 597], to: [1326, 597], color: muted, stroke: 3, override: joins card 2 to the file }
+  - { id: a3, shape: line, from: [1114, 787], to: [1326, 604], color: muted, stroke: 3, override: joins card 3 to the file }
+  - { id: doc, shape: path, d: "M1358 377 H1630 L1698 445 V757 H1358 Z", fill: bg, stroke: accent, override: the file centered in columns 9 to 12 }
+  - { id: doc-fold, shape: path, d: "M1630 377 V445 H1698", stroke: accent, override: the file's folded corner }
+  - { id: doc-name, text: One finished file, role: heading, color: accent, align: center, x: 1256, y: 785, w: 544, h: 44, override: centered under the file }

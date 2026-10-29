@@ -1,0 +1,28 @@
+layout: title-body
+eyebrow: How prezzy-builder works
+title: Describe a presentation in plain words and get back one finished file
+elements:
+  # left: the file, showing its first page (illustrative sales review, data/sales-growth.csv)
+  - { id: file, shape: rect, x: 120, y: 324, w: 828, h: 546, fill: bg, stroke: line, radius: 12, override: card spans grid rows 3 to 7 }
+  - { id: mini, shape: rect, x: 160, y: 364, w: 748, h: 421, fill: bg, stroke: line, radius: 4, override: first page inset in the file card }
+  - { id: mini-title, text: West and South drove 65% of sales growth, role: label, color: ink, x: 196, y: 396, w: 676, h: 32, override: inset in the mini page }
+  - { id: bar-w, shape: rect, x: 196, y: 490, w: 100, h: 230, fill: accent, override: mini chart bar to scale }
+  - { id: bar-s, shape: rect, x: 342, y: 531, w: 100, h: 189, fill: accent, override: mini chart bar to scale }
+  - { id: bar-e, shape: rect, x: 488, y: 623, w: 100, h: 97, fill: line, override: mini chart bar to scale }
+  - { id: bar-n, shape: rect, x: 634, y: 646, w: 100, h: 74, fill: line, override: mini chart bar to scale }
+  - { id: bar-c, shape: rect, x: 780, y: 665, w: 100, h: 55, fill: line, override: mini chart bar to scale }
+  - { id: lab-w, text: West, role: label, align: center, x: 176, y: 732, w: 140, h: 32, override: label under its bar }
+  - { id: lab-s, text: South, role: label, align: center, x: 322, y: 732, w: 140, h: 32, override: label under its bar }
+  - { id: lab-e, text: East, role: label, align: center, x: 468, y: 732, w: 140, h: 32, override: label under its bar }
+  - { id: lab-n, text: North, role: label, align: center, x: 614, y: 732, w: 140, h: 32, override: label under its bar }
+  - { id: lab-c, text: Central, role: label, align: center, x: 760, y: 732, w: 140, h: 32, override: label under its bar }
+  - { id: file-name, text: Sales review, role: heading, x: 160, y: 806, w: 400, h: 44, override: name under the page inside the card }
+  - { id: file-pages, text: 5 pages in one file, role: label, align: right, x: 548, y: 812, w: 360, h: 32, override: beside the file name }
+  # right: what the file does
+  - { id: h1, text: Opens by double-click, role: heading, x: 1114, y: 324, w: 686, h: 44, override: three groups spread over rows 3 to 7 }
+  - { id: b1, text: "It runs in the browser every laptop already has, with nothing to install", role: body, x: 1114, y: 378, w: 686, h: 90, override: under its heading }
+  - { id: h2, text: Works offline, role: heading, x: 1114, y: 525, w: 686, h: 44, override: three groups spread over rows 3 to 7 }
+  - { id: b2, text: "Every chart and animation is inside the file, so no internet is needed", role: body, x: 1114, y: 579, w: 686, h: 90, override: under its heading }
+  - { id: h3, text: Moves one click at a time, role: heading, x: 1114, y: 726, w: 686, h: 44, override: three groups spread over rows 3 to 7 }
+  - { id: b3, text: "Each click shows the next page, so you set the pace as you talk", role: body, x: 1114, y: 780, w: 686, h: 90, override: under its heading }
+footnote: "Example file: an illustrative sales review; its figures are made up"

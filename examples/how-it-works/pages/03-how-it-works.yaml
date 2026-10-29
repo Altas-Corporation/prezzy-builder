@@ -1,0 +1,3 @@
+layout: film
+film: { src: films/flow }
+transition: cut

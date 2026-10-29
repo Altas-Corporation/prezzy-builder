@@ -1,0 +1,11 @@
+seed: 3
+fps: 60
+background: bg
+data: [../../data/sales-growth.csv]
+# one continuous drawing; plays straight through on the click that brings the page
+scenes:
+  - { id: request, duration: 5.5, hold: false, module: scenes/flow.js }
+  - { id: questions, duration: 10, hold: false, module: scenes/flow.js }
+  - { id: settings, duration: 8, hold: false, module: scenes/flow.js }
+  - { id: fold, duration: 6.5, hold: false, module: scenes/flow.js }
+  - { id: open, duration: 10, module: scenes/flow.js }

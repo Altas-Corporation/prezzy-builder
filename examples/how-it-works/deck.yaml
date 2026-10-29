@@ -1,26 +1,30 @@
 title: How prezzy-builder works
-goal: >
-  You can describe a presentation in plain words and get back one finished file that opens by
-  double-click, works offline, and moves one click at a time, while you keep control of the story and the numbers
-audience: CEO and leadership team, not technical, about 5 minutes, presented live
+goal: You describe a presentation in plain words and get back one finished file, and you stay in control of the story and the numbers
+audience: CEO and leadership team, not technical; presented live in about 5 minutes, so each page holds one exhibit
 narrative: >
-  Situation: leadership presentations are built by hand, page by page. Complication: that makes every
-  draft slow and every late change risky. Question: what changes with prezzy-builder? Answer: you
-  describe the presentation in plain words and get back one finished file. It starts from a PowerPoint
-  file, a video, or one sentence; the film shows a one-sentence request becoming a five-page file; each
-  page is four plain settings, so a late change stays on its page; and you decide the story and every
-  number before anything is built.
+  Describe it in plain words and you get back one file that opens by double-click, works offline,
+  and moves one click at a time. It can start from a PowerPoint file, a video, or nothing at all.
+  It asks who is in the room, what they must decide, and how long they have, writes each page as a
+  few plain settings, and folds the pages into one file. Because each page is its own settings, a
+  late change touches only that page. You approve the story and every number, so the next step is
+  to try it on one upcoming review.
+# Decisions made on the user's behalf (user was away; recommended answers chosen):
+# - Path: net new (no PowerPoint file or video supplied)
+# - Density: a decision presented live, one exhibit per page
+# - Arc: answer first (what you get), how it starts, how it works (film), why late changes are cheap, close on next steps
+# - Sample content: an illustrative five-page sales review; every figure on it is made up and labeled as an example
+# - Banned: company names. Palette: white, navy, one blue; grays are navy tints for muted text and hairlines
 storyline:
-  - page: 01-cover
+  - page: 01-what-you-get
     takeaway: Describe a presentation in plain words and get back one finished file
-  - page: 02-starts
-    takeaway: It starts from an existing PowerPoint file, an existing video, or one sentence
-  - page: 03-film
-    takeaway: A one-sentence request becomes a five-page file after three questions
+  - page: 02-starting-points
+    takeaway: It can start from a PowerPoint file, a video, or nothing at all
+  - page: 03-how-it-works
+    takeaway: A request becomes a short interview, a few plain settings per page, and one file
   - page: 04-late-change
-    takeaway: Each page is four plain settings, so a late change stays on one page of five
-  - page: 05-control
-    takeaway: You decide the story and every number before anything is built
+    takeaway: A late change touches only the page it is on; the other four stay as approved
+  - page: 05-next-steps
+    takeaway: Try it on one upcoming review; you approve the story and every number first
 settings:
   transitions: auto
   pageNumbers: true
