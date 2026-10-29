@@ -45,7 +45,7 @@ Coordinates are pixels inside the film's frame, from its top-left corner. The fr
 ### Timing
 
 - **Scenes play back to back.** Item times count from the start of their scene
-- **Holds are automatic.** The film pauses at the end of every scene except the last. `hold: false` lets a scene run into the next without a click. For a film that plays straight through, set it on every scene but the last
+- **Holds are automatic.** The film pauses at the end of every scene except the last. `hold: false` lets a scene run into the next without a click. For a film that plays straight through, set it on every scene but the last. On the first page, such a film plays as the file opens and holds on its last frame, with no clicks
 - **Items fade.** An item fades in over 0.5 s at `in`, and out at `out`. Without `out`, it stays until the scene ends, then fades as the next scene starts
 - **Items at `in: 0` are on screen when the page arrives; use them so a film page never lands empty.** This applies to the first scene, and `in` defaults to 0. An item's own motion (`dur`) still runs from 0
 - **`keep: true`** keeps an item on screen, unchanged, until its own `out` or the end of the film
@@ -79,7 +79,7 @@ When the item types can't express a scene, such as a replica of a product screen
   - { id: dashboard, duration: 6, module: scenes/dashboard.js }
 ```
 
-The module exports `draw(ctx, t, api)`, and optionally `setup(api)`, which runs once before frame 0. `t` is seconds from the scene's start. `api` holds `width`, `height`, `duration`, `scene` (the scene id), `sceneIndex` (0-based), `filmTime` (seconds from the film's start for this frame), `scenes` (every scene's `{ id, start, end }` in film seconds), `data`, `seg`, `hold`, `ease`, `rng` (seeded), `colors`, `roles`, and `text(ctx, str, role, x, y, { align, color })`.
+The module exports `draw(ctx, t, api)`, and optionally `setup(api)`, which runs once before frame 0. `t` is seconds from the scene's start. `api` holds `width`, `height`, `duration`, `scene` (the scene id), `sceneIndex` (0-based), `filmTime` (seconds from the film's start for this frame), `scenes` (every scene's `{ id, start, end }` in film seconds), `data`, `seg`, `hold`, `ease`, `rng` (seeded), `colors`, `roles`, and `text(ctx, str, role, x, y, { align, color })`, which draws on whatever canvas context it is given, including an offscreen one.
 
 A module fades in and out with its scene, except the first scene's, which is on screen from frame 0. Consecutive scenes on the same module file are one continuous drawing: no fade between them, so each click lands at full brightness. To draw a caption outside the camera from a module, wrap it in `ctx.save()`, `ctx.setTransform(1, 0, 0, 1, 0, 0)`, and `ctx.restore()`. Use `api.scene` or `api.filmTime` to tell those scenes apart, and read `api` inside `draw`, since `setup` runs once per scene.
 

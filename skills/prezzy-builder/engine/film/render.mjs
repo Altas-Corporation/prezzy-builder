@@ -219,12 +219,12 @@ const fam = Object.fromEntries(F.fonts.map((f) => [f.key, f.family]));
 const role = (r) => F.roles[r];
 const fontOf = (R) => R.weight + " " + R.size + "px '" + (fam[R.font] || R.font) + "'";
 const colorOf = (c) => F.colors[c] || c;
-function textLine(str, r, x, y, o = {}) {
+function textLine(str, r, x, y, o = {}, c = ctx) {
   const R = role(r);
-  ctx.font = fontOf(R); ctx.fillStyle = o.color || colorOf(R.color); ctx.textAlign = o.align || "left"; ctx.textBaseline = "alphabetic";
+  c.font = fontOf(R); c.fillStyle = colorOf(o.color || R.color); c.textAlign = o.align || "left"; c.textBaseline = "alphabetic";
   // top-anchored: put the baseline where a CSS line box of this role would
   const lh = R.size * (R.lineHeight || 1.2);
-  ctx.fillText(R.upper ? str.toUpperCase() : str, x, y + (lh - R.size) / 2 + R.size * 0.8);
+  c.fillText(R.upper ? str.toUpperCase() : str, x, y + (lh - R.size) / 2 + R.size * 0.8);
   return lh;
 }
 function wrap(str, r, width) {
@@ -354,7 +354,7 @@ async function setup() {
   }
   for (const m of F.modules) {
     const mod = await import("data:text/javascript;base64," + btoa(unescape(encodeURIComponent(m.src))));
-    const text = (c, str, r, x, y, o = {}) => textLine(str, r, x, y, o); // c is the same canvas context render uses
+    const text = (c, str, r, x, y, o = {}) => textLine(str, r, x, y, o, c); // c may be an offscreen canvas the module draws on
     m.api = { width: W, height: H, duration: m.duration, scene: m.id, sceneIndex: m.index, filmTime: m.start, scenes: F.scenes, data: F.data, seg, hold, ease, rng: mulberry32(F.seed * 1000 + m.index), colors: F.colors, roles: F.roles, text };
     if (mod.setup) await mod.setup(m.api);
     m.draw = mod.draw;
