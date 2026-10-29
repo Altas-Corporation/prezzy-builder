@@ -12,7 +12,7 @@ Write the storyboard and get it approved. One line per scene:
 - **One idea per scene.** The main point gets the most time
 - **Mute what a filter removes; don't delete it.** When a step rules items out, fade them to a faint tint and keep them in place, so the survivors read against the whole. The survivors take the accent
 - **Literal visuals.** Dots are orders, bars are weeks. No icons, cartoons, or decoration
-- **A full-page film captions every scene.** The `film` layout has no page title, so each scene carries one caption stating its one fact. Put it where a page's title sits, in the `title` role, and keep it still with `fixed: true` while the camera moves. The scene's subject fills the area below it. Under a page title, the title does that job
+- **A full-page film captions every scene.** The `film` layout has no page title, so each scene carries one caption stating its one fact. Put it where a page's title sits, in the `title` role, and keep it still with `fixed: true` while the camera moves. Give each caption an `out` half a second before its scene ends, so the next one never fades in over it. The scene's subject fills the area below it. Under a page title, the title does that job
 - **Captions state one fact the audience needs.** "It asks three questions before writing anything," not "It asks a few questions to pin down the story." Never list features in a caption
 - **Mock content tells the same story.** A mock slide, chat, or screen inside a film carries real claims that connect to the film's point, not filler such as "Sales are up"
 - **Rebuild product screens natively.** Never paste a screenshot into a film; recreate it in the theme with a `module` scene
