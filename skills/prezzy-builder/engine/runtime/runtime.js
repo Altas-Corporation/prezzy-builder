@@ -53,6 +53,14 @@
     };
     v.play().catch(() => {}); requestAnimationFrame(tick);
   };
+  // a film paused or scrubbed between holds sits in scene pos + 1; the next click finishes that scene
+  const mid = (v) => v.currentTime > v.stops[v.pos] + 0.05;
+  const scrub = (v, t, play) => {
+    v.pause(); v.playing = false;
+    v.currentTime = t = Math.min(Math.max(t, 0), v.duration);
+    v.pos = t >= v.duration - 0.05 ? v.stops.length - 1 : v.stops.findLastIndex((s) => s <= t + 0.05);
+    if (play && v.pos < v.stops.length - 1) playTo(v, v.pos + 1); else sync();
+  };
   // returns true when the click was spent on the video
   const videoNext = (v) => {
     if (!v) return false;
@@ -62,7 +70,7 @@
   };
   const videoBack = (v) => {
     if (!v) return false;
-    if (v.playing) { seek(v, v.pos); return true; }
+    if (v.playing || mid(v)) { seek(v, v.pos); return true; }
     if (v.pos > 0) { seek(v, v.pos - 1); return true; }
     return false;
   };
@@ -178,7 +186,7 @@
   count.style.width = `${count.scrollWidth + 2}px`;
   function sync() {
     if (!boxes) return;
-    const v = videoOf(pages[want]), n = scenesOf(pages[want]), at = v ? (v.playing ? v.target : v.pos) : 0;
+    const v = videoOf(pages[want]), n = scenesOf(pages[want]), at = v ? (v.playing ? v.target : v.pos + mid(v)) : 0;
     boxes.forEach((b, i) => {
       b.toggleAttribute('aria-current', i === want);
       b.classList.toggle('done', i < want);
@@ -186,16 +194,84 @@
     });
     count.textContent = `${want + 1} / ${pages.length}` + (n > 1 ? ` \u00b7 ${at ? `scene ${at} of ${n}` : `${n} scenes`}` : '');
   }
+  // ---- film controls: a row above the bar on film pages; play runs to the next hold, like a click ----
+  const ICON = { play: '<path d="M4 2.5v11l9-5.5z"/>', pause: '<path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/>' };
+  const vc = document.createElement('div');
+  vc.id = 'vc'; vc.hidden = true;
+  vc.innerHTML = '<button aria-label="Play"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"></svg></button><span class="t"></span>'
+    + '<div class="seek" role="slider" tabindex="0" aria-label="Film position" aria-valuemin="0"><div class="rail"></div><b></b><i></i></div><span class="t"></span>';
+  document.body.append(vc);
+  vc.style.bottom = `${18 + hud.offsetHeight + 8}px`;
+  vc.style.width = `${Math.max(480, hud.getBoundingClientRect().width)}px`;
+  const [playBtn, seekEl] = [vc.querySelector('button'), vc.querySelector('.seek')];
+  const [elapsed, total] = vc.querySelectorAll('.t'), rail = vc.querySelector('.rail'), fill = vc.querySelector('b'), knob = vc.querySelector('i');
+  const film = () => { const v = videoOf(pages[want]); return v && v.duration ? v : null; };
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  let shown = {};
+  const paint = () => {
+    const v = film();
+    vc.hidden = !v;
+    if (v) {
+      const t = v.currentTime, d = v.duration, k = `${t / d * 100}%`;
+      fill.style.width = k; knob.style.left = k;
+      if (shown.v !== v) { // holds cut small gaps in the rail, so the scene stops are visible
+        shown = { v };
+        rail.style.maskImage = v.stops.slice(1, -1).map((s) => `linear-gradient(90deg,#000 calc(${s / d * 100}% - 1.5px),transparent 0 calc(${s / d * 100}% + 1.5px),#000 0)`).join(',') || 'none';
+        rail.style.maskComposite = 'intersect';
+        total.textContent = fmt(d); seekEl.setAttribute('aria-valuemax', Math.round(d));
+      }
+      if (shown.s !== fmt(t)) {
+        shown.s = elapsed.textContent = fmt(t);
+        seekEl.setAttribute('aria-valuenow', Math.round(t));
+        seekEl.setAttribute('aria-valuetext', `${fmt(t)} of ${fmt(d)}`);
+      }
+      if (shown.p !== v.playing) {
+        shown.p = v.playing;
+        playBtn.setAttribute('aria-label', v.playing ? 'Pause' : 'Play');
+        playBtn.firstChild.innerHTML = ICON[v.playing ? 'pause' : 'play'];
+      }
+    }
+    requestAnimationFrame(paint);
+  };
+  paint();
+  vc.addEventListener('click', (e) => e.stopPropagation()); // never also advance the page
+  playBtn.addEventListener('click', () => {
+    const v = film(); if (!v) return;
+    if (v.playing) return scrub(v, v.currentTime);
+    if (v.pos === v.stops.length - 1) seek(v, 0); // at the end, play starts over
+    playTo(v, v.pos + 1);
+  });
+  const toT = (e, v) => { const r = seekEl.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * v.duration; };
+  let resume = false;
+  seekEl.addEventListener('pointerdown', (e) => {
+    const v = film(); if (!v) return;
+    resume = v.playing; seekEl.setPointerCapture(e.pointerId); scrub(v, toT(e, v));
+  });
+  seekEl.addEventListener('pointermove', (e) => { const v = film(); if (v && seekEl.hasPointerCapture(e.pointerId)) scrub(v, toT(e, v)); });
+  seekEl.addEventListener('pointerup', () => {
+    const v = film(); if (v && resume) scrub(v, v.currentTime, true);
+    seekEl.blur(); // a pointer seek leaves the arrow keys with the deck, so a presenter's clicker keeps stepping
+  });
+  vc.addEventListener('keydown', (e) => {
+    const v = film();
+    if (e.target === seekEl && v) {
+      const to = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, Home: -Infinity, End: Infinity }[e.key];
+      if (to === undefined) return;
+      scrub(v, v.currentTime + to, v.playing && Math.abs(to) !== Infinity);
+    } else if (!(e.key === ' ' || e.key === 'Enter')) return; // the focused play button takes space and enter
+    e.stopPropagation(); if (e.target === seekEl) e.preventDefault();
+  });
+
   const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   const toggleFull = () => (isFull() ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
   let idle;
   addEventListener('mousemove', () => {
     document.body.classList.remove('idle');
-    if (!isFull()) hud.classList.add('show');
+    if (!isFull()) { hud.classList.add('show'); vc.classList.add('show'); }
     clearTimeout(idle);
-    idle = setTimeout(() => { if (!hud.matches(':hover')) { hud.classList.remove('show'); document.body.classList.add('idle'); } }, 1500);
+    idle = setTimeout(() => { if (!hud.matches(':hover') && !vc.matches(':hover')) { hud.classList.remove('show'); vc.classList.remove('show'); document.body.classList.add('idle'); } }, 1500);
   });
-  document.addEventListener('fullscreenchange', () => { if (isFull()) hud.classList.remove('show'); });
+  document.addEventListener('fullscreenchange', () => { if (isFull()) { hud.classList.remove('show'); vc.classList.remove('show'); } });
   hud.addEventListener('click', (e) => {
     e.stopPropagation();
     const a = e.target.closest('button')?.dataset.a;

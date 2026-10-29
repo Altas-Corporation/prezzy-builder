@@ -29,10 +29,8 @@ html,body{margin:0;height:100%;background:${bg};overflow:hidden}
 .el img,.el video,.el svg{display:block}
 .el video{pointer-events:none}
 .el .poster{display:none}
-#hud{position:fixed;left:50%;bottom:18px;transform:translate(-50%,12px);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;background:rgba(20,22,28,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#EEF0F3;font:500 14px/1 system-ui,sans-serif;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:10}
-#hud.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#hud button{height:30px;min-width:30px;padding:0 12px;border:0;border-radius:4px;background:rgba(255,255,255,.1);color:inherit;font:inherit;cursor:pointer}
-#hud button:hover{background:rgba(255,255,255,.2)}
+#hud button,#vc button{height:30px;min-width:30px;padding:0 12px;border:0;border-radius:4px;background:rgba(255,255,255,.1);color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+#hud button:hover,#vc button:hover{background:rgba(255,255,255,.2)}
 #hud .n{padding:0 4px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 #hud .track{position:relative;top:-3px;display:flex;align-items:center;gap:6px;padding:0 4px}
 #hud .track button{position:relative;display:flex;align-items:center;flex:none;height:12px;min-width:12px;padding:0;border-radius:2px;background:rgba(255,255,255,.22)}
@@ -45,13 +43,28 @@ html,body{margin:0;height:100%;background:${bg};overflow:hidden}
 #hud .track button[aria-current] i+i{margin-left:3px}
 #hud .track i.on{background:rgba(255,255,255,.7)}
 #hud .track button:not([aria-current]):hover i:first-child,#hud .track button:not(:has(i)):hover,#hud .track button[aria-current] i:hover{background:#fff}
+#hud,#vc{position:fixed;left:50%;bottom:18px;transform:translate(-50%,12px);box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;background:rgba(20,22,28,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#EEF0F3;font:500 14px/1 system-ui,sans-serif;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:10}
+#vc{max-width:calc(100vw - 24px);user-select:none;-webkit-user-select:none}
+#vc[hidden]{display:none}
+#hud.show,#vc.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#vc button{display:grid;place-items:center;padding:0}
+#vc .t{flex:none;width:4ch;white-space:nowrap;font-variant-numeric:tabular-nums}
+#vc .t:first-of-type{text-align:right}
+#vc .seek{position:relative;flex:1;min-width:0;height:30px;margin:0 6px;cursor:pointer;touch-action:none;border-radius:4px}
+#vc .seek>*{position:absolute;left:0;top:13px;height:4px;border-radius:2px}
+#vc .rail{right:0;background:rgba(255,255,255,.22)}
+#vc .seek b{background:#fff}
+#vc .seek i{top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;transition:transform .15s}
+#vc .seek:hover i,#vc .seek:active i{transform:scale(1.25)}
+#hud button:focus-visible,#vc button:focus-visible,#vc .seek:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#hud,#vc,#vc .seek i,#hud .track i{transition:none}}
 body.idle,body.idle *{cursor:none}
 @media print{
 html,body{height:auto;overflow:visible}
 #stage{position:static;transform:none!important;height:auto;overflow:visible}
 .page{display:block!important;position:relative;width:${W}px;height:${H}px;overflow:hidden;break-after:page}
 .page .el{opacity:1!important;visibility:visible!important}
-video,#hud{display:none!important}
+video,#hud,#vc{display:none!important}
 .el .poster{display:block}
 }
 </style></head>

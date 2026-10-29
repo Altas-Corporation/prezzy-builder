@@ -38,7 +38,18 @@ test('example deck builds, clicks through cleanly, and rebuilds identically', { 
       await page.evaluate(() => window.deck.go(3));
       await page.waitForTimeout(300);
       assert.equal(await page.evaluate(() => document.querySelector('.page.on video').paused), false, 'a film page should start playing on arrival');
+      // film controls show on a film page, and a click on their track seeks the film without leaving the page
+      await page.mouse.move(400, 300); await page.mouse.move(410, 300);
+      await page.waitForTimeout(400);
+      assert.ok(await page.isVisible('#vc .seek'), 'film controls should show on a film page');
+      const s = await page.locator('#vc .seek').boundingBox();
+      await page.mouse.click(s.x + s.width * 0.75, s.y + s.height / 2);
+      const { t, d } = await page.evaluate(() => { const v = document.querySelector('.page.on video'); return { t: v.currentTime, d: v.duration }; });
+      assert.ok(Math.abs(t / d - 0.75) < 0.05, `seeking to 75% should move the film there, got ${t} of ${d}`);
+      assert.equal(await page.evaluate(() => window.deck.page), 3, 'a click on the controls must not advance the page');
       await page.evaluate(() => window.deck.go(0));
+      await page.waitForTimeout(100);
+      assert.equal(await page.isVisible('#vc'), false, 'film controls should hide on a page without a film');
     }
     for (let i = 0; i < 20; i++) {
       await page.keyboard.press('ArrowRight');

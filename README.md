@@ -58,6 +58,7 @@ To present, open `dist/deck.html`:
 - Click, or press the right arrow, to move on; the left arrow goes back
 - Press F for full screen
 - Move the mouse to show a bar with every page; click a page to jump to it
+- On a page with a film, the same movement shows video controls above that bar: play or pause, and click or drag the track to jump through the film
 
 ## Examples
 
