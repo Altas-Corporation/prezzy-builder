@@ -192,7 +192,13 @@ function resolvePage(cfg, ctx) {
     }
     case 'section': slot('title', G(1, 4, 10, 2), 'title'); eyebrowAbove(cfg, els, ctx, W); break;
     case 'title-body': slot('body', G(1, 3, 12, 5), 'body'); break;
-    case 'two-column': slot('left', G(1, 3, 6, 5), 'body'); slot('right', G(7, 3, 6, 5), 'body'); break;
+    case 'two-column': {
+      // two charts a gutter apart read as one chart, so a chart keeps half a column clear of the middle
+      const pad = Math.round(G.cw / 2), isChart = (v) => v && typeof v === 'object' && !Array.isArray(v) && v.type, l = G(1, 3, 6, 5), r = G(7, 3, 6, 5);
+      slot('left', isChart(cfg.left) ? { ...l, w: l.w - pad } : l, 'body');
+      slot('right', isChart(cfg.right) ? { ...r, x: r.x + pad, w: r.w - pad } : r, 'body');
+      break;
+    }
     case 'chart-takeaway': {
       // the takeaway sits half a column clear of the chart and centered on it, so it reads as the chart's conclusion
       const t = G(9, 3, 4, 5), pad = Math.round(G.cw / 2);

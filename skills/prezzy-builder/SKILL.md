@@ -65,7 +65,7 @@ Start a new deck folder with `prezzy new <folder>`, then fill `deck.yaml`; `chec
 - Text uses the theme's roles only. Each role has one job: titles summarize, headings label a group, body explains, labels name, footnotes cite
 - Everything sits on the grid. Free positions are for imports and for requests no layout can meet
 - Charts show one point: highlight the value the title is about and mute the rest
-- Color carries meaning. The accent marks the point; `loss` and `lossTint` mark a shortfall, loss, or risk, such as refused orders. Never use either for decoration
+- Color carries meaning. The accent marks the point; `loss` and `lossTint` mark a shortfall, loss, or risk, such as refused orders. Never use either for decoration. Colors the user names set the theme's brand colors; keep the loss colors for shortfalls unless the user rules them out by name, and say where you used them
 
 **Motion**
 
