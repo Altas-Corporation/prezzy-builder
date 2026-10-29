@@ -57,6 +57,7 @@ The governing thought sits on top. Below it sit the few key points that together
 - **Everything on the page proves the title.** An element that supports a different point belongs on another page, or nowhere
 - **One chart, one point.** Highlight the data the title is about and mute the rest. The chart's label says what is measured and in what unit; the title says what it means
 - **Make every chart a finished exhibit.** Give it a chart title (`title`) naming the measure and unit, an axis or value labels so every point reads against a scale, and a reference line (`ref`) for any limit or target the title mentions. Never hand-place a label the chart should draw
+- **Show it; don't describe it.** If words explain something the chart could show, draw it instead. An event in a time series is a line on the chart at the moment it happened, with a short label beside the line saying what changed. A before-and-after split is that line, not a phrase in the chart title
 - **Source every number in the footnote,** and make the numbers agree across pages
 
 ## 7. Ask "so what?" of everything

@@ -28,7 +28,7 @@ scenes:
     duration: 4
     camera: [{ at: 0, to: [840, 273, 1], dur: 1.2 }]
     items:
-      - { id: head3, type: text, role: heading, text: 'Weekly rentals, four weeks before and four after the move', at: [0, 30], in: 0.6 }
+      - { id: head3, type: text, role: heading, text: Weekly rentals, at: [0, 30], in: 0.6 }
       - id: weeks
         type: bar
         area: [0, 90, 1220, 456]
@@ -37,5 +37,8 @@ scenes:
         highlight: [4, 5, 6, 7]   # the four weeks after the move
         in: 0.7
         dur: 1.6
+      # the move, drawn where it happened: between week 4 and week 5, in the white space above the shorter bars
+      - { id: move, type: line, from: [610, 96], to: [610, 520], color: ink, stroke: 3, in: 1.6, dur: 0.6 }
+      - { id: move-label, type: text, role: label, color: ink, text: 'April 6: idle bikes moved to busy stations', align: right, at: [590, 100], in: 1.9 }
       - { id: count3, type: counter, from: 0, to: 0.34, format: '+.0%', role: number, at: [1300, 170], in: 1.8, dur: 1.2 }
       - { id: label3, type: text, role: label, text: weekly rentals after the move, at: [1300, 300], in: 2.2 }
