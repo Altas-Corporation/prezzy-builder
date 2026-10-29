@@ -1,13 +1,16 @@
-# One click plays the whole film: every scene runs into the next (hold: false).
-# All seven scenes share one module, so the drawing is continuous. Scene starts are mirrored in T inside the module.
+# One continuous film: every scene runs into the next (hold: false), so it plays straight through on load.
+# All scenes share one module, so the drawing is continuous. Scene starts are mirrored in T inside the module,
+# and the module's setup() throws if they drift.
 seed: 7
 fps: 60
 background: bg
 scenes:
-  - { id: ask,    duration: 3.5, hold: false, module: scenes/film.js }
-  - { id: search, duration: 5.0, hold: false, module: scenes/film.js }
-  - { id: gym,    duration: 4.5, hold: false, module: scenes/film.js }
-  - { id: town,   duration: 4.5, hold: false, module: scenes/film.js }
-  - { id: fill,   duration: 7.5, hold: false, module: scenes/film.js }
-  - { id: dots,   duration: 7.5, hold: false, module: scenes/film.js }
-  - { id: answer, duration: 7.5, module: scenes/film.js }
+  - { id: ask,    duration: 5.5,  hold: false, module: scenes/film.js }
+  - { id: tests,  duration: 6.5,  hold: false, module: scenes/film.js }
+  - { id: search, duration: 6.5,  hold: false, module: scenes/film.js }
+  - { id: gym,    duration: 6.0,  hold: false, module: scenes/film.js }
+  - { id: town,   duration: 6.0,  hold: false, module: scenes/film.js }
+  - { id: fill,   duration: 7.5,  hold: false, module: scenes/film.js }
+  - { id: test1,  duration: 7.5,  hold: false, module: scenes/film.js }
+  - { id: test2,  duration: 8.0,  hold: false, module: scenes/film.js }
+  - { id: answer, duration: 10.0, module: scenes/film.js }
