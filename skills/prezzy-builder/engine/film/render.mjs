@@ -251,7 +251,7 @@ function cameraAt(t) {
 }
 const DRAW = {
   text(it, t, a) {
-    const lift = 12 * (1 - fadeIn(it, t));
+    const lift = it.fixed || it.role === "title" ? 0 : 12 * (1 - fadeIn(it, t)); // titles and captions never rise
     let y = it.at[1] + lift;
     for (const line of it.lines) y += textLine(line, it.role, it.at[0], y, { align: it.align, color: it.color });
   },
