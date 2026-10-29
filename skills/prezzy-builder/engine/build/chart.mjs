@@ -52,11 +52,12 @@ export function chartSvg(spec, csv, box, theme) {
       out.push(text(cx, H - bottom + L.size * 1.4, r[spec.x], { fill: on ? C.ink : C[L.color], weight: on ? bold : L.weight }));
     });
     out.push(`<line x1="${left}" x2="${W - right}" y1="${r1(H - bottom)}" y2="${r1(H - bottom)}" stroke="${C.ink}" stroke-width="2"/>`);
+    // table values in the highlighted column take the accent; a loss tone marks the bar, not every fact beside it
     table.forEach(([col, name], j) => {
       const y0 = H - bottom + L.size * 2.4 + j * rowH;
       out.push(`<line x1="0" x2="${W - right}" y1="${r1(y0)}" y2="${r1(y0)}" stroke="${C.line}" stroke-width="1"/>`);
       out.push(text(0, y0 + rowH / 2, name, { anchor: 'start', base: 'central', fill: C.ink }));
-      rows.forEach((r) => { const on = hl === String(r[spec.x]); out.push(text(x(r[spec.x]) + x.bandwidth() / 2, y0 + rowH / 2, r[col], { base: 'central', fill: on ? hiC : C.ink, weight: on ? bold : L.weight })); });
+      rows.forEach((r) => { const on = hl === String(r[spec.x]); out.push(text(x(r[spec.x]) + x.bandwidth() / 2, y0 + rowH / 2, r[col], { base: 'central', fill: on && !loss ? hiC : C.ink, weight: on ? bold : L.weight })); });
     });
   } else if (spec.type === 'line') {
     const right = 120, top = L.size * 2, bottom = L.size * 2, left = L.size * 3;

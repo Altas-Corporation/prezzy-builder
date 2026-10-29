@@ -38,6 +38,14 @@ export async function build(deckDir, { pdf = false } = {}) {
     e.h += e.y - y; e.y = y;
     if (need > e.h + 0.5) errors.push(`${e.where}: needs ${Math.ceil(need)} px of height, has ${Math.floor(e.h)} px; shorten the text`);
   }
+  // framework boxes with short text move down to sit centered in the body rows, so no empty band is left below
+  for (const p of r.pages) {
+    const g = p.els.filter((e) => e.boxes);
+    if (!g.length) continue;
+    const end = Math.max(...g.map((e) => e.lines?.length ? e.y + e.lines.at(-1).y + e.lines.at(-1).h : e.y + e.h));
+    const shift = Math.round((g[0].boxes - end) / 2);
+    if (shift > 0) for (const e of g) { e.y += shift; if (e.after) e.h -= shift; }
+  }
   if (errors.length) throw new BuildError(errors);
 
   const out = path.join(deckDir, 'dist', 'deck.html');

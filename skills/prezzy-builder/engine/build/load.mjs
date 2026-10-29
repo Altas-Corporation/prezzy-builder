@@ -226,9 +226,11 @@ function resolvePage(cfg, ctx) {
         keysOf(b, ['heading', 'body', 'id'], W(`boxes[${i + 1}]`), errors);
         const id = b.id || `box-${i + 1}`, a = G(1 + i * span, 3, span, 5);
         const hh = Math.ceil(hr.size * hr.lineHeight) * 2; // body room assumes one heading line; build moves bodies under the tallest heading
-        add({ kind: 'rect', id: `${id}-rule`, x: a.x, y: a.y, w: a.w, h: 2, fill: ctx.theme.colors.ink, where: W(`boxes[${i + 1}]`) });
-        add(textEl(`${id}-heading`, { x: a.x, y: a.y + 30, w: a.w, h: hh }, b.heading, 'heading', ctx, W(`boxes[${i + 1}].heading`)));
-        if (b.body != null) add({ ...textEl(`${id}-body`, { x: a.x, y: a.y + 30 + hh / 2 + 24, w: a.w, h: a.h - 54 - hh / 2 }, b.body, 'body', ctx, W(`boxes[${i + 1}].body`)), after: list.map((x, j) => `${x.id || `box-${j + 1}`}-heading`) });
+        // the build centers short boxes in the body rows once their text is measured, unless the page adds its own elements around them
+        const box = cfg.elements?.length ? {} : { boxes: a.y + a.h };
+        add({ kind: 'rect', id: `${id}-rule`, x: a.x, y: a.y, w: a.w, h: 2, fill: ctx.theme.colors.ink, where: W(`boxes[${i + 1}]`), ...box });
+        add({ ...textEl(`${id}-heading`, { x: a.x, y: a.y + 30, w: a.w, h: hh }, b.heading, 'heading', ctx, W(`boxes[${i + 1}].heading`)), ...box });
+        if (b.body != null) add({ ...textEl(`${id}-body`, { x: a.x, y: a.y + 30 + hh / 2 + 24, w: a.w, h: a.h - 54 - hh / 2 }, b.body, 'body', ctx, W(`boxes[${i + 1}].body`)), after: list.map((x, j) => `${x.id || `box-${j + 1}`}-heading`), ...box });
       });
       break;
     }
