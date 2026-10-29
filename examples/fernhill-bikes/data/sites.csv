@@ -1,4 +1,4 @@
-site,lease_per_rental
-Riverside,5
-Central station,10
-North park,13
+site,lease_per_rental,rides_nearby
+Riverside,5,4 in 10
+Central station,10,2 in 10
+North park,13,1 in 10

@@ -1,6 +1,6 @@
 layout: title-body
 eyebrow: Current depot
-title: The main depot cannot add rentals because its yard is full and every bike is out by 9:10
-body: { type: line, data: data/yard.csv, x: time, y: bikes, highlight: '9:10', format: ',', title: 'Bikes left in the yard, average Saturday', ref: { value: 400, label: 'Yard full: 400 bikes' } }
+title: The main depot sells out of bikes by 9:10 on Saturdays and has no room for more
+body: { type: line, data: data/yard.csv, x: time, y: bikes, highlight: '9:10', format: ',', title: 'Bikes ready to rent at the main depot, average Saturday', ref: { value: 400, label: 'Yard capacity: 400' }, band: { from: '9:10', label: Sold out } }
 footnote: 'Source: Fernhill counter log, average Saturday, June to September 2026. The depot opens at 7:00'
 transition: cut

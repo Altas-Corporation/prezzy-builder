@@ -1,11 +1,10 @@
 layout: chart-takeaway
 eyebrow: Decision
 title: Approve the Riverside depot, which pays back its bikes in 14 months
-chart: { type: line, data: data/payback.csv, x: month, y: repaid, highlight: '14', format: '$,', title: 'Bike cost repaid, by month after opening' }
+chart: { type: line, data: data/payback.csv, x: month, y: repaid, highlight: '14', format: '$,', title: 'Cash Riverside earns after lease and staff, by month after opening', ref: { value: 93600, label: 'Cost of 180 bikes' } }
 takeaway:
   - '**November:** sign the lease'
   - '**December:** order 180 bikes'
   - '**March 2027:** open Riverside'
-elements:
 footnote: 'At full use: 1,600 rentals at $14 is $22,400 a month, less the $8,000 three-year lease and $7,700 staff and repairs, leaves $6,700'
 transition: { zoom: in, at: [480, 640] }
