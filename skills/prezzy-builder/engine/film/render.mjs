@@ -290,6 +290,7 @@ const DRAW = {
   bar(it, t, a) {
     const n = it.bars.length;
     it.bars.forEach((b, i) => {
+      if (b.v == null) return; // an empty slot keeps the axis even, so two items can share one axis
       const s = it.t0 + it.dur * 0.4 * i / n, p = seg(t, s, s + it.dur * 0.6, ease.cubic);
       ctx.globalAlpha = a; ctx.fillStyle = b.color;
       if (p > 0) ctx.fillRect(b.x, it.base - (it.base - b.top) * p, b.w, (it.base - b.top) * p);

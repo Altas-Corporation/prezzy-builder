@@ -60,7 +60,7 @@ Coordinates are pixels inside the film's frame, from its top-left corner. The fr
 | `text` | `text`, `role`, `at`, `align`, `color`, `width` (wraps inside it) |
 | `counter` | `from`, `to`, `format` (d3 format, such as `','` or `'.0%'`), `role`, `at`, `align`, `color` |
 | `dots` | `n`, `total`, `start`, `area`, `color`, `r`. Dots fill a grid sized for `total`; a second item with `start` recolors a run |
-| `bar` | `values`, `labels`, `area`, `color`, `highlight` (indexes or labels), `highlightColor`, `max`, `format` (adds value labels) |
+| `bar` | `values` (`null` leaves a slot empty, so two items can share one evenly spaced axis), `labels`, `area`, `color`, `highlight` (indexes or labels), `highlightColor`, `max`, `format` (adds value labels) |
 | `line-chart` | `values`, `labels`, `area`, `color`, `stroke`, `min`, `max` |
 | `rect` | `area`, `fill`, `stroke` (border color), `strokeWidth` (default 2), `radius`, `opacity`. With `stroke` and no `fill`, it draws a border only |
 | `path` | `d` (SVG path data in film pixels), `fill`, `stroke`, `strokeWidth`, `opacity`. For angled blocks, roads, pins, and arrows |

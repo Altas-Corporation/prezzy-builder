@@ -18,7 +18,7 @@ When words explain something the chart could show, draw it instead.
 
 | The page needs to show | Draw it as | Not as |
 |---|---|---|
-| An event in a time series, such as a launch or a move | A vertical line at the moment, labeled with what changed | A phrase such as "four weeks before and after" in the chart title |
+| An event in a time series, such as a launch or a move | One chart with even spacing along the whole time axis, and a vertical line between the two periods it divides, labeled with what changed | A phrase such as "four weeks before and after" in the chart title, or the before and after split into two charts with a gap. Split charts only when the axis is not continuous, such as two separate groups |
 | A limit, a target, or an investment to recover | A dashed reference line labeled with what it is (`ref`) | A bare number at the end of a line |
 | A stretch of time when something was true, such as sold out or closed | A shaded band labeled with the state (`band`) | A sentence beside the chart |
 | Parts that add up to a whole | One bar to scale, with the total over a bracket | Separate big numbers the reader must add |
