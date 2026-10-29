@@ -1,8 +1,8 @@
-// The whole film as one continuous drawing: the agent's request, the three pages it read for Alder Falls,
-// the 120-row table, then the 120 towns as dots. Pure in time: everything is a function of api.filmTime.
+// The whole film as one continuous drawing: the question, the two tests, the three pages the agent read for
+// Alder Falls, the 120-row table, then the towns as dots, filtered by each test in turn. Pure in api.filmTime.
 
-// Scene starts in seconds, mirroring film.yaml. Change both together.
-const T = { ask: 0, search: 3.5, gym: 8.5, town: 13, fill: 17.5, dots: 25, answer: 32.5 };
+// Scene starts in seconds, mirroring film.yaml; setup() throws if the two drift apart.
+const T = { ask: 0, tests: 5.5, search: 12, gym: 18.5, town: 24.5, fill: 30.5, test1: 38, test2: 45.5, answer: 53.5 };
 
 // towns.csv, verbatim: the agent's output, one row per town
 const CSV = `town,population,nearest_gym,nearest_gym_miles
@@ -128,10 +128,23 @@ Gannet Landing,25400,Saltmarsh Climbing,0.9
 Fallow Bay,11100,Granite Loft,17.1`;
 const ROWS = CSV.trim().split("\n").slice(1).map((l) => { const [town, pop, gym, mi] = l.split(","); return { town, pop: +pop, gym, mi }; });
 const TOWNS = [ROWS.find((r) => r.town === "Alder Falls"), ...ROWS.filter((r) => r.town !== "Alder Falls")]; // Alder Falls is row 1, built on screen
-const PICK = (r) => r.pop >= 40000 && +r.mi > 25;
+const BIG = (r) => r.pop >= 40000; // test 1
+const PICK = (r) => BIG(r) && +r.mi > 25; // test 1 and test 2
 const TOP = TOWNS.filter(PICK).sort((a, b) => b.pop - a.pop);
-if (TOWNS.length !== 120 || TOP.length !== 9 || TOP[0].town !== "Alder Falls") throw new Error("towns.csv no longer matches the film's claims");
+const CUT = TOWNS.find((r) => BIG(r) && !PICK(r)); // the one large town test 2 removes
+const OURS = [...new Set(TOWNS.map((r) => r.gym).filter((g) => g.startsWith("Northwall ")))].map((g) => g.slice(10)).sort();
 const num = (v) => v.toLocaleString("en-US");
+
+// every figure the film states on screen, checked against the data before frame 0
+export function setup(api) {
+  if (Math.abs(T[api.scene] - api.filmTime) > 1e-6) throw new Error(`film.js T.${api.scene} does not match film.yaml`);
+  const want = [[TOWNS.length, 120], [OURS.length, 4], [TOWNS.filter(BIG).length, 10], [TOP.length, 9],
+    [CUT?.town, "Bittern Ford"], [CUT?.pop, 57600], [Math.round(+CUT?.mi), 8],
+    ...[["Alder Falls", 61200, 31], ["Kestrel Bay", 54900, 36], ["Marrow Hill", 47300, 28]].flatMap(([n, p, m], i) =>
+      [[TOP[i].town, n], [TOP[i].pop, p], [Math.round(+TOP[i].mi), m]])];
+  const bad = want.filter(([got, exp]) => got !== exp);
+  if (bad.length) throw new Error("towns.csv no longer matches the film's claims: " + JSON.stringify(bad));
+}
 
 // Colors of the rebuilt web pages: neutral grays so the theme's one blue stays reserved for what the agent found
 const P = { text: "#1F2328", sub: "#59636E", faint: "#6B737C", rule: "#E3E5E8", box: "#C9CED4", chrome: "#F1F3F6", dot: "#C9CED6",
@@ -268,7 +281,7 @@ const WIN = { x: 120, y: 150, w: 1680, h: 720, bar: 58 };
 const VIEW = { x: WIN.x, y: WIN.y + WIN.bar, w: WIN.w, h: WIN.h - WIN.bar };
 const S0 = VIEW.w / 1440;
 const PAGES = [
-  { start: T.search, url: "search.example/?q=climbing+gym+near+Alder+Falls", draw: searchPage, center: [646, 326], scale: 1.79, zoom: [0.8, 2.2], fly: [3.3, 4.4], cell: "mi" },
+  { start: T.search, url: "search.example/?q=climbing+gym+near+Alder+Falls", draw: searchPage, center: [646, 326], scale: 1.79, zoom: [1.2, 2.6], fly: [3.6, 4.7], cell: "mi" },
   { start: T.gym, url: "basecampbouldering.example", draw: gymPage, center: [300, 724], scale: 2.6, zoom: [1.5, 2.7], fly: [3.3, 4.3], cell: "gym" },
   { start: T.town, url: "townfacts.example/wren-county/alder-falls", draw: townPage, center: [428, 355], scale: 2.15, zoom: [0.8, 2.2], fly: [3.0, 4.1], cell: "pop" },
 ];
@@ -281,24 +294,13 @@ function viewAt(pg, p) {
   return { s, vx: cx - VIEW.w / 2 / s, vy: cy - VIEW.h / 2 / s };
 }
 
-function windowFrame(c, url) {
+function windowFrame(c) {
   rrect(c, WIN.x, WIN.y, WIN.w, WIN.h, 14, "#FFFFFF");
   c.save(); c.beginPath(); c.roundRect(WIN.x, WIN.y, WIN.w, WIN.bar, [14, 14, 0, 0]); c.fillStyle = P.chrome; c.fill(); c.restore();
   [150, 174, 198].forEach((x) => { c.beginPath(); c.arc(x, WIN.y + 29, 7, 0, 7); c.fillStyle = P.dot; c.fill(); });
   rrect(c, 236, WIN.y + 11, 1000, 36, 18, "#FFFFFF");
-  return url;
 }
 function windowUrl(c, url, a) { c.save(); c.globalAlpha *= a; txt(c, url, 258, WIN.y + 36, 20, 400, P.sub); c.restore(); }
-
-function askContent(c) {
-  txt(c, "You", 1752, 330, 24, 400, C.muted, "right");
-  const q = "Find towns in our region that could support a new gym.";
-  c.font = font(52, 400); const w = c.measureText(q).width;
-  rrect(c, 1760 - w - 72, 352, w + 72, 112, 24, P.chrome);
-  txt(c, q, 1760 - 36, 426, 52, 400, C.ink, "right");
-  txt(c, "Research agent", 168, 600, 24, 400, C.muted);
-  txt(c, "Checking the 120 towns in your region, one at a time.", 168, 664, 44, 400, C.ink);
-}
 
 // ---------- the table: header, row 1 (Alder Falls), and the rows the agent filled ----------
 const COL = { town: 150, pop: 780, gym: 900, mi: 1770 };
@@ -306,8 +308,8 @@ const ROW_H = 58, ROW1_H = 64, VISIBLE = 13;
 const cellText = (r, k) => (k === "pop" ? num(r.pop) : k === "mi" ? Math.round(+r.mi) + " mi" : k === "gym" ? r.gym : r.town);
 function cellLeft(c, r, k, size) { c.font = font(size, 600); return k === "pop" || k === "mi" ? COL[k] - c.measureText(cellText(r, k)).width : COL[k]; }
 function header(c, y) {
-  txt(c, "Town", COL.town, y, 24, 400, C.muted); txt(c, "Population", COL.pop, y, 24, 400, C.muted, "right");
-  txt(c, "Nearest gym", COL.gym, y, 24, 400, C.muted); txt(c, "Miles to nearest gym", COL.mi, y, 24, 400, C.muted, "right");
+  txt(c, "Town", COL.town, y, 24, 400, C.muted); txt(c, "People", COL.pop, y, 24, 400, C.muted, "right");
+  txt(c, "Nearest climbing gym", COL.gym, y, 24, 400, C.muted); txt(c, "Miles away", COL.mi, y, 24, 400, C.muted, "right");
 }
 function row(c, r, top, color, w, keys = ["town", "pop", "gym", "mi"]) {
   const y = top + 40;
@@ -315,45 +317,72 @@ function row(c, r, top, color, w, keys = ["town", "pop", "gym", "mi"]) {
 }
 
 // ---------- the dots: miles to the nearest gym across, population up ----------
-const PLOT = { x0: 300, x1: 1220, y0: 900, y1: 200, mMax: 50, pMax: 70000 };
+const PLOT = { x0: 280, x1: 1100, y0: 900, y1: 220, mMax: 50, pMax: 70000 };
 const px = (mi) => PLOT.x0 + (mi / PLOT.mMax) * (PLOT.x1 - PLOT.x0);
 const py = (pop) => PLOT.y0 - (pop / PLOT.pMax) * (PLOT.y0 - PLOT.y1);
-const PANEL = 1340;
+const PANEL = 1240;
 
 const CAPTIONS = [
-  [T.ask, "We gave a research agent one request"],
-  [T.search, "For each town, it searched for the nearest climbing gym"],
-  [T.gym, "It opened that gym's own site to confirm the address"],
-  [T.town, "It read the town's statistics page for the population"],
-  [T.fill, "It wrote one row per town"],
-  [T.dots, "Each dot is one town, placed by distance and population"],
-  [T.dots + 3.2, "9 towns have 40,000 or more people and no gym within 25 miles"],
-  [T.answer, "Alder Falls is the largest, with Kestrel Bay and Marrow Hill next"],
+  [T.ask, "Where should Northwall open its fifth gym?"],
+  [T.tests, "A town must pass two tests"],
+  [T.search, "A search found the nearest climbing gym, 31 miles away"],
+  [T.gym, "The gym's own site confirmed its address"],
+  [T.town, "The town's statistics page gave 61,200 people"],
+  [T.fill, "The agent repeated this for every town"],
+  [T.test1 + 1.6, "10 towns have 40,000 or more people"],
+  [T.test2 + 2.4, "9 towns pass both tests"],
+  [T.answer + 0.6, "Alder Falls is the first town to visit"],
 ];
+
+function dashed(c, x0, y0, x1, y1, p) {
+  c.setLineDash([10, 8]); c.strokeStyle = C.accent; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(lerp(x0, x1, p), lerp(y0, y1, p)); c.stroke(); c.setLineDash([]);
+}
+const fade = (c, a, fn) => { if (a <= 0) return; c.save(); c.globalAlpha *= a; fn(); c.restore(); };
 
 export function draw(c, _t, api) {
   const t = api.filmTime, seg = api.seg;
   C = api.colors;
 
-  // captions: the old one fades out, then the new one fades in, never on top of each other
+  // captions: one place, one role; the old one fades out before the new one fades in
   CAPTIONS.forEach(([s, str], i) => {
     const next = CAPTIONS[i + 1]?.[0] ?? 1e9;
-    const a = (s === 0 ? 1 : seg(t, s + 0.3, s + 0.7)) * (1 - seg(t, next, next + 0.3));
-    if (a > 0) { c.save(); c.globalAlpha *= a; api.text(c, str, "caption", 120, 46); c.restore(); }
+    fade(c, (s === 0 ? 1 : seg(t, s + 0.3, s + 0.7)) * (1 - seg(t, next, next + 0.3)), () => api.text(c, str, "caption", 120, 46));
   });
 
-  // ---- window: the request, then the three pages ----
-  const winA = 1 - seg(t, T.fill, T.fill + 0.6);
+  // ---- the question: four gyms and an empty fifth ----
+  fade(c, 1 - seg(t, T.tests, T.tests + 0.5), () => {
+    txt(c, "Northwall runs four climbing gyms", 120, 160, 32, 400, C.muted);
+    [...OURS, "?"].forEach((name, i) => {
+      const w = 320, x = 120 + i * (w + 20), y = 360, h = 520, cx = x + w / 2, fifth = name === "?";
+      c.save();
+      if (fifth) c.setLineDash([12, 9]);
+      rrect(c, x, y, w, h, 12, fifth ? C.accent + "0F" : null, fifth ? C.accent : C.line, 2);
+      c.restore();
+      txt(c, fifth ? "Fifth gym" : "Northwall", cx, y + 236, 28, 400, fifth ? C.accent : C.muted, "center");
+      txt(c, name, cx, y + 300, 42, 600, fifth ? C.accent : C.ink, "center");
+    });
+  });
+
+  // ---- the two tests ----
+  const TESTS = [["Test 1", "40,000+", "people in the town"], ["Test 2", "25+", "miles to the nearest climbing gym"]];
+  fade(c, 1 - seg(t, T.search, T.search + 0.5), () => TESTS.forEach(([k, n, l], i) => fade(c, seg(t, T.tests + 0.4 + 1.2 * i, T.tests + 1.0 + 1.2 * i), () => {
+    const x = 120 + i * 864;
+    rrect(c, x, 360, 816, 520, 12, null, C.line, 2);
+    c.letterSpacing = "2px"; txt(c, k.toUpperCase(), x + 64, 480, 28, 600, C.accent); c.letterSpacing = "0px";
+    txt(c, n, x + 64, 680, 160, 600, C.accent);
+    txt(c, l, x + 64, 768, 36, 400, C.ink);
+  })));
+
+  // ---- the window and the three pages ----
+  const winA = seg(t, T.search + 0.5, T.search + 1.1) * (1 - seg(t, T.fill, T.fill + 0.5));
   if (winA > 0) {
     c.save(); c.globalAlpha *= winA;
     windowFrame(c);
-    const askA = 1 - seg(t, T.search, T.search + 0.6);
-    windowUrl(c, "agent.example/new-research", askA);
-    if (askA > 0) { c.save(); c.globalAlpha *= askA; askContent(c); c.restore(); }
     PAGES.forEach((pg, i) => {
       const u = t - pg.start, end = PAGES[i + 1]?.start ?? T.fill;
-      const a = seg(u, 0, 0.6) * (i < 2 ? 1 - seg(t, end, end + 0.6) : 1);
-      if (a <= 0) return;
+      const a = (i ? seg(u, 0, 0.6) : 1) * (i < 2 ? 1 - seg(t, end, end + 0.6) : 1);
+      if (a <= 0 || u < 0) return;
       windowUrl(c, pg.url, a);
       const { s, vx, vy } = viewAt(pg, seg(u, ...pg.zoom));
       c.save(); c.globalAlpha *= a;
@@ -367,26 +396,22 @@ export function draw(c, _t, api) {
   }
 
   // ---- table: row 1 sits under the window, then rises to the top and the other 119 rows fill below ----
-  const tableA = seg(t, T.search, T.search + 0.6) * (1 - seg(t, T.dots, T.dots + 0.6));
-  const rise = seg(t, T.fill, T.fill + 1.2);
+  const tableA = seg(t, T.search + 0.5, T.search + 1.1) * (1 - seg(t, T.test1, T.test1 + 0.6));
+  const rise = seg(t, T.fill + 0.5, T.fill + 1.5); // starts once the window has gone
   const headY = lerp(912, 172, rise), row1Top = lerp(930, 190, rise);
   const alder = TOWNS[0];
-  if (tableA > 0) {
-    c.save(); c.globalAlpha *= tableA;
+  fade(c, tableA, () => {
     header(c, headY);
     rrect(c, 120, row1Top, 1680, ROW1_H, 8, C.accent + "14");
-    // row 1 cells appear as each value lands; the town name is known from the start
     const landed = { town: true };
     PAGES.forEach((pg) => { landed[pg.cell] = t >= pg.start + pg.fly[1]; });
     row(c, alder, row1Top + 3, C.accent, 600, Object.keys(landed).filter((k) => landed[k]));
-    c.restore();
-  }
+  });
 
   // values in flight from the zoomed page to row 1
   PAGES.forEach((pg) => {
     const u = t - pg.start, f = seg(u, pg.fly[0], pg.fly[1]);
     if (u < pg.fly[0] || u >= pg.fly[1]) return;
-    // where the value sits on screen at full zoom
     const { s, vx, vy } = viewAt(pg, 1);
     c.save(); c.translate(VIEW.x, VIEW.y); c.scale(s, s); c.translate(-vx, -vy);
     c.globalAlpha = 0; const m = pg.draw(c, 0, s); c.restore(); // measure only: paints nothing
@@ -398,17 +423,16 @@ export function draw(c, _t, api) {
     txt(c, m.text, x, y, size, 600, C.accent);
   });
 
-  // the other 119 rows: slowly at first, then faster
-  const fillP = seg(t, T.fill + 1.2, T.fill + 6.8, api.ease.linear);
-  const k = 1 + 119 * Math.pow(fillP, 2.6); // rows written so far
+  // the other 119 rows: slowly at first, then faster, then 120 holds
+  const fillP = seg(t, T.fill + 1.5, T.fill + 5.5, api.ease.linear);
+  const k = 1 + 119 * Math.pow(fillP, 2.6);
   const scroll = Math.max(0, k - 1 - VISIBLE) * ROW_H;
   const rowsTop = 262;
   const rowTop = (i) => rowsTop + (i - 1) * ROW_H - scroll;
   if (tableA > 0 && t >= T.fill) {
     c.save(); c.globalAlpha *= tableA;
     c.beginPath(); c.rect(0, rowsTop, 1920, 1080 - rowsTop); c.clip();
-    // empty ruled rows, so the table reads as a sheet being filled
-    for (let j = 0; j <= VISIBLE; j++) hline(c, 120, 1800, rowsTop + (j + 1) * ROW_H - 0.5, C.line);
+    fade(c, seg(rise, 0.7, 1), () => { for (let j = 0; j <= VISIBLE; j++) hline(c, 120, 1800, rowsTop + (j + 1) * ROW_H - 0.5, C.line); });
     for (let i = 1; i < 120; i++) {
       // fade in as written; fade out as it scrolls up under row 1
       const a = clamp01(k - i) * clamp01((rowTop(i) - rowsTop + ROW_H * 0.7) / (ROW_H * 0.7));
@@ -420,82 +444,78 @@ export function draw(c, _t, api) {
       c.restore();
     }
     c.restore();
-    const n = Math.floor(k + 0.5), cA = 1 - seg(t, T.dots, T.dots + 0.6);
-    c.save(); c.globalAlpha *= cA * seg(t, T.fill + 0.6, T.fill + 1.2);
-    txt(c, `${n} of 120 towns`, 1800, 103, 36, 600, C.muted, "right");
-    c.restore();
+    fade(c, seg(t, T.fill + 1.1, T.fill + 1.6), () => txt(c, `${Math.floor(k + 0.5)} ${k < 1.5 ? "town" : "towns"} checked`, 1800, 90, 36, 600, C.muted, "right"));
   }
+  if (t < T.test1) return;
 
-  // ---- dots ----
-  if (t >= T.dots) {
-    const axes = seg(t, T.dots + 0.6, T.dots + 1.4), thr = seg(t, T.dots + 2.0, T.dots + 2.8);
-    const blue = seg(t, T.dots + 3.4, T.dots + 4.6), dim = seg(t, T.answer, T.answer + 1.0);
-    // axes and thresholds
-    c.save(); c.globalAlpha *= axes;
+  // ---- the scatter ----
+  const axes = seg(t, T.test1 + 0.3, T.test1 + 1.1);
+  const line1 = seg(t, T.test1 + 1.6, T.test1 + 2.4), drop1 = seg(t, T.test1 + 2.4, T.test1 + 3.4);
+  const line2 = seg(t, T.test2 + 0.3, T.test2 + 1.1), drop2 = seg(t, T.test2 + 1.4, T.test2 + 2.2);
+  const blue = seg(t, T.test2 + 2.6, T.test2 + 3.6), ans = seg(t, T.answer + 0.6, T.answer + 1.4);
+  fade(c, axes, () => {
     hline(c, PLOT.x0, PLOT.x1, PLOT.y0 + 0.5, C.line, 2);
     for (let m = 0; m <= 50; m += 10) txt(c, String(m), px(m), PLOT.y0 + 38, 24, 400, C.muted, "center");
-    txt(c, "Miles to the nearest gym", (PLOT.x0 + PLOT.x1) / 2, PLOT.y0 + 82, 24, 400, C.muted, "center");
+    txt(c, "Miles to the nearest climbing gym", (PLOT.x0 + PLOT.x1) / 2, PLOT.y0 + 82, 24, 400, C.muted, "center");
     for (let p = 0; p <= 60000; p += 20000) {
       txt(c, num(p), PLOT.x0 - 20, py(p) + 8, 24, 400, C.muted, "right");
       if (p) hline(c, PLOT.x0, PLOT.x1, py(p) + 0.5, C.line + "99");
     }
     txt(c, "People", PLOT.x0 - 20, PLOT.y1 - 26, 24, 400, C.muted, "right");
-    c.restore();
-    c.save(); c.globalAlpha *= thr;
-    c.fillStyle = C.accent + "12"; c.fillRect(px(25), PLOT.y1, PLOT.x1 - px(25), py(40000) - PLOT.y1);
-    c.setLineDash([10, 8]);
-    c.strokeStyle = C.accent; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(px(25), PLOT.y0); c.lineTo(px(25), PLOT.y1); c.moveTo(PLOT.x0, py(40000)); c.lineTo(PLOT.x1, py(40000)); c.stroke();
-    c.setLineDash([]);
-    txt(c, "25 miles", px(25) + 12, PLOT.y0 - 16, 24, 600, C.accent);
-    txt(c, "40,000 people", PLOT.x1, py(40000) + 34, 24, 600, C.accent, "right");
-    c.restore();
+  });
+  // test 1: a line at 40,000 people, and the smaller towns fade
+  fade(c, line1, () => { dashed(c, PLOT.x0, py(40000), PLOT.x1, py(40000), line1); txt(c, "Test 1: 40,000 people", PLOT.x0 + 12, py(40000) - 14, 24, 600, C.accent); });
+  // test 2: a line at 25 miles
+  fade(c, line2, () => { dashed(c, px(25), PLOT.y0, px(25), PLOT.y1, line2); txt(c, "Test 2: 25 miles", px(25), PLOT.y1 - 22, 24, 600, C.accent, "center"); });
 
-    // one motion: the table fades out as every town fades in at its place on the chart, row order setting the pace
-    TOWNS.forEach((r, i) => {
-      const pick = PICK(r), d = seg(t, T.dots + 0.6 + i * 0.005, T.dots + 1.4 + i * 0.005);
-      const a = d * (pick ? 1 : 1 - 0.65 * dim);
-      if (a <= 0) return;
-      c.save(); c.globalAlpha *= a;
-      c.fillStyle = pick ? mix(C.muted, C.accent, blue) : C.muted;
+  TOWNS.forEach((r, i) => {
+    const d = seg(t, T.test1 + 0.3 + i * 0.005, T.test1 + 1.1 + i * 0.005);
+    const a = d * (BIG(r) ? (r === CUT ? 1 - 0.8 * drop2 : 1) : 1 - 0.8 * drop1);
+    fade(c, a, () => {
+      c.fillStyle = PICK(r) ? mix(C.muted, C.accent, blue) : C.muted;
       c.beginPath(); c.arc(px(+r.mi), py(r.pop), 12, 0, 7); c.fill();
-      c.restore();
     });
+  });
+  // the large town test 2 removes: struck out, with the reason
+  fade(c, drop2, () => {
+    const x = px(+CUT.mi), y = py(CUT.pop), o = 15;
+    c.strokeStyle = C.ink; c.lineWidth = 3; c.beginPath(); c.moveTo(x - o, y - o); c.lineTo(x + o, y + o); c.moveTo(x + o, y - o); c.lineTo(x - o, y + o); c.stroke();
+    const w = txt(c, CUT.town, x + 30, y - 2, 24, 600, C.muted);
+    hline(c, x + 30, x + 30 + w, y - 10, C.muted, 2);
+    txt(c, `Gym ${Math.round(+CUT.mi)} miles away`, x + 30, y + 30, 24, 400, C.muted);
+  });
 
-    // the 9, on the right
-    const nineA = seg(t, T.dots + 0.6, T.dots + 1.4) * (1 - seg(t, T.answer, T.answer + 0.6));
-    if (nineA > 0) {
-      c.save(); c.globalAlpha *= nineA;
-      const cnt = Math.round(TOP.length * blue);
-      if (blue > 0) api.text(c, String(cnt), "number", PANEL, 300);
-      txt(c, "of 120 towns", PANEL, 466, 32, 400, C.muted);
-      c.restore();
-    }
-
-    // the answer: Alder Falls, then the next two
-    if (t >= T.answer) {
-      const lab = seg(t, T.answer + 0.6, T.answer + 1.4), list = seg(t, T.answer + 0.8, T.answer + 1.6);
-      c.save(); c.globalAlpha *= lab;
-      c.strokeStyle = C.accent; c.lineWidth = 3; c.beginPath(); c.arc(px(+TOP[0].mi), py(TOP[0].pop), 22, 0, 7); c.stroke();
-      txt(c, TOP[0].town, px(+TOP[0].mi) + 34, py(TOP[0].pop) + 10, 28, 600, C.accent);
-      txt(c, TOP[1].town, px(+TOP[1].mi) + 24, py(TOP[1].pop) + 9, 24, 600, C.ink);
-      txt(c, TOP[2].town, px(+TOP[2].mi) - 20, py(TOP[2].pop) - 22, 24, 600, C.ink);
-      c.restore();
-      c.save(); c.globalAlpha *= list;
-      txt(c, "Largest of the 9, by population", PANEL, 236, 24, 400, C.muted);
-      txt(c, TOP[0].town, PANEL, 312, 56, 600, C.accent);
-      txt(c, `${num(TOP[0].pop)} people`, PANEL, 364, 32, 400, C.ink);
-      txt(c, `Nearest gym ${Math.round(+TOP[0].mi)} miles away`, PANEL, 408, 32, 400, C.ink);
-      [TOP[1], TOP[2]].forEach((r, j) => {
-        const y = 470 + j * 186;
-        hline(c, PANEL, 1800, y, C.line, 2);
-        txt(c, r.town, PANEL, y + 62, 36, 600, C.ink);
-        txt(c, `${num(r.pop)} people`, PANEL, y + 108, 32, 400, C.muted);
-        txt(c, `Nearest gym ${Math.round(+r.mi)} miles away`, PANEL, y + 150, 32, 400, C.muted);
-      });
-      c.restore();
-    }
-  }
+  // ---- right panel: the running count, then the ranked table ----
+  fade(c, axes * (1 - seg(t, T.answer, T.answer + 0.6)), () => {
+    [[120, "towns checked", C.muted, 1], [TOWNS.filter(BIG).length, "with 40,000 or more people", C.ink, seg(t, T.test1 + 2.6, T.test1 + 3.4)],
+     [TOP.length, "that pass both tests", C.accent, seg(t, T.test2 + 2.8, T.test2 + 3.6)]].forEach(([n, l, col, a], j) => fade(c, a, () => {
+      const y = 400 + j * 190;
+      txt(c, String(n), PANEL, y, 96, 600, col);
+      txt(c, l, PANEL, y + 52, 32, 400, C.muted);
+    }));
+  });
+  fade(c, ans, () => {
+    // Alder Falls ringed, the next two named
+    const [a, b, m] = TOP;
+    c.strokeStyle = C.accent; c.lineWidth = 3; c.beginPath(); c.arc(px(+a.mi), py(a.pop), 22, 0, 7); c.stroke();
+    txt(c, a.town, px(+a.mi) + 34, py(a.pop) + 10, 28, 600, C.accent);
+    txt(c, b.town, px(+b.mi) + 24, py(b.pop) + 9, 24, 600, C.ink);
+    txt(c, m.town, px(+m.mi) + 14, py(m.pop) - 22, 24, 600, C.ink); // above right: left of the dot it would cross the 25-mile line
+    txt(c, "Towns that pass both tests, largest first", PANEL, 415, 24, 400, C.muted);
+    txt(c, "Town", PANEL + 44, 495, 24, 400, C.muted);
+    txt(c, "People", 1620, 495, 24, 400, C.muted, "right");
+    txt(c, "Nearest gym", 1800, 495, 24, 400, C.muted, "right");
+    hline(c, PANEL, 1800, 517, C.line, 2);
+    TOP.slice(0, 3).forEach((r, j) => {
+      const y = 585 + j * 84, col = j ? C.ink : C.accent;
+      if (!j) rrect(c, PANEL - 12, y - 46, 1800 - PANEL + 24, 70, 8, C.accent + "14");
+      txt(c, String(j + 1), PANEL, y, 32, 400, C.muted);
+      txt(c, r.town, PANEL + 44, y, 32, 600, col);
+      txt(c, num(r.pop), 1620, y, 32, j ? 400 : 600, col, "right");
+      txt(c, `${Math.round(+r.mi)} miles`, 1800, y, 32, j ? 400 : 600, col, "right");
+      if (j < 2) hline(c, PANEL, 1800, y + 34, C.line);
+    });
+  });
 }
 
 function mix(a, b, p) {
