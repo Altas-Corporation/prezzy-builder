@@ -27,6 +27,7 @@ export async function shots(deckDir) {
       await page.evaluate(() => new Promise((ok) => {
         const v = document.querySelector('.page.on video');
         if (!v) return ok();
+        v.pause(); v.playing = false; // the page autoplays its first scene; hold it still for the picture
         v.addEventListener('seeked', () => ok(), { once: true });
         v.currentTime = Number.isFinite(v.stops?.[1]) ? v.stops[1] : v.duration || 0;
         setTimeout(ok, 2000);

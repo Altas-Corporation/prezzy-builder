@@ -1,6 +1,6 @@
 # Films
 
-A film is a silent data animation built from `films/<name>/film.yaml`. The build lays everything out once, draws each frame as a pure function of time, and encodes an MP4 at the exact size of its page slot. Each click plays one scene, then holds on its last frame.
+A film is a silent data animation built from `films/<name>/film.yaml`. The build lays everything out once, draws each frame as a pure function of time, and encodes an MP4 at the exact size of its page slot. Its first scene plays as the page arrives, and each further click plays the next scene. Every scene holds on its last frame.
 
 ## Before writing YAML
 

@@ -20,7 +20,7 @@ If the user asks for no transitions, set `settings.transitions: none` in `deck.y
 - **One element carries at most.** Two moving elements compete for the eye
 - **Small zooms.** The engine scales about 6%. A zoom suggests depth; it does not fly the camera
 - **Titles never fade up or rise.** They are on the page when it lands
-- **No builds inside a page.** Each click moves one page. Film pages are the only exception: each click plays one scene
+- **No builds inside a page.** Each click moves one page. Film pages are the only exception: the first scene plays on arrival, and each further click plays the next
 
 ## Ids for `carry` and `zoom`
 

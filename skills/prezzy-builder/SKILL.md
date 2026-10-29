@@ -5,7 +5,7 @@ description: Build a polished presentation as one offline HTML file from YAML co
 
 # prezzy-builder
 
-Builds a presentation from human-readable YAML into one HTML file that opens by double-click, offline. Each click moves one page; on a film page, each click plays one scene. The same configs always build the same file.
+Builds a presentation from human-readable YAML into one HTML file that opens by double-click, offline. Each click moves one page. A film page plays its first scene as it arrives, and each further click plays the next scene. The same configs always build the same file.
 
 ## Setup, once per machine
 

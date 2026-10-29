@@ -68,10 +68,11 @@
   };
 
   // ---- pages ----
-  function show(i) {
+  // a film page never waits on its opening frame: arriving plays the first scene; stepping back lands on the last frame
+  function show(i, atEnd) {
     pages.forEach((p, j) => { p.classList.toggle('on', j === i); p.style.zIndex = ''; els(p).forEach(reset); });
     const v = videoOf(pages[i]);
-    if (v) seek(v, 0);
+    if (v) { if (atEnd) seek(v, v.stops.length - 1); else { seek(v, 0); playTo(v, 1); } }
     pages.forEach((p, j) => { const o = videoOf(p); if (o && j !== i) o.pause(); });
     cur = i; want = i;
     stage.style.background = pages[i].dataset.bg || '';
@@ -79,13 +80,13 @@
     if (location.hash !== `#${i + 1}`) history.replaceState(null, '', `#${i + 1}`);
   }
 
-  function go(i, animate) {
+  function go(i, animate, atEnd) {
     if (i < 0 || i >= pages.length || i === cur) return;
     if (running) running.finish();
     const tr = JSON.parse(pages[i].dataset.tr || '{}');
     want = i; sync();
-    if (!animate || !tr.type || tr.type === 'cut') return show(i);
-    transition(pages[cur], pages[i], tr, () => show(i));
+    if (!animate || !tr.type || tr.type === 'cut') return show(i, atEnd);
+    transition(pages[cur], pages[i], tr, () => show(i, atEnd));
   }
 
   function transition(from, to, tr, done) {
@@ -211,7 +212,7 @@
 
   // ---- input ----
   const next = () => { if (running) return running.finish(); if (!videoNext(videoOf(pages[cur]))) go(cur + 1, true); };
-  const back = () => { if (running) running.finish(); if (!videoBack(videoOf(pages[cur]))) go(cur - 1, false); };
+  const back = () => { if (running) running.finish(); if (!videoBack(videoOf(pages[cur]))) go(cur - 1, false, true); };
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;

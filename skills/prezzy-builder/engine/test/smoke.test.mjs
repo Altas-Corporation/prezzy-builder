@@ -33,6 +33,13 @@ test('example deck builds, clicks through cleanly, and rebuilds identically', { 
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pathToFileURL(r.html).href);
     assert.equal(await page.locator('.page').count(), r.pages);
+    if (hasFilm) {
+      // arriving on a film page plays its first scene instead of waiting on the opening frame
+      await page.evaluate(() => window.deck.go(3));
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(() => document.querySelector('.page.on video').paused), false, 'a film page should start playing on arrival');
+      await page.evaluate(() => window.deck.go(0));
+    }
     for (let i = 0; i < 20; i++) {
       await page.keyboard.press('ArrowRight');
       await page.waitForTimeout(1500); // longer than any transition
