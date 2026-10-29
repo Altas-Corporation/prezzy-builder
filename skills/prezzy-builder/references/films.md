@@ -12,7 +12,7 @@ Write the storyboard and get it approved. One line per scene:
 - **One idea per scene.** The main point gets the most time
 - **Mute what a filter removes; don't delete it.** When a step rules items out, fade them to a faint tint and keep them in place, so the survivors read against the whole. The survivors take the accent
 - **Literal visuals.** Dots are orders, bars are weeks. No icons, cartoons, or decoration
-- **A full-page film captions every scene.** The `film` layout has no page title, so each scene carries one caption, in the same place and role, stating that scene's one fact. Under a page title, the title does that job
+- **A full-page film captions every scene.** The `film` layout has no page title, so each scene carries one caption stating its one fact. Put it where a page's title sits, in the `title` role, and keep it still with `fixed: true` while the camera moves. The scene's subject fills the area below it. Under a page title, the title does that job
 - **Captions state one fact the audience needs.** "It asks three questions before writing anything," not "It asks a few questions to pin down the story." Never list features in a caption
 - **Mock content tells the same story.** A mock slide, chat, or screen inside a film carries real claims that connect to the film's point, not filler such as "Sales are up"
 - **Rebuild product screens natively.** Never paste a screenshot into a film; recreate it in the theme with a `module` scene
@@ -67,7 +67,7 @@ Coordinates are pixels inside the film's frame, from its top-left corner. The fr
 | `image` | `src` (relative to the film folder), `area`, `fit` |
 | `map` | `geo` (`us-states`, `us-counties`, `world`, or a `.geojson` or TopoJSON file relative to the film folder), `area`, `projection` (d3 name; default `albersUsa` for `us-*`, `equalEarth` for `world`), `fill` (default `line`), `stroke` (border color, default `bg`), `highlight` (`{ region name or id: color }`), `only` (names to draw; the map zooms to them). Fades in over `dur` |
 
-Every item also takes `id`, `in`, `out`, `dur`, and `keep`.
+Every item also takes `id`, `in`, `out`, `dur`, `keep`, and `fixed: true`, which draws it outside the camera, for captions and footnotes.
 
 A custom map shape file needs no extra install: point `geo` at it.
 
@@ -81,7 +81,7 @@ When the item types can't express a scene, such as a replica of a product screen
 
 The module exports `draw(ctx, t, api)`, and optionally `setup(api)`, which runs once before frame 0. `t` is seconds from the scene's start. `api` holds `width`, `height`, `duration`, `scene` (the scene id), `sceneIndex` (0-based), `filmTime` (seconds from the film's start for this frame), `scenes` (every scene's `{ id, start, end }` in film seconds), `data`, `seg`, `hold`, `ease`, `rng` (seeded), `colors`, `roles`, and `text(ctx, str, role, x, y, { align, color })`.
 
-A module fades in and out with its scene, except the first scene's, which is on screen from frame 0. Consecutive scenes on the same module file are one continuous drawing: no fade between them, so each click lands at full brightness. Use `api.scene` or `api.filmTime` to tell those scenes apart, and read `api` inside `draw`, since `setup` runs once per scene.
+A module fades in and out with its scene, except the first scene's, which is on screen from frame 0. Consecutive scenes on the same module file are one continuous drawing: no fade between them, so each click lands at full brightness. To draw a caption outside the camera from a module, wrap it in `ctx.save()`, `ctx.setTransform(1, 0, 0, 1, 0, 0)`, and `ctx.restore()`. Use `api.scene` or `api.filmTime` to tell those scenes apart, and read `api` inside `draw`, since `setup` runs once per scene.
 
 A module cannot read files while it draws. List the data it needs at the top of `film.yaml`, such as `data: [../../data/orders.csv]` (paths from the film folder), and read it from `api.data` by file name: a CSV arrives as rows of strings, JSON parsed, anything else as text. Never paste data into the module.
 

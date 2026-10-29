@@ -69,7 +69,7 @@ export function loadFilm(filmDir, { width, height, theme, deckDir }) {
       const t0 = sc.start + (it.in ?? 0);
       // visible until `out`; else until this scene ends; kept items and the last scene's items never end
       const tOut = it.out != null ? sc.start + it.out : it.keep || !next ? 1e9 : sc.end;
-      const o = { id: it.id, type: it.type, t0, tOut, dur: it.dur ?? FADE };
+      const o = { id: it.id, type: it.type, t0, tOut, dur: it.dur ?? FADE, fixed: !!it.fixed };
       items.push(Object.assign(o, layoutItem(it, { col, roleOf, fail, filmDir, width, height })));
     }
   });
@@ -99,7 +99,7 @@ export function loadFilm(filmDir, { width, height, theme, deckDir }) {
   };
 }
 
-const ITEM_KEYS = new Set('id type in out dur keep text role at align color width from to format area fill radius opacity stroke src fit n total start r values labels highlight highlightColor max min geo projection only d strokeWidth'.split(' '));
+const ITEM_KEYS = new Set('id type in out dur keep fixed text role at align color width from to format area fill radius opacity stroke src fit n total start r values labels highlight highlightColor max min geo projection only d strokeWidth'.split(' '));
 
 function layoutItem(it, { col, roleOf, fail, filmDir, width, height }) {
   const need = (k) => { if (it[k] == null) fail(`${it.type} item ${it.id} needs \`${k}\``); return it[k]; };
@@ -329,7 +329,9 @@ function render(t) {
   for (const it of F.items) {
     const a = alphaOf(it, t);
     if (a <= 0) continue;
-    ctx.save(); ctx.globalAlpha = a; DRAW[it.type](it, t, a); ctx.restore();
+    ctx.save(); ctx.globalAlpha = a;
+    if (it.fixed) ctx.setTransform(1, 0, 0, 1, 0, 0); // fixed items, such as captions, ignore the camera
+    DRAW[it.type](it, t, a); ctx.restore();
   }
 }
 // one-time setup: fonts, images, wrapping, number formats, modules. Never runs inside render.
