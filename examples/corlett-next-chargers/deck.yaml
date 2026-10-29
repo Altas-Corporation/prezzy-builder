@@ -1,0 +1,24 @@
+title: Where Corlett puts its next 10 fast chargers
+goal: Agree that Corlett's next 10 fast chargers go on Interstate 40 in northern Arizona
+audience: >
+  Corlett Charging's leadership team. They run the network and know fast charging; the state, county,
+  and highway figures are new to them. One full-page film of about a minute that plays on open, with
+  no presenter
+narrative: >
+  Corlett has 10 fast chargers to place. Arizona has the most electric cars per fast charger of any
+  state, 68. In 6 of its 15 counties the typical driver lives over 30 miles from a fast charger, and 4
+  of those 6 sit on Interstate 40, whose longest gap between fast chargers is 154 miles. Of 24 possible
+  sites along it, each new charger goes in the widest gap left, which brings the longest gap down to
+  36 miles and lifts the share of drivers in the 4 counties within 30 miles of a fast charger from 34%
+  to 81%. Work starts in March 2027.
+# Answers chosen on the user's behalf (user away during the build):
+# - Path: net new; the request settles goal, audience, story order, and look, so stages 1 to 3 come from it
+# - One distance threshold, 30 miles, for both the county test and the result, so the two numbers read as one measure
+# - The result counts drivers in the 4 Interstate 40 counties, the drivers the 10 sites serve; a statewide share would move little
+# - Layers fade before each camera move, so the zoom frames whole shapes and nothing slides under the caption
+storyline:
+  - page: 01-film
+    takeaway: Ten chargers on Interstate 40 bring 81% of drivers in four far counties within 30 miles of a fast charger
+settings:
+  transitions: none
+  pageNumbers: false

@@ -1,0 +1,16 @@
+county,fips,electric_cars,typical_miles_to_fast_charger,within_30_miles_today,within_30_miles_with_new_chargers,on_interstate_40
+Apache,04001,600,71,50,330,yes
+Cochise,04003,500,24,330,330,no
+Coconino,04005,4200,33,1600,3500,yes
+Gila,04007,200,27,120,120,no
+Graham,04009,120,29,70,70,no
+Greenlee,04011,40,58,5,5,no
+La Paz,04012,90,52,20,20,no
+Maricopa,04013,38100,4,37700,37700,no
+Mohave,04015,3100,34,1200,2600,yes
+Navajo,04017,1300,46,280,1050,yes
+Pima,04019,8100,6,7900,7900,no
+Pinal,04021,2400,12,2200,2200,no
+Santa Cruz,04023,150,18,120,120,no
+Yavapai,04025,1700,22,1300,1300,yes
+Yuma,04027,600,9,560,560,no

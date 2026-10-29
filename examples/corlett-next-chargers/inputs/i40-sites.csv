@@ -1,0 +1,28 @@
+site,status,mile,lon,lat,order
+charger-1,fast charger today,14,-114.3213,34.8678,
+charger-2,fast charger today,168,-111.8342,35.2331,
+charger-3,fast charger today,296,-109.6942,35.0877,
+site-01,candidate,4,-114.4418,34.7623,
+site-02,candidate,27,-114.1832,35.017,
+site-03,chosen,41,-114.0512,35.1884,7
+site-04,chosen,60,-113.7216,35.2413,3
+site-05,candidate,73,-113.4938,35.2681,
+site-06,candidate,84,-113.2996,35.2827,
+site-07,chosen,94,-113.123,35.2949,1
+site-08,candidate,109,-112.8585,35.3052,
+site-09,candidate,119,-112.6875,35.2669,
+site-10,chosen,130,-112.4996,35.2245,4
+site-11,chosen,142,-112.2893,35.2398,10
+site-12,candidate,157,-112.0245,35.2569,
+site-13,candidate,178,-111.6639,35.1933,
+site-14,chosen,193,-111.4,35.21,6
+site-15,candidate,203,-111.236,35.1555,
+site-16,candidate,213,-111.071,35.1035,
+site-17,chosen,225,-110.8664,35.0576,2
+site-18,candidate,239,-110.6266,35.0082,
+site-19,chosen,253,-110.384,34.9688,5
+site-20,chosen,272,-110.0754,34.936,8
+site-21,candidate,284,-109.8872,35.0158,
+site-22,candidate,307,-109.5152,35.1503,
+site-23,chosen,319,-109.3187,35.2157,9
+site-24,candidate,330,-109.1525,35.2989,

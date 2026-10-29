@@ -1,0 +1,184 @@
+# One continuous film: the national map, then Arizona's counties, then Interstate 40, then back out.
+# Every map shares one area and fits the projection to the whole country (fit: us-states), so the state,
+# county, and highway layers line up and the camera can move between them. Camera targets frame Arizona
+# (state view) and the five counties Interstate 40 crosses (highway view), measured from the projection.
+# Layers fade before the camera moves, so nothing slides under the caption or the legend.
+seed: 7
+fps: 60
+background: bg
+scenes:
+  - id: question
+    duration: 5
+    hold: false
+    camera: [{ at: 0, to: [719, 540, 1], dur: 0 }]     # the country centered until the legend needs the right column
+    items:
+      - { id: us, type: map, geo: us-states, area: [120, 250, 1198, 700], fit: us-states, dur: 0, out: 12 }
+      - { id: az, type: map, geo: us-states, only: [Arizona], area: [120, 250, 1198, 700], fit: us-states, dur: 0, out: 26 }
+      - { id: note, type: text, role: footnote, text: "Illustrative only: Corlett Charging, its sites, and every figure are invented", at: [120, 1010], fixed: true, keep: true }
+      - { id: cap-question, type: text, role: title, text: "Where should Corlett put its next 10 fast chargers?", at: [120, 96], width: 1680, fixed: true, out: 4.5 }
+
+  - id: states
+    duration: 7
+    hold: false
+    camera: [{ at: 0, to: [960, 540, 1], dur: 1.2 }]
+    items:
+      - id: us-shade
+        type: map
+        geo: us-states
+        area: [120, 250, 1198, 700]
+        fit: us-states
+        in: 0.3
+        dur: 1.2
+        out: 7
+        highlight:
+          Arizona: accent
+          Colorado: scale2
+          Georgia: scale2
+          New Jersey: scale2
+          Washington: scale2
+          Alabama: scale1
+          Alaska: scale1
+          California: scale1
+          Delaware: scale1
+          Florida: scale1
+          Hawaii: scale1
+          Iowa: scale1
+          Kansas: scale1
+          Louisiana: scale1
+          Maine: scale1
+          Maryland: scale1
+          Massachusetts: scale1
+          Missouri: scale1
+          Montana: scale1
+          Nebraska: scale1
+          Nevada: scale1
+          New Hampshire: scale1
+          New Mexico: scale1
+          North Carolina: scale1
+          North Dakota: scale1
+          Ohio: scale1
+          Oregon: scale1
+          Rhode Island: scale1
+          South Carolina: scale1
+          South Dakota: scale1
+          Tennessee: scale1
+          Texas: scale1
+          Vermont: scale1
+          Virginia: scale1
+          West Virginia: scale1
+          Wyoming: scale1
+      - { id: key-title, type: text, role: label, color: ink, text: "Electric cars per fast charger", at: [1380, 468], fixed: true, in: 1.2, out: 7 }
+      - { id: key-1, type: rect, area: [1380, 524, 32, 24], fill: line, fixed: true, in: 1.2, out: 7 }
+      - { id: key-1-text, type: text, role: label, text: "Under 20", at: [1436, 520], fixed: true, in: 1.2, out: 7 }
+      - { id: key-2, type: rect, area: [1380, 572, 32, 24], fill: scale1, fixed: true, in: 1.2, out: 7 }
+      - { id: key-2-text, type: text, role: label, text: "20 to 39", at: [1436, 568], fixed: true, in: 1.2, out: 7 }
+      - { id: key-3, type: rect, area: [1380, 620, 32, 24], fill: scale2, fixed: true, in: 1.2, out: 7 }
+      - { id: key-3-text, type: text, role: label, text: "40 to 59", at: [1436, 616], fixed: true, in: 1.2, out: 7 }
+      - { id: key-4, type: rect, area: [1380, 668, 32, 24], fill: accent, fixed: true, in: 1.2, out: 7 }
+      - { id: key-4-text, type: text, role: label, color: ink, text: "68 in Arizona", at: [1436, 664], fixed: true, in: 1.2, out: 7 }
+      - { id: cap-states, type: text, role: title, text: "Arizona has the most electric cars per fast charger", at: [120, 96], width: 1680, fixed: true, out: 6.5 }
+
+  - id: counties
+    duration: 8
+    hold: false
+    camera: [{ at: 0.6, to: [463.3, 673.6, 4.034], dur: 2.2 }]
+    items:
+      - { id: co-south, type: map, geo: us-counties, only: ['04003', '04007', '04009', '04011', '04012', '04013', '04019', '04021', '04023', '04027'], area: [120, 250, 1198, 700], fit: us-states, strokeWidth: 1.5, in: 2.2, dur: 0.8, out: 14 }
+      - { id: co-north, type: map, geo: us-counties, only: ['04015', '04025', '04005', '04017', '04001'], area: [120, 250, 1198, 700], fit: us-states, strokeWidth: 1.5, in: 2.2, dur: 0.8, out: 53.9 }
+      - { id: far2-tint, type: map, geo: us-counties, only: ['04012', '04011'], fill: lossTint, area: [120, 250, 1198, 700], fit: us-states, strokeWidth: 1.5, in: 3.2, out: 14 }
+      - { id: far2, type: map, geo: us-counties, only: ['04012', '04011'], fill: loss, area: [120, 250, 1198, 700], fit: us-states, strokeWidth: 1.5, in: 3.2, out: 9.5 }
+      - { id: far4-tint, type: map, geo: us-counties, only: ['04015', '04005', '04017', '04001'], fill: lossTint, area: [120, 250, 1198, 700], fit: us-states, strokeWidth: 1.5, in: 3.2, out: 46.5 }
+      - { id: far4, type: map, geo: us-counties, only: ['04015', '04005', '04017', '04001'], fill: loss, area: [120, 250, 1198, 700], fit: us-states, strokeWidth: 1.5, in: 3.2, out: 14 }
+      - { id: far-title, type: text, role: label, color: ink, text: "Typical drive to a fast charger", at: [1380, 540], fixed: true, in: 3.2, out: 14 }
+      - { id: far-1, type: rect, area: [1380, 596, 32, 24], fill: loss, fixed: true, in: 3.2, out: 14 }
+      - { id: far-1-text, type: text, role: label, text: "Over 30 miles", at: [1436, 592], fixed: true, in: 3.2, out: 14 }
+      - { id: far-2, type: rect, area: [1380, 644, 32, 24], fill: line, fixed: true, in: 3.2, out: 14 }
+      - { id: far-2-text, type: text, role: label, text: "30 miles or less", at: [1436, 640], fixed: true, in: 3.2, out: 14 }
+      - { id: cap-counties, type: text, role: title, text: "6 of Arizona's 15 counties are far from a fast charger", at: [120, 96], width: 1680, fixed: true, out: 7.5 }
+
+  - id: highway
+    duration: 6
+    hold: false
+    items:
+      - { id: i40, type: map, geo: i40.geojson, only: [Interstate 40], fill: ink, strokeWidth: 4, area: [120, 250, 1198, 700], fit: us-states, in: 0.5, dur: 1, out: 44 }
+      - { id: i40-name, type: text, role: label, color: ink, text: "Interstate 40", at: [1130, 432], fixed: true, in: 1.2, out: 6 }
+      - { id: cap-highway, type: text, role: title, text: "4 of those 6 counties sit on Interstate 40", at: [120, 96], width: 1680, fixed: true, out: 5.5 }
+
+  - id: corridor
+    duration: 7
+    hold: false
+    camera: [{ at: 0.6, to: [467.7, 648.1, 6.145], dur: 2 }]
+    items:
+      - { id: gap-1, type: map, geo: i40.geojson, only: [gap-1], fill: loss, strokeWidth: 8, area: [120, 250, 1198, 700], fit: us-states, in: 3.4, out: 13.2 }
+      - { id: chargers, type: map, geo: i40.geojson, only: [charger-1, charger-2, charger-3], fill: ink, r: 9, strokeWidth: 2, area: [120, 250, 1198, 700], fit: us-states, in: 2.6, out: 38 }
+      - { id: gap-1-miles, type: text, role: label, color: loss, align: center, text: "154 miles", at: [470, 514], fixed: true, in: 3.4, out: 7 }
+      - { id: key-today, type: rect, area: [1388, 508, 18, 18], radius: 9, fill: ink, fixed: true, in: 2.6, out: 30 }
+      - { id: key-today-text, type: text, role: label, text: "Fast charger today", at: [1436, 500], fixed: true, in: 2.6, out: 30 }
+      - { id: key-gap, type: line, from: [1382, 565], to: [1412, 565], color: loss, stroke: 8, fixed: true, in: 3.4, out: 30 }
+      - { id: key-gap-text, type: text, role: label, text: "Widest gap between chargers", at: [1436, 548], fixed: true, in: 3.4, out: 30 }
+      - { id: cap-corridor, type: text, role: title, text: "Its longest gap between fast chargers is 154 miles", at: [120, 96], width: 1680, fixed: true, out: 6.5 }
+
+  - id: candidates
+    duration: 5
+    hold: false
+    items:
+      - { id: sites-faint, type: map, geo: i40.geojson, only: [site-01, site-02, site-03, site-04, site-05, site-06, site-07, site-08, site-09, site-10, site-11, site-12, site-13, site-14, site-15, site-16, site-17, site-18, site-19, site-20, site-21, site-22, site-23, site-24], fill: bg, stroke: line, r: 7, strokeWidth: 2.5, area: [120, 250, 1198, 700], fit: us-states, in: 0.4, dur: 1, out: 23 }
+      - { id: sites, type: map, geo: i40.geojson, only: [site-01, site-02, site-03, site-04, site-05, site-06, site-07, site-08, site-09, site-10, site-11, site-12, site-13, site-14, site-15, site-16, site-17, site-18, site-19, site-20, site-21, site-22, site-23, site-24], fill: bg, stroke: muted, r: 7, strokeWidth: 2.5, area: [120, 250, 1198, 700], fit: us-states, in: 0.4, dur: 1, out: 17 }
+      - { id: key-site, type: rect, area: [1389, 605, 16, 16], radius: 8, fill: bg, stroke: muted, strokeWidth: 2.5, fixed: true, in: 0.4, out: 23 }
+      - { id: key-site-text, type: text, role: label, text: "Possible site", at: [1436, 596], fixed: true, in: 0.4, out: 23 }
+      - { id: cap-candidates, type: text, role: title, text: "24 sites along the highway could take a charger", at: [120, 96], width: 1680, fixed: true, out: 4.5 }
+
+  - id: place
+    duration: 13
+    hold: false
+    items:
+      - { id: gap-2, type: map, geo: i40.geojson, only: [gap-2], fill: loss, strokeWidth: 8, area: [120, 250, 1198, 700], fit: us-states, in: 1.45, out: 2.35 }
+      - { id: gap-3, type: map, geo: i40.geojson, only: [gap-3], fill: loss, strokeWidth: 8, area: [120, 250, 1198, 700], fit: us-states, in: 2.6, out: 3.5 }
+      - { id: gap-4, type: map, geo: i40.geojson, only: [gap-4], fill: loss, strokeWidth: 8, area: [120, 250, 1198, 700], fit: us-states, in: 3.75, out: 4.65 }
+      - { id: gap-5, type: map, geo: i40.geojson, only: [gap-5], fill: loss, strokeWidth: 8, area: [120, 250, 1198, 700], fit: us-states, in: 4.9, out: 5.8 }
+      - { id: gap-6, type: map, geo: i40.geojson, only: [gap-6], fill: loss, strokeWidth: 8, area: [120, 250, 1198, 700], fit: us-states, in: 6.05, out: 6.95 }
+      - { id: gap-7, type: map, geo: i40.geojson, only: [gap-7], fill: loss, strokeWidth: 8, area: [120, 250, 1198, 700], fit: us-states, in: 7.2, out: 8.1 }
+      - { id: gap-8, type: map, geo: i40.geojson, only: [gap-8], fill: loss, strokeWidth: 8, area: [120, 250, 1198, 700], fit: us-states, in: 8.35, out: 9.25 }
+      - { id: gap-9, type: map, geo: i40.geojson, only: [gap-9], fill: loss, strokeWidth: 8, area: [120, 250, 1198, 700], fit: us-states, in: 9.5, out: 10.4 }
+      - { id: gap-10, type: map, geo: i40.geojson, only: [gap-10], fill: loss, strokeWidth: 8, area: [120, 250, 1198, 700], fit: us-states, in: 10.65, out: 11.55 }
+      - { id: new-1, type: map, geo: i40.geojson, only: [site-07], fill: accent, r: 9, strokeWidth: 2, area: [120, 250, 1198, 700], fit: us-states, in: 0.8, out: 26 }
+      - { id: new-2, type: map, geo: i40.geojson, only: [site-17], fill: accent, r: 9, strokeWidth: 2, area: [120, 250, 1198, 700], fit: us-states, in: 1.95, out: 26 }
+      - { id: new-3, type: map, geo: i40.geojson, only: [site-04], fill: accent, r: 9, strokeWidth: 2, area: [120, 250, 1198, 700], fit: us-states, in: 3.1, out: 26 }
+      - { id: new-4, type: map, geo: i40.geojson, only: [site-10], fill: accent, r: 9, strokeWidth: 2, area: [120, 250, 1198, 700], fit: us-states, in: 4.25, out: 26 }
+      - { id: new-5, type: map, geo: i40.geojson, only: [site-19], fill: accent, r: 9, strokeWidth: 2, area: [120, 250, 1198, 700], fit: us-states, in: 5.4, out: 26 }
+      - { id: new-6, type: map, geo: i40.geojson, only: [site-14], fill: accent, r: 9, strokeWidth: 2, area: [120, 250, 1198, 700], fit: us-states, in: 6.55, out: 26 }
+      - { id: new-7, type: map, geo: i40.geojson, only: [site-03], fill: accent, r: 9, strokeWidth: 2, area: [120, 250, 1198, 700], fit: us-states, in: 7.7, out: 26 }
+      - { id: new-8, type: map, geo: i40.geojson, only: [site-20], fill: accent, r: 9, strokeWidth: 2, area: [120, 250, 1198, 700], fit: us-states, in: 8.85, out: 26 }
+      - { id: new-9, type: map, geo: i40.geojson, only: [site-23], fill: accent, r: 9, strokeWidth: 2, area: [120, 250, 1198, 700], fit: us-states, in: 10, out: 26 }
+      - { id: new-10, type: map, geo: i40.geojson, only: [site-11], fill: accent, r: 9, strokeWidth: 2, area: [120, 250, 1198, 700], fit: us-states, in: 11.15, out: 26 }
+      - { id: key-new, type: rect, area: [1388, 652, 18, 18], radius: 9, fill: accent, fixed: true, in: 0.8, out: 18 }
+      - { id: key-new-text, type: text, role: label, text: "New Corlett charger", at: [1436, 644], fixed: true, in: 0.8, out: 18 }
+      - { id: cap-place, type: text, role: title, text: "Each new charger splits the widest gap left", at: [120, 96], width: 1680, fixed: true, out: 12.5 }
+
+  - id: after
+    duration: 5
+    hold: false
+    items:
+      - { id: gap-after, type: map, geo: i40.geojson, only: [gap-after], fill: loss, strokeWidth: 8, area: [120, 250, 1198, 700], fit: us-states, in: 0.5, out: 4.5 }
+      - { id: gap-after-miles, type: text, role: label, color: loss, align: center, text: "36 miles", at: [612, 618], fixed: true, in: 0.5, out: 4.5 }
+      - { id: cap-after, type: text, role: title, text: "Now no gap between chargers is over 36 miles", at: [120, 96], width: 1680, fixed: true, out: 4.5 }
+
+  - id: result
+    duration: 8
+    hold: false
+    items:
+      - { id: share, type: counter, from: 0.34, to: 0.81, format: '.0%', role: number, at: [1380, 420], fixed: true, in: 2.5, dur: 2, out: 8 }
+      - { id: share-label, type: text, role: label, text: "of drivers in the 4 counties live\nwithin 30 miles of a fast charger", at: [1380, 556], fixed: true, in: 2.5, out: 8 }
+      - { id: share-from, type: text, role: label, color: ink, text: "Up from 34% today", at: [1380, 640], fixed: true, in: 4.8, out: 8 }
+      - { id: cap-result, type: text, role: title, text: "Most drivers in the 4 counties will be within 30 miles", at: [120, 96], width: 1680, fixed: true, out: 7.5 }
+
+  - id: close
+    duration: 8
+    hold: false
+    camera:
+      - { at: 0.3, to: [463.3, 673.6, 4.034], dur: 1.6 }
+      - { at: 2.5, to: [719, 540, 1], dur: 2.4 }
+    items:
+      - { id: az-lit, type: map, geo: us-states, only: [Arizona], fill: accent, area: [120, 250, 1198, 700], fit: us-states, in: 1.9, keep: true }
+      - { id: us-back, type: map, geo: us-states, highlight: { Arizona: accent }, area: [120, 250, 1198, 700], fit: us-states, in: 4.9, dur: 1, keep: true }
+      - { id: cap-close, type: text, role: title, text: "Work on the 10 chargers starts in March 2027", at: [120, 96], width: 1680, fixed: true }
