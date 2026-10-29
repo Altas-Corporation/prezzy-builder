@@ -21,7 +21,7 @@ Judge the rendered output, never the YAML. Most defects that matter (overlapping
 - **Empty space.** Space shows grouping: tight inside a group, wider between groups. A supporting element sits clear of what it supports and centered on it. No corner is left empty by accident
 - **Copy.** Plain words, no abbreviations, numbers with sources, US spelling
 - **Parallel lines.** Every list on the page measures the same thing in the same grammar
-- **The one-second test.** Glance at the page for one second. If its point isn't clear, simplify to one visual
+- **The two-second test.** Scan the page for two seconds. If its point, the meaning of each number, or how the numbers relate isn't clear, redesign it with `exhibits.md`; don't add words
 - **The cut test.** Ask "so what?" of every line, and check that it proves the page's title. Cut any line with no answer, any fact an earlier page already made, and any line that sounds like a slogan or a sales pitch. Apply the same test to every caption and every line of sample content in a film
 
 ## Checklist for `transitions.png`

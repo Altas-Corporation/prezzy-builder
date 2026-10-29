@@ -50,7 +50,7 @@ The governing thought sits on top. Below it sit the few key points that together
 
 ## 6. One message per page
 
-- **Pass the one-second test.** A reader who glances at the page for one second gets its point. Use one visual, laid out in the order the eye reads it, with the number the title is about in the accent color
+- **Pass the two-second test.** A reader who scans the page for two seconds gets its point. Use one visual, laid out in the order the eye reads it, with the number the title is about in the accent color. `exhibits.md` shows which visual fits which job
 - **Compare like with like.** Numbers that sit side by side count the same thing in the same unit. Three big numbers that count riders, bookings, and days make the eye stop and work; one of them, or one chart, does the job
 - **Show parts of a whole as one shape.** Show the parts together as one bar drawn to scale, not as separate numbers the reader must add up
 - **Make every relationship visible.** When numbers add up, show the total over its parts. When one number is part of another, draw it inside the other. Never leave the reader guessing whether two numbers add up or one contains the other
@@ -76,7 +76,7 @@ Ask it of every page, chart, caption, and line. If the answer isn't already on t
 ## 9. Check before anyone sees it
 
 1. Read the titles alone. Do they make the whole argument, answer first?
-2. On each page, does every element prove the title, and does the page make its point in one second?
+2. On each page, does every element prove the title, and does the page make its point in two seconds?
 3. At each level of the pyramid, are the points the same kind of thing, with no overlaps and no gaps?
 4. Does every number have a source, and do the numbers agree?
 5. Ask "so what?" of every line. Cut what has no answer

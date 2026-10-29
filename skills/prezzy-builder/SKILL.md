@@ -40,7 +40,7 @@ Start a new deck folder with `prezzy new <folder>`, then fill `deck.yaml`; `chec
 - Open with situation, complication, and question, then answer it
 - Each title is the page's conclusion in one sentence, with the number that proves it. Read alone, in order, the titles make the whole argument
 - Points at one level are the same kind of thing, with no overlaps and no gaps
-- Everything on a page proves its title, and a reader gets the point in one second. Ask "so what?" of every line, and cut what has no answer
+- Everything on a page proves its title, and a reader gets the point in a two-second scan (`references/exhibits.md`). Ask "so what?" of every line, and cut what has no answer
 - Say each thing once, and close on the decision or next steps, never a recap
 - Every number has a source, and the numbers reconcile across pages
 
@@ -84,6 +84,7 @@ Show the user a build early and often. Their click-through is the real test.
 | Read | When |
 |---|---|
 | `references/storyline.md` | Writing the goal, the storyline, or any title |
+| `references/exhibits.md` | Designing any page with a chart, a number, or a comparison |
 | `references/config.md` | Writing any YAML: deck, theme, page, film |
 | `references/layouts.md` | Choosing a page layout |
 | `references/transitions.md` | Choosing how pages arrive |

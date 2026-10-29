@@ -8,7 +8,7 @@ const r1 = (v) => Math.round(v * 10) / 10;
 export function chartSvg(spec, csv, box, theme) {
   const rows = d3.csvParse(csv);
   const ys = [].concat(spec.y);
-  for (const k of [spec.x, ...ys]) if (!rows.columns.includes(k)) throw new Error(`column '${k}' is not in ${spec.data} (columns: ${rows.columns.join(', ')})`);
+  for (const k of [spec.x, ...ys, ...Object.keys(spec.table || {})]) if (!rows.columns.includes(k)) throw new Error(`column '${k}' is not in ${spec.data} (columns: ${rows.columns.join(', ')})`);
   for (const r of rows) for (const k of ys) { r[k] = +r[k]; if (!Number.isFinite(r[k])) throw new Error(`${spec.data}: '${k}' has a value that is not a number`); }
   if (!rows.length) throw new Error(`${spec.data} has no rows`);
   const C = theme.colors, L = theme.text.label, fam = theme.fonts[L.font].family;
@@ -24,8 +24,11 @@ export function chartSvg(spec, csv, box, theme) {
 
   if (spec.type === 'bar' || spec.type === 'stack') {
     const right = spec.type === 'stack' ? 200 : 0;
-    const x = d3.scaleBand(rows.map((r) => r[spec.x]), [0, W - right]).paddingInner(0.32).paddingOuter(0);
-    const top = L.size * 2, bottom = L.size * 2;
+    // table: supporting rows under the bars, one value per bar, with the row's name in a left column
+    const table = Object.entries(spec.table || {}), rowH = L.size * 2.2;
+    const left = table.length ? Math.round(d3.max(table, ([, name]) => name.length) * L.size * 0.55) + 32 : 0; // shortcut: estimates label width from character count; measure with the font if labels clip
+    const x = d3.scaleBand(rows.map((r) => r[spec.x]), [left, W - right]).paddingInner(0.32).paddingOuter(0);
+    const top = L.size * 2, bottom = L.size * 2 + table.length * rowH;
     const tot = (r) => d3.sum(ys, (k) => r[k]);
     const y = d3.scaleLinear([0, d3.max(rows, tot)], [H - bottom, top]);
     const series = d3.stack().keys(ys)(rows);
@@ -46,27 +49,41 @@ export function chartSvg(spec, csv, box, theme) {
       out.push(text(cx, y(tot(r)) - 12, fmt(tot(r)), { fill: on ? C.accent : C[L.color], weight: on ? bold : L.weight }));
       out.push(text(cx, H - bottom + L.size * 1.4, r[spec.x], { fill: on ? C.ink : C[L.color], weight: on ? bold : L.weight }));
     });
-    out.push(`<line x1="0" x2="${W - right}" y1="${r1(H - bottom)}" y2="${r1(H - bottom)}" stroke="${C.ink}" stroke-width="2"/>`);
+    out.push(`<line x1="${left}" x2="${W - right}" y1="${r1(H - bottom)}" y2="${r1(H - bottom)}" stroke="${C.ink}" stroke-width="2"/>`);
+    table.forEach(([col, name], j) => {
+      const y0 = H - bottom + L.size * 2.4 + j * rowH;
+      out.push(`<line x1="0" x2="${W - right}" y1="${r1(y0)}" y2="${r1(y0)}" stroke="${C.line}" stroke-width="1"/>`);
+      out.push(text(0, y0 + rowH / 2, name, { anchor: 'start', base: 'central', fill: C.ink }));
+      rows.forEach((r) => { const on = hl === String(r[spec.x]); out.push(text(x(r[spec.x]) + x.bandwidth() / 2, y0 + rowH / 2, r[col], { base: 'central', fill: on ? C.accent : C.ink, weight: on ? bold : L.weight })); });
+    });
   } else if (spec.type === 'line') {
     const right = 120, top = L.size * 2, bottom = L.size * 2, left = L.size * 3;
     const x = d3.scalePoint(rows.map((r) => r[spec.x]), [left, W - right]);
     const k = ys[0], y = d3.scaleLinear([0, Math.max(d3.max(rows, (r) => r[k]), spec.ref?.value ?? 0)], [H - bottom, top]).nice(4);
     const line = d3.line((r) => x(r[spec.x]), (r) => y(r[k]));
     // light gridlines with their values, so every point reads against a scale
-    y.ticks(4).forEach((t) => {
+    y.ticks(4).filter((t) => !spec.ref || !t || Math.abs(y(t) - y(spec.ref.value)) > L.size * 1.5).forEach((t) => { // a gridline that would crowd the reference line gives way
       if (t) out.push(`<line x1="${left}" x2="${W - right}" y1="${r1(y(t))}" y2="${r1(y(t))}" stroke="${C.line}" stroke-width="1"/>`);
       out.push(text(left - 16, y(t), fmt(t), { anchor: 'end', base: 'central' }));
     });
     out.push(`<line x1="${left}" x2="${W - right}" y1="${r1(H - bottom)}" y2="${r1(H - bottom)}" stroke="${C.ink}" stroke-width="2"/>`);
+    if (spec.band) {
+      // a shaded stretch of the x axis, such as hours sold out; red when the theme has loss colors
+      const x0 = x(spec.band.from), x1 = x(spec.band.to ?? rows[rows.length - 1][spec.x]);
+      out.push(`<rect x="${r1(x0)}" y="${r1(top)}" width="${r1(x1 - x0)}" height="${r1(H - bottom - top)}" fill="${C.lossTint ?? C.line}"/>`);
+      if (spec.band.label) out.push(text((x0 + x1) / 2, top + L.size * 1.6, spec.band.label, { fill: C.loss ?? C.ink, weight: bold }));
+    }
     if (spec.ref) {
       out.push(`<line x1="${left}" x2="${W - right}" y1="${r1(y(spec.ref.value))}" y2="${r1(y(spec.ref.value))}" stroke="${C.muted}" stroke-width="2" stroke-dasharray="10 8"/>`);
       if (spec.ref.label) out.push(text(W - right, y(spec.ref.value) - 14, spec.ref.label, { anchor: 'end', fill: C.muted }));
     }
     out.push(`<path d="${line(rows).replace(/(\d+\.\d{2})\d+/g, '$1')}" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`);
     const every = Math.ceil(rows.length / 12);
+    // a regular tick label that would crowd the highlighted one gives way to it
+    const hx = rows.some((r) => hl === String(r[spec.x])) ? x(hl) : null, crowd = (r) => hx != null && hl !== String(r[spec.x]) && Math.abs(x(r[spec.x]) - hx) < L.size * 3;
     rows.forEach((r, i) => {
       const on = hl === String(r[spec.x]), last = i === rows.length - 1;
-      if (i % every === 0 || on || last) out.push(text(x(r[spec.x]), H - bottom + L.size * 1.8, r[spec.x], { fill: on ? C.ink : C[L.color], weight: on ? bold : L.weight }));
+      if ((i % every === 0 || last) && crowd(r)) {} else if (i % every === 0 || on || last) out.push(text(x(r[spec.x]), H - bottom + L.size * 1.8, r[spec.x], { fill: on ? C.ink : C[L.color], weight: on ? bold : L.weight }));
       if (on || last) {
         out.push(`<circle cx="${r1(x(r[spec.x]))}" cy="${r1(y(r[k]))}" r="9" fill="${on ? C.accent : C.ink}"/>`);
         out.push(text(x(r[spec.x]) + (last ? 20 : 0), y(r[k]) - (last ? 0 : 22), fmt(r[k]), { anchor: last ? 'start' : 'middle', base: last ? 'central' : 'auto', fill: on ? C.accent : C.ink, weight: bold }));

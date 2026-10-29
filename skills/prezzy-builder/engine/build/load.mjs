@@ -254,7 +254,7 @@ function eyebrowAbove(cfg, els, ctx, W) {
 function slotEl(name, v, box, role, ctx, where, opts) {
   if (typeof v === 'string' || typeof v === 'number' || (Array.isArray(v) && v.every((x) => typeof x === 'string' || typeof x === 'number')))
     return textEl(name, box, v, role, ctx, where, opts);
-  if (v && typeof v === 'object' && !Array.isArray(v)) keysOf(v, v.src ? ['src', 'fit', 'crop', 'holds'] : ['type', 'data', 'x', 'y', 'highlight', 'format', 'title', 'ref'], where, ctx.errors);
+  if (v && typeof v === 'object' && !Array.isArray(v)) keysOf(v, v.src ? ['src', 'fit', 'crop', 'holds'] : ['type', 'data', 'x', 'y', 'highlight', 'format', 'title', 'ref', 'band', 'table'], where, ctx.errors);
   if (v && typeof v === 'object' && CHART_TYPES.includes(v.type)) return chartEl(name, v, box, ctx, where);
   if (v && typeof v === 'object' && v.src && (name === 'film' || name === 'page' || VIDEO_EXT.test(v.src) || fs.existsSync(path.join(ctx.deckDir, v.src, 'film.yaml'))))
     return filmEl(name, v, box, ctx, where);
